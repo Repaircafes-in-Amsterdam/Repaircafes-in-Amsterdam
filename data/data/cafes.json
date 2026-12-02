@@ -738,14 +738,14 @@
     "name": "De Meeuw",
     "address": "Motorwal 300",
     "open": {
-      "nl": "Elke donderdagochtend 10:00 - 12:00",
-      "en": "Every Thursday morning 10:00 - 12:00"
+      "nl": "Elke donderdagochtend 9:30 - 12:00",
+      "en": "Every Thursday morning 9:30 - 12:00"
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=TH;INTERVAL=1"
     ],
     "startTime": [
-      "10:00"
+      "9:30"
     ],
     "endTime": [
       "12:00"
@@ -753,7 +753,8 @@
     "closedRanges": [
       "2024-07-05:2024-08-21",
       "2025-01-02",
-      "2025-01-11"
+      "2025-01-11",
+      "2026-12-24"
     ],
     "closed": {
       "nl": "Tussen kerst en nieuwjaar en een periode in de zomer.",
