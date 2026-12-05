@@ -1403,13 +1403,17 @@
     "closedRanges": [
       "2025-06-14",
       "2026-12-19",
-      "2027-01-02"
+      "2027-01",
+      "2027-05-15"
     ],
     "closed": {
       "nl": "Zomervakantie",
       "en": "Summer vacation"
     },
-    "exceptions": [],
+    "exceptions": [
+      "2027-01-09",
+      "2027-01-23"
+    ],
     "district": "Oost",
     "email": "linuxrepaircafe-1@protonmail.com",
     "doRepair": {
