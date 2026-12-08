@@ -229,8 +229,8 @@
     "district": "Zuid",
     "email": "a.j.smit@freeler.nl",
     "doRepair": {
-      "nl": "Elektronica, kleding, houten speelgoed.",
-      "en": "Electronics, clothing, wooden toys."
+      "nl": "Huishoudelijke apparaten, electronica, kleding en speelgoed",
+      "en": "Household appliances, electronics, clothing, and toys"
     },
     "dontRepair": {
       "nl": "Inkt-jet printers",
