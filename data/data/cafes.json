@@ -108,17 +108,14 @@
     ],
     "closedRanges": [
       "12-24:12-31",
-      "2025-04-09",
-      "2026-07-13:2026-07-27"
+      "2026-07-13:2026-07-27",
+      "2026-12-10:2027-01-31"
     ],
     "closed": {
       "nl": "4 weken in het midden van de zomer vakantie en de laatste week van het jaar.",
       "en": "4 weeks in the middle of summer vacation and the last week of the year."
     },
-    "exceptions": [
-      "2025-07-16",
-      "2025-08-20"
-    ],
+    "exceptions": [],
     "district": "Oost",
     "email": "afvalpaleis@jungle.amsterdam",
     "doRepair": {
@@ -165,17 +162,13 @@
     ],
     "closedRanges": [
       "12-24:12-31",
-      "2025-04-09",
       "2026-07-13:2026-07-27"
     ],
     "closed": {
       "nl": "4 weken in het midden van de zomer vakantie en de laatste week van het jaar.",
       "en": "4 weeks in the middle of summer vacation and the last week of the year."
     },
-    "exceptions": [
-      "2025-07-17",
-      "2025-08-21"
-    ],
+    "exceptions": [],
     "district": "Oost",
     "email": "afvalpaleis@jungle.amsterdam",
     "doRepair": {
