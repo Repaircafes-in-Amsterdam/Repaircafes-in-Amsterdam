@@ -383,6 +383,54 @@
     ]
   },
   {
+    "name": "Buurthub SUP",
+    "address": "Surinameplein 35",
+    "open": {
+      "nl": "Elke 4de donderdag 19:00 - 21:00",
+      "en": "Every 4th Thursday 19:00 - 21:00"
+    },
+    "rrule": [
+      "FREQ=MONTHLY;INTERVAL=1;BYDAY=4TU"
+    ],
+    "startTime": [
+      "19:00"
+    ],
+    "endTime": [
+      "21:00"
+    ],
+    "closedRanges": [
+      "2026"
+    ],
+    "closed": {
+      "nl": "Kerst, nieuwjaar en zomervakantie",
+      "en": "Christmas, New Year and Summer vacation"
+    },
+    "exceptions": [],
+    "district": "Zuid",
+    "email": "sup@soozamsterdam.nl",
+    "doRepair": {
+      "nl": "Electronica, kleding, meubels, digitale ondersteuning",
+      "en": "Electronics, clothing, furniture, digital Support"
+    },
+    "dontRepair": {
+      "nl": "Grote apparaten",
+      "en": "Large appliances"
+    },
+    "moreInfo": {
+      "nl": "",
+      "en": ""
+    },
+    "links": {
+      "website": "https://groenebuurten.nl/serie/repair-cafe-in-buurthub-sup/"
+    },
+    "verified": true,
+    "slug": "buurthub-sup",
+    "coordinate": [
+      52.35763,
+      4.8521
+    ]
+  },
+  {
     "name": "De Boeg",
     "address": "Hoofdweg 495 a",
     "open": {
