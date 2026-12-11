@@ -390,7 +390,7 @@
       "en": "Every 4th Thursday 19:00 - 21:00"
     },
     "rrule": [
-      "FREQ=MONTHLY;INTERVAL=1;BYDAY=4TU"
+      "FREQ=MONTHLY;INTERVAL=1;BYDAY=4TH"
     ],
     "startTime": [
       "19:00"
