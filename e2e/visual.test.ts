@@ -141,7 +141,7 @@ test.describe("desktop states", () => {
   test("zoomed in with names", async ({ page }) => {
     await page.goto("/map");
     await waitForMap(page);
-    const zoomIn = page.getByLabel("Zoom in");
+    const zoomIn = page.getByRole("button", { name: t("map.zoom-in") });
     // Zooming in twice (from the overview) shows all names.
     for (let i = 0; i < 2; i++) {
       await zoomIn.click();
