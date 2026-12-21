@@ -61,14 +61,17 @@ async function middleItemIndex(page: Page) {
   );
 }
 
-async function expectRestored(
+async function expectBackOnAgenda(page: Page, scroller: Locator) {
+  await expect(page).toHaveURL("/");
+  await expect(scroller).toBeVisible();
+}
+
+async function expectScrollRestored(
   page: Page,
   scroller: Locator,
   position: number,
   name: string,
 ) {
-  await expect(page).toHaveURL("/");
-  await expect(scroller).toBeVisible();
   await expect.poll(() => scrollTop(scroller)).toBe(position);
   // The cafe we opened is still on screen.
   const opened = page.locator("[data-test-opened]");
@@ -81,20 +84,24 @@ test("agenda keeps its scroll position after browser back", async ({
 }) => {
   const { scroller, position, name } = await scrollAndOpenCafe(page);
   await page.goBack();
-  await expectRestored(page, scroller, position, name);
+  await expectBackOnAgenda(page, scroller);
+  await expectScrollRestored(page, scroller, position, name);
 });
 
 test("agenda keeps its scroll position after the back button", async ({
   page,
 }) => {
-  // Known bug: clicking (or pressing Enter on) the back link moves the agenda up a few hundred pixels.
-  // history.back() and a click event without focusing the link keep the position.
-  // See https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/68. Remove this line once fixed.
-  test.fail();
   const { scroller, position, name } = await scrollAndOpenCafe(page);
   await page
     .getByRole("link", { name: t("go-back") })
     .first()
     .click();
-  await expectRestored(page, scroller, position, name);
+  await expectBackOnAgenda(page, scroller);
+
+  // Known bug: clicking (or pressing Enter on) the back link moves the agenda up a few hundred pixels.
+  // history.back() and a click event without focusing the link keep the position.
+  // See https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/68. Remove this line once fixed.
+  // Called here, so only the scroll position may fail, not the navigation above.
+  test.fail();
+  await expectScrollRestored(page, scroller, position, name);
 });

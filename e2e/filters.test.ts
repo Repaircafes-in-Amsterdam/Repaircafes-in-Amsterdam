@@ -83,15 +83,25 @@ test("outside office hours filter updates the list and the map", async ({
 });
 
 test("filters combine", async ({ page }) => {
+  // What the app shows with only the outside office hours filter, so the test doesn't repeat its logic.
+  await page.goto("/?outside-office-hours=true");
+  await waitForMap(page);
+  await expect.poll(() => markers(page).count()).toBeLessThan(mapData.length);
+  const outsideOfficeHours = await markerSlugs(page);
+  const inDistrict = mapData
+    .filter((rc) => rc.district === district)
+    .map((rc) => rc.slug);
+  const expected = outsideOfficeHours
+    .filter((slug) => inDistrict.includes(slug))
+    .sort();
+  expect(expected.length).toBeGreaterThan(0);
+
   await page.goto(`/?district=${district}&outside-office-hours=true`);
   await waitForMap(page);
   await expect(
     page.getByRole("checkbox", { name: t("outside-office-hours-only") }),
   ).toBeChecked();
-  const inDistrict = mapData
-    .filter((rc) => rc.district === district)
-    .map((rc) => rc.slug);
-  const shownMarkers = await markerSlugs(page);
-  expect(shownMarkers.length).toBeGreaterThan(0);
-  for (const slug of shownMarkers) expect(inDistrict).toContain(slug);
+  await expect
+    .poll(async () => (await markerSlugs(page)).sort())
+    .toEqual(expected);
 });

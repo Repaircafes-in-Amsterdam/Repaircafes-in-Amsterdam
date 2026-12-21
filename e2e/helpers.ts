@@ -22,8 +22,6 @@ export function collectPageErrors(page: Page) {
     const text = message.text();
     // Missing map tiles or fonts (network hiccups at the tile server) are not our bugs.
     if (message.location().url.includes("openfreemap.org")) return;
-    // The browser logs the 404 response itself on purpose-made 404 pages.
-    if (text.includes("404 (Not Found)")) return;
     errors.push(text);
   });
   return errors;
