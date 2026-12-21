@@ -1,0 +1,7 @@
+/* Applied while taking visual test screenshots (see e2e/visual.test.ts). */
+
+/* Map tiles come from an outside server, are loaded by a worker (so can't be blocked) and change over time.
+   Hiding the map's canvas keeps the markers and names. */
+.maplibregl-canvas {
+  visibility: hidden !important;
+}

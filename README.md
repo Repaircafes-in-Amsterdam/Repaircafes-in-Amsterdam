@@ -125,6 +125,24 @@ The Repair Café data is also available as a read-only API, if you'd like to bui
 - `start` Start a Next.js production server, using build code.
 - `test` Execute unit tests.
 - `test:watch` Watching test files to automatically run unit tests.
+- `test:e2e` Build the site and run the browser tests in `e2e/` against it with [Playwright](https://playwright.dev/) (pages, filters, menu, map, scroll position). Run `npx playwright install chromium` once first. Set `E2E_DEV=1` to test against the dev server instead.
+- `test:e2e:ui` Open Playwright's UI to run and debug browser tests against the dev server.
+- `test:visual:baseline` Take reference screenshots of all pages and some states (menu, selects, hovered marker), on desktop and mobile.
+- `test:visual` Compare the site with the reference screenshots.
+- `test:visual:report` Show the differences side by side after `test:visual` failed.
+- `verify` Run all checks: lint, types, formatting, unit tests and browser tests (not the visual tests).
+
+### Browser tests
+
+The browser tests build the site into `.next-e2e` (so a running `npm run dev` isn't disturbed) and pretend it's the date in `e2e/constants.ts` (via `E2E_NOW`), so the agenda is the same on every run.
+
+The visual tests are for checking that a change (like a dependency update) doesn't change how the site looks. The reference screenshots aren't committed, since they change with every update of the Repair Café data. Instead:
+
+1. Before the change (for example on `main`): `npm run test:visual:baseline`.
+2. After the change: `npm run test:visual`. When screenshots differ, `npm run test:visual:report` shows them side by side, with the differences in red.
+3. When the differences are intended, run `npm run test:visual:baseline` again.
+
+The map itself (its tiles) is hidden in the screenshots, the markers and names are not.
 
 ## Learn More
 
