@@ -84,7 +84,9 @@ export default async function getEvents({
   locale: string;
 }) {
   const events: Event[] = [];
-  const startDate = dayjs().tz(TIME_ZONE).add(monthsOffset, "month");
+  // Tests can fix "now" with E2E_NOW, so the agenda is the same on every run.
+  const now = process.env.E2E_NOW ? dayjs(process.env.E2E_NOW) : dayjs();
+  const startDate = now.tz(TIME_ZONE).add(monthsOffset, "month");
   const endDate = startDate.add(numMonths, "month");
   const rangeStart = startDate.startOf("day");
   const rangeEnd = endDate.endOf("day");

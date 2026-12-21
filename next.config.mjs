@@ -9,6 +9,8 @@ const analyzeBundle = !!process.env.npm_config_analyzebundle;
 const withMDX = createMDX({});
 
 const nextConfig = {
+  // The browser tests build into their own folder (see playwright.config.ts).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   images: {
     // AVIF first (smallest), WebP as fallback; browsers without either get the original

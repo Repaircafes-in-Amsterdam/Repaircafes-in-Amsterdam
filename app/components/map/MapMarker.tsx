@@ -31,6 +31,8 @@ export default function MapMarker({
     (marker: MarkerInstance | null) => {
       const element = marker?.getElement();
       if (!element) return;
+      // Lets tests (and debugging) find the marker of a specific cafe.
+      element.dataset.slug = slug;
       const onMouseEnter = () => setHoveredMarker(slug);
       const onMouseLeave = () => setHoveredMarker("");
       element.addEventListener("mouseenter", onMouseEnter);
