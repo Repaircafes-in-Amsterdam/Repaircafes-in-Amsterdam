@@ -39,10 +39,34 @@ const PORT = 3102;
 const DIST_DIR = ".next-lighthouse";
 const OUTPUT_DIR = "lighthouse";
 
+function fail(message) {
+  console.error(message);
+  process.exit(1);
+}
+
 const formFactor = args.desktop ? "desktop" : "mobile";
-const runs = Math.max(1, parseInt(args.runs, 10));
+if (!/^[1-9]\d*$/.test(args.runs))
+  fail(`--runs must be a positive whole number, got "${args.runs}"`);
+const runs = Number(args.runs);
 const local = !args.url;
-const baseURL = (args.url ?? `http://localhost:${PORT}`).replace(/\/$/, "");
+let baseURL = `http://localhost:${PORT}`;
+// Results are saved per target, so different sites (or ports) don't share a baseline.
+let target = "local";
+if (!local) {
+  let url;
+  try {
+    url = new URL(args.url);
+  } catch {
+    fail(`--url isn't a valid URL: "${args.url}"`);
+  }
+  // The pages are appended to the URL, so a query or fragment would end up in the wrong place.
+  if (url.search || url.hash)
+    fail("--url can't have a query (?) or fragment (#)");
+  baseURL = (url.origin + url.pathname).replace(/\/$/, "");
+  target = `${url.protocol}${url.host}${url.pathname}`
+    .replace(/[^a-z0-9.]+/gi, "-")
+    .replace(/^-|-$/g, "");
+}
 
 const cafes = JSON.parse(fs.readFileSync("data/data/cafes.json", "utf8"));
 const pages = args.pages
@@ -65,6 +89,19 @@ function getMetrics(lhr) {
   for (const { id } of METRICS.slice(1))
     result[id] = lhr.audits[id].numericValue;
   return result;
+}
+
+// For example a page that doesn't exist gives no numbers, which shouldn't end up in a baseline.
+function checkResult(url, lhr) {
+  const problem = lhr.runtimeError
+    ? lhr.runtimeError.message
+    : lhr.categories.performance.score === null
+      ? "no performance score"
+      : METRICS.slice(1).find(
+          ({ id }) => !Number.isFinite(lhr.audits[id]?.numericValue),
+        )?.id;
+  if (problem)
+    throw new Error(`\nLighthouse couldn't measure ${url}: ${problem}`);
 }
 
 function median(values) {
@@ -101,9 +138,39 @@ function run(command, commandArgs, options = {}) {
   return spawn(command, commandArgs, { stdio: "inherit", ...options });
 }
 
-async function waitForServer(url, timeout = 60_000) {
+// Stops the server and Chrome, also on Ctrl-C and on errors. Each one is stopped once.
+const cleanups = new Set();
+async function cleanUp() {
+  for (const cleanup of cleanups) {
+    cleanups.delete(cleanup);
+    await cleanup();
+  }
+}
+for (const [signal, code] of [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+]) {
+  process.on(signal, async () => {
+    await cleanUp();
+    process.exit(code);
+  });
+}
+
+async function isResponding(url) {
+  try {
+    await fetch(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function waitForServer(url, server, timeout = 60_000) {
   const start = Date.now();
   while (Date.now() - start < timeout) {
+    // Without this check a server that fails to start could go unnoticed.
+    if (server.exitCode !== null || server.signalCode !== null)
+      throw new Error("The server stopped before it was ready");
     try {
       const response = await fetch(url);
       if (response.ok) return;
@@ -122,21 +189,37 @@ async function startServer() {
     const code = await new Promise((resolve) => build.on("exit", resolve));
     if (code !== 0) throw new Error("Build failed");
   }
-  const server = run("npx", ["next", "start", "--port", String(PORT)], {
-    env,
-    stdio: "ignore",
-    detached: true,
+  // Otherwise another server (for example of an earlier run) would be measured.
+  if (await isResponding(baseURL))
+    throw new Error(
+      `Port ${PORT} is already in use, stop what's running there first`,
+    );
+  // Only reachable from this computer.
+  const server = run(
+    "npx",
+    ["next", "start", "--hostname", "localhost", "--port", String(PORT)],
+    { env, stdio: "ignore", detached: true },
+  );
+  cleanups.add(() => {
+    try {
+      // Stop the whole process group: npx and the Next.js server it started.
+      process.kill(-server.pid);
+    } catch {
+      // Already stopped.
+    }
   });
-  await waitForServer(baseURL);
-  return () => process.kill(-server.pid);
+  await waitForServer(baseURL, server);
 }
 
 async function measure() {
   // Use the Chromium of Playwright (installed for the browser tests), unless CHROME_PATH is set.
   const chrome = await chromeLauncher.launch({
     chromePath: process.env.CHROME_PATH || chromium.executablePath(),
-    chromeFlags: ["--headless=new", "--no-sandbox"],
+    chromeFlags: ["--headless=new"],
+    // Ctrl-C is handled by cleanUp(), which also stops the server.
+    handleSIGINT: false,
   });
+  cleanups.add(() => chrome.kill());
   const config = args.desktop ? desktopConfig : undefined;
   const flags = {
     port: chrome.port,
@@ -154,6 +237,7 @@ async function measure() {
           `\rMeasuring ${url} (${i + 1}/${runs})…`.padEnd(80),
         );
         const result = await lighthouse(url, flags, config);
+        checkResult(url, result.lhr);
         pageRuns.push({
           metrics: getMetrics(result.lhr),
           report: result.report,
@@ -179,7 +263,7 @@ async function measure() {
     }
     process.stdout.write("\r".padEnd(80) + "\r");
   } finally {
-    await chrome.kill();
+    await cleanUp();
   }
   return results;
 }
@@ -207,18 +291,21 @@ function printTable(results, baseline) {
 }
 
 fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-const target = local ? "local" : new URL(baseURL).hostname;
 const baselineFile = path.join(
   OUTPUT_DIR,
   `baseline-${target}-${formFactor}.json`,
 );
 
-const stopServer = local ? await startServer() : () => {};
 let results;
 try {
+  if (local) await startServer();
   results = await measure();
+} catch (error) {
+  // Clean up first, process.exit() would skip a finally block.
+  await cleanUp();
+  fail(error.message);
 } finally {
-  stopServer();
+  await cleanUp();
 }
 
 const baseline =
@@ -247,6 +334,6 @@ if (args.baseline) {
   );
 } else {
   console.log(
-    `No baseline yet, save one with --baseline (npm run perf:baseline).`,
+    `No baseline yet, save one with --baseline${local ? " (npm run perf:baseline)" : ""}.`,
   );
 }
