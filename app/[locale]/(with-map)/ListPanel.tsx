@@ -8,8 +8,6 @@ import getEvents from "@/app/actions/getEvents";
 import LoadMore from "@/app/components/LoadMore";
 import BasePage from "@/app/components/BasePage";
 import { useTranslations } from "next-intl";
-import { useSelectedLayoutSegment } from "next/navigation";
-import classes from "@/app/utils/classes";
 import useDistrict from "@/app/useDistrict";
 import useOutsideOfficeHours from "@/app/useOutsideOfficeHours";
 import filterEvents from "@/app/utils/filterEvents";
@@ -23,8 +21,6 @@ export default function ListPanel({
   numMonths: number;
   locale: string;
 }) {
-  const currentSegment = useSelectedLayoutSegment();
-  const onSubRoute = currentSegment !== null;
   const [offset, setOffset] = useState(numMonths);
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const t = useTranslations("agenda");
@@ -54,7 +50,12 @@ export default function ListPanel({
       showHeader={false}
       title={t("title")}
       side
-      className={classes(onSubRoute && "hidden xl:flex")}
+      // Below xl, hide the agenda while a sub-route page (a cafe or festival) is shown next to it.
+      // This is CSS instead of React state (useSelectedLayoutSegment), so the agenda only reappears
+      // in the same DOM update that removes the sub-route page. With React state the agenda was shown
+      // first, and if the browser laid out that in-between state (for example because the focused
+      // back link was removed), its scroll position was lost. See issue #68.
+      className="max-xl:[&:has(~[data-side-panel])]:hidden"
     >
       <div className="flex flex-wrap gap-x-3 gap-y-2 px-3 py-3">
         <DistrictSelect />
