@@ -23,6 +23,8 @@ export default function BasePage({
   const t = useTranslations();
   return (
     <div
+      // Lets the agenda hide itself on small screens while a sub-route page is shown (see ListPanel).
+      data-side-panel={side || undefined}
       className={classes(
         "max-w-body relative flex w-full grow flex-col",
         side

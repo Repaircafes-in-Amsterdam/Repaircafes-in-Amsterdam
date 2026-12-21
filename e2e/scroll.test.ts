@@ -97,11 +97,7 @@ test("agenda keeps its scroll position after the back button", async ({
     .first()
     .click();
   await expectBackOnAgenda(page, scroller);
-
-  // Known bug: clicking (or pressing Enter on) the back link moves the agenda up a few hundred pixels.
-  // history.back() and a click event without focusing the link keep the position.
-  // See https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/68. Remove this line once fixed.
-  // Called here, so only the scroll position may fail, not the navigation above.
-  test.fail();
+  // Clicking the back link focuses it, which used to move the agenda up a few hundred pixels
+  // (https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/68).
   await expectScrollRestored(page, scroller, position, name);
 });
