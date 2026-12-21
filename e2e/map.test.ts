@@ -112,14 +112,14 @@ test.describe("home page map and agenda", () => {
     await expect(markerLabels(page)).toHaveCount(0);
 
     // Names appear above zoom level 13; each click zooms in one level.
-    const zoomIn = page.getByLabel("Zoom in");
+    const zoomIn = page.getByRole("button", { name: t("map.zoom-in") });
     for (let i = 0; i < 6 && (await markerLabels(page).count()) === 0; i++) {
       await zoomIn.click();
       await page.waitForTimeout(500);
     }
     await expect(markerLabels(page)).toHaveCount(mapData.length);
 
-    const zoomOut = page.getByLabel("Zoom out");
+    const zoomOut = page.getByRole("button", { name: t("map.zoom-out") });
     for (let i = 0; i < 6 && (await markerLabels(page).count()) > 0; i++) {
       await zoomOut.click();
       await page.waitForTimeout(500);
