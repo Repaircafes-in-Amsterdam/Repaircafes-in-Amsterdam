@@ -45,9 +45,9 @@ function fail(message) {
 }
 
 const formFactor = args.desktop ? "desktop" : "mobile";
-if (!/^[1-9]\d*$/.test(args.runs))
-  fail(`--runs must be a positive whole number, got "${args.runs}"`);
 const runs = Number(args.runs);
+if (!/^[1-9]\d*$/.test(args.runs) || !Number.isSafeInteger(runs))
+  fail(`--runs must be a positive whole number, got "${args.runs}"`);
 const local = !args.url;
 let baseURL = `http://localhost:${PORT}`;
 // Results are saved per target, so different sites (or ports) don't share a baseline.
@@ -165,19 +165,30 @@ async function isResponding(url) {
   }
 }
 
-async function waitForServer(url, server, timeout = 60_000) {
-  const start = Date.now();
-  while (Date.now() - start < timeout) {
-    // Without this check a server that fails to start could go unnoticed.
-    if (server.exitCode !== null || server.signalCode !== null)
-      throw new Error("The server stopped before it was ready");
-    try {
-      const response = await fetch(url);
-      if (response.ok) return;
-    } catch {}
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-  throw new Error(`Server at ${url} didn't start within ${timeout / 1000}s`);
+// Waits for the "Ready" message of Next.js, instead of for any response on the port, so a server
+// that took the port in the meantime is never measured: Next.js then exits with an error.
+function waitForServer(server, timeout = 60_000) {
+  return new Promise((resolve, reject) => {
+    let output = "";
+    const timer = setTimeout(
+      () =>
+        reject(new Error(`The server didn't start within ${timeout / 1000}s`)),
+      timeout,
+    );
+    const onData = (data) => {
+      output += data;
+      if (/\bReady\b/.test(output)) {
+        clearTimeout(timer);
+        resolve();
+      }
+    };
+    server.stdout.on("data", onData);
+    server.stderr.on("data", (data) => (output += data));
+    server.on("exit", () => {
+      clearTimeout(timer);
+      reject(new Error(`The server stopped before it was ready:\n${output}`));
+    });
+  });
 }
 
 async function startServer() {
@@ -198,7 +209,7 @@ async function startServer() {
   const server = run(
     "npx",
     ["next", "start", "--hostname", "localhost", "--port", String(PORT)],
-    { env, stdio: "ignore", detached: true },
+    { env, stdio: ["ignore", "pipe", "pipe"], detached: true },
   );
   cleanups.add(() => {
     try {
@@ -208,18 +219,25 @@ async function startServer() {
       // Already stopped.
     }
   });
-  await waitForServer(baseURL, server);
+  await waitForServer(server);
 }
 
 async function measure() {
   // Use the Chromium of Playwright (installed for the browser tests), unless CHROME_PATH is set.
-  const chrome = await chromeLauncher.launch({
+  const launch = chromeLauncher.launch({
     chromePath: process.env.CHROME_PATH || chromium.executablePath(),
     chromeFlags: ["--headless=new"],
     // Ctrl-C is handled by cleanUp(), which also stops the server.
     handleSIGINT: false,
   });
-  cleanups.add(() => chrome.kill());
+  // Registered before Chrome is ready, so Ctrl-C during the launch also stops it.
+  cleanups.add(() =>
+    launch.then(
+      (chrome) => chrome.kill(),
+      () => {},
+    ),
+  );
+  const chrome = await launch;
   const config = args.desktop ? desktopConfig : undefined;
   const flags = {
     port: chrome.port,
