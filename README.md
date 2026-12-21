@@ -130,6 +130,9 @@ The Repair Café data is also available as a read-only API, if you'd like to bui
 - `test:visual:baseline` Take reference screenshots of all pages and some states (menu, selects, hovered marker), on desktop and mobile.
 - `test:visual` Compare the site with the reference screenshots.
 - `test:visual:report` Show the differences side by side after `test:visual` failed.
+- `perf` Build the site and measure the performance of the main pages with Lighthouse, compared with the baseline.
+- `perf:baseline` Same, but save the results as the new baseline.
+- `perf:live` Measure the deployed site (https://repaircafe.amsterdam).
 - `verify` Run all checks: lint, types, formatting, unit tests and browser tests (not the visual tests).
 
 ### Browser tests
@@ -143,6 +146,17 @@ The visual tests are for checking that a change (like a dependency update) doesn
 3. When the differences are intended, run `npm run test:visual:baseline` again.
 
 The map itself (its tiles) is hidden in the screenshots, the markers and names are not.
+
+### Performance
+
+`npm run perf` measures the main pages with [Lighthouse](https://developer.chrome.com/docs/lighthouse), the engine behind [PageSpeed Insights](https://pagespeed.web.dev/) and the Lighthouse panel in Chrome's DevTools. Each page is measured 3 times and the median is shown (score, FCP, LCP, TBT, CLS, Speed Index and page weight), since the numbers vary from run to run. Like the browser tests it uses a production build (in `.next-lighthouse`, so a running `npm run dev` isn't disturbed), the date of `e2e/constants.ts` and Playwright's Chromium (set `CHROME_PATH` to use another one).
+
+1. Before the change (for example on `main`): `npm run perf:baseline`.
+2. After the change: `npm run perf`. Differences with the baseline are shown in green (better) and red (worse); small differences are hidden as noise.
+
+Options (after `--`, for example `npm run perf -- --desktop --pages /,/events`): `--desktop` (default is mobile, like PageSpeed Insights), `--runs <n>`, `--pages <paths>`, `--skip-build` and `--url <site>`. The HTML reports of the median runs, with the details and suggestions, are saved in `lighthouse/`.
+
+The numbers of a local build are better than those of PageSpeed Insights, since there's no real network and the computer is faster, so compare them with each other, not with PageSpeed Insights. `npm run perf:live` measures the deployed site, on this computer.
 
 ## Learn More
 
