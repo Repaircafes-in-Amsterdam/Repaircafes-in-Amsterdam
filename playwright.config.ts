@@ -64,6 +64,9 @@ export default defineConfig({
       E2E_NOW,
       // Build into a separate folder, so a running `npm run dev` (which uses .next) isn't disturbed.
       NEXT_DIST_DIR: ".next-e2e",
+      // No analytics for test runs. Next.js doesn't let .env.local override a variable
+      // that's already set, so the empty key turns PostHog off.
+      NEXT_PUBLIC_POSTHOG_KEY: "",
     },
   },
 });
