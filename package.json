@@ -60,7 +60,6 @@
     "@next/env": "16.5.3",
     "@playwright/test": "~1.65",
     "@svgr/webpack": "^8.1.0",
-    "@tailwindcss/aspect-ratio": "^0.4.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
     "@types/lodash": "^4.17.28",
