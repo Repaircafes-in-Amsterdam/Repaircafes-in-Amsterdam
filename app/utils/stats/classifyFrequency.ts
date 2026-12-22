@@ -22,25 +22,19 @@ const FREQUENCY_BUCKETS: FrequencyThreshold[] = [
   { id: "other", maxGapDays: Infinity },
 ];
 
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
-
-function getAverageGapDays(occurrences: Date[]): number | null {
+function getAverageGapDays(occurrences: Temporal.PlainDate[]): number | null {
   if (occurrences.length < 2) {
     return null;
   }
 
-  let totalGapDays = 0;
-
-  for (let index = 1; index < occurrences.length; index += 1) {
-    totalGapDays +=
-      (occurrences[index].getTime() - occurrences[index - 1].getTime()) /
-      MILLISECONDS_PER_DAY;
-  }
-
-  return totalGapDays / (occurrences.length - 1);
+  const first = occurrences[0];
+  const last = occurrences[occurrences.length - 1];
+  return first.until(last).days / (occurrences.length - 1);
 }
 
-export function classifyFrequency(dates: Date[]): FrequencyBucket {
+export function classifyFrequency(
+  dates: Temporal.PlainDate[],
+): FrequencyBucket {
   const averageGapDays = getAverageGapDays(dates);
 
   if (averageGapDays === null) {

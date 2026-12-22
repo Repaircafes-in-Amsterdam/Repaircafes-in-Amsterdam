@@ -71,7 +71,7 @@ function FestivalClient({ festival }: { festival: Festival }) {
 
   const dates = rawDates.map(
     (rawDate) =>
-      `${getDateString(new Date(rawDate), locale)} ${startTime} - ${endTime}`,
+      `${getDateString(Temporal.PlainDate.from(rawDate), locale)} ${startTime} - ${endTime}`,
   );
 
   return (

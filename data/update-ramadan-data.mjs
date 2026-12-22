@@ -1,17 +1,6 @@
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc.js";
-import timezone from "dayjs/plugin/timezone.js";
-import customParseFormat from "dayjs/plugin/customParseFormat.js";
 import saveJSON from "./saveJSON.mjs";
 
-const TIME_ZONE = "Europe/Amsterdam";
-const TARGET_FORMAT = "YYYY-MM-DD";
 const NUM_YEARS = 5;
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
-dayjs.extend(customParseFormat);
-dayjs.tz.setDefault(TIME_ZONE);
 
 const ramadans = [];
 const hijriYear = await getCurrentHijriYear();
@@ -33,7 +22,10 @@ async function getCurrentHijriYear() {
 
 function getDate(dayData) {
   const { date, format } = dayData.gregorian;
-  return dayjs(date, format).format(TARGET_FORMAT);
+  if (format !== "DD-MM-YYYY") {
+    throw new Error(`Unexpected Ramadan date format: ${format}`);
+  }
+  return date.split("-").reverse().join("-");
 }
 
 async function getRamadan(hijriYear) {
@@ -50,7 +42,5 @@ async function getRamadan(hijriYear) {
   return {
     startDate,
     endDate,
-    startTime: new Date(startDate).getTime(),
-    endTime: new Date(endDate).getTime(),
   };
 }

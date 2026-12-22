@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import isDateInRange from "./isDateInRange";
+import isDateInRangeOriginal from "./isDateInRange";
+
+function isDateInRange(date: string, range: string) {
+  return isDateInRangeOriginal(Temporal.PlainDate.from(date), range);
+}
 
 it("handles full date range (YYYY-MM-DD:YYYY-MM-DD)", () => {
   expect(isDateInRange("2024-05-23", "2024-05-01:2024-05-31")).toBe(true);
@@ -60,4 +64,29 @@ it("handles single month (MM)", () => {
   expect(isDateInRange("2024-05-23", "05")).toBe(true);
   expect(isDateInRange("2025-05-23", "05")).toBe(true);
   expect(isDateInRange("2024-06-23", "05")).toBe(false);
+});
+
+it("handles single year (YYYY)", () => {
+  expect(isDateInRange("2024-01-01", "2024")).toBe(true);
+  expect(isDateInRange("2024-12-31", "2024")).toBe(true);
+  expect(isDateInRange("2025-01-01", "2024")).toBe(false);
+});
+
+it("handles year range (YYYY:YYYY)", () => {
+  expect(isDateInRange("2026-12-31", "2027:2035")).toBe(false);
+  expect(isDateInRange("2027-01-01", "2027:2035")).toBe(true);
+  expect(isDateInRange("2035-12-31", "2027:2035")).toBe(true);
+  expect(isDateInRange("2036-01-01", "2027:2035")).toBe(false);
+});
+
+it("handles full date range crossing new year", () => {
+  expect(isDateInRange("2026-12-20", "2026-12-21:2027-01-03")).toBe(false);
+  expect(isDateInRange("2026-12-21", "2026-12-21:2027-01-03")).toBe(true);
+  expect(isDateInRange("2027-01-03", "2026-12-21:2027-01-03")).toBe(true);
+  expect(isDateInRange("2027-01-04", "2026-12-21:2027-01-03")).toBe(false);
+});
+
+it("throws on ranges it can't read", () => {
+  expect(() => isDateInRange("2024-05-23", "may")).toThrow();
+  expect(() => isDateInRange("2024-05-23", "05-23:may")).toThrow();
 });
