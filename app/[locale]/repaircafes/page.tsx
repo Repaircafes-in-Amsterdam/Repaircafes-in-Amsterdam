@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import BasePage from "@/app/components/BasePage";
 import getAlternates from "@/app/utils/getAlternates";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 export async function generateMetadata(props: {
@@ -30,7 +30,6 @@ export default async function Page(props: {
 
   const { locale } = params;
 
-  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "repaircafes" });
 
   let Content;

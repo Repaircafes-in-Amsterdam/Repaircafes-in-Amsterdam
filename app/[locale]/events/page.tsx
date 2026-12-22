@@ -4,7 +4,7 @@ import { Metadata } from "next";
 import { EventRC } from "@/app/types";
 import ListItem from "./ListItem";
 import { use } from "react";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
 
 export async function generateMetadata(props: {
@@ -29,7 +29,6 @@ export default function Page(props: { params: Promise<{ locale: string }> }) {
 
   const { locale } = params;
 
-  setRequestLocale(locale);
   const t = useTranslations("events");
   const rcs: EventRC[] = data.map((rc) => ({
     name: rc.name,

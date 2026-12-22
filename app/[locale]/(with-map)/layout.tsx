@@ -1,6 +1,5 @@
 import getEvents from "@/app/actions/getEvents";
 import MapServer from "@/app/components/map/MapServer";
-import { setRequestLocale } from "next-intl/server";
 import { Event } from "@/app/types";
 import ListPanel from "./ListPanel";
 
@@ -19,7 +18,6 @@ export default async function Layout(
 
   const { children } = props;
 
-  setRequestLocale(locale);
   const events: Event[] = await getEvents({ numMonths: NUM_MONTHS, locale });
   return (
     <>

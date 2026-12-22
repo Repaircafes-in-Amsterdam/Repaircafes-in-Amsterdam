@@ -6,7 +6,8 @@ import ChevronDown from "@/app/icons/ChevronDown.svg?react";
 import Check from "@/app/icons/Check.svg?react";
 import { useLocale, useTranslations } from "next-intl";
 import classes from "../utils/classes";
-import { routing, usePathname, useRouter } from "@/i18n/routing";
+import { routing } from "@/i18n/routing";
+import { usePathname, useRouter } from "@/i18n/navigation";
 
 export default function LocaleSelect({ className }: { className?: string }) {
   const locale = useLocale();

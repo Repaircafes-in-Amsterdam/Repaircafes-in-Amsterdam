@@ -1,10 +1,10 @@
-import { Link } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
 import Mail from "@/app/icons/Mail.svg?react";
 import BasePage from "@/app/components/BasePage";
 import { Metadata } from "next";
 import getAlternates from "@/app/utils/getAlternates";
 import DetailsSection from "@/app/components/DetailsSection";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 export async function generateMetadata(props: {
@@ -33,7 +33,6 @@ export default async function Page(props: {
 
   const { locale } = params;
 
-  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "join-as-boardmember" });
   let Content;
   try {

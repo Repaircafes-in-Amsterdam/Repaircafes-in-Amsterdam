@@ -3,7 +3,7 @@ import BasePage from "@/app/components/BasePage";
 import { Metadata } from "next";
 import getAlternates from "@/app/utils/getAlternates";
 import { Event, RC } from "@/app/types";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import getEvents from "@/app/actions/getEvents";
 import groupBy from "lodash/groupBy";
 import type { BucketCount } from "../../utils/stats/countBuckets";
@@ -44,7 +44,6 @@ export default async function Page(props: {
   const params = await props.params;
 
   const { locale } = params;
-  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "stats" });
 
   const periodMonths = 12;

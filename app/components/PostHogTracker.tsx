@@ -4,7 +4,7 @@ import { Suspense, useEffect } from "react";
 import { usePostHog } from "posthog-js/react";
 import useDistrict from "../useDistrict";
 import useOutsideOfficeHours from "../useOutsideOfficeHours";
-import { usePathname } from "@/i18n/routing";
+import { usePathname } from "@/i18n/navigation";
 
 function PostHogTracker({ locale }: Readonly<{ locale: string }>) {
   const pathname = usePathname();

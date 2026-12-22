@@ -3,7 +3,7 @@ import { ReactNode } from "react";
 import { Inter } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import TopBar from "../TopBar";
 import classes from "@/app/utils/classes";
 import getAlternates from "@/app/utils/getAlternates";
@@ -52,8 +52,6 @@ export default async function LocaleLayout(
   if (!routing.locales.includes(locale as any)) {
     notFound();
   }
-
-  setRequestLocale(locale); // Enable static rendering
 
   return (
     <html lang={locale}>

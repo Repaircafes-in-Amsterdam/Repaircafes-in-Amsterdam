@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import ToggleGroup from "./ToggleGroup";
-import { routing, usePathname, useRouter } from "@/i18n/routing";
+import { routing } from "@/i18n/routing";
+import { usePathname, useRouter } from "@/i18n/navigation";
 
 export default function LocaleToggleGroup() {
   const locale = useLocale();

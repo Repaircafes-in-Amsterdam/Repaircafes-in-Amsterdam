@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Link } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
 import ChevronRight from "@/app/icons/ChevronRight.svg?react";
 import Mail from "@/app/icons/Mail.svg?react";
 import ExternalLink from "@/app/icons/ExternalLink.svg?react";
@@ -14,7 +14,7 @@ import getAlternates from "@/app/utils/getAlternates";
 import Unconfirmed from "@/app/components/Unconfirmed";
 import LinksSection from "@/app/components/LinksSection";
 import { useLocale, useTranslations } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import useMultilingual from "@/app/utils/useMultilingual";
 import ScrollToTop from "@/app/components/ScrollToTop";
@@ -46,8 +46,6 @@ export default async function CafeServer(props: {
   const params = await props.params;
 
   const { slug, locale } = params;
-
-  setRequestLocale(locale);
 
   const rc = data.find((rc) => rc.slug === slug) as RC;
   if (!rc) notFound();
