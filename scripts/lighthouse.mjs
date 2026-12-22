@@ -140,11 +140,20 @@ function run(command, commandArgs, options = {}) {
 
 // Stops the server and Chrome, also on Ctrl-C and on errors. Each one is stopped once.
 const cleanups = new Set();
-async function cleanUp() {
-  for (const cleanup of cleanups) {
-    cleanups.delete(cleanup);
-    await cleanup();
-  }
+// Every call waits for the cleanup that's already running, so a second Ctrl-C doesn't exit
+// before Chrome and the server are stopped.
+let cleaning = Promise.resolve();
+function cleanUp() {
+  // catch(): a failed cleanup shouldn't block the next one.
+  cleaning = cleaning
+    .catch(() => {})
+    .then(async () => {
+      for (const cleanup of cleanups) {
+        cleanups.delete(cleanup);
+        await cleanup();
+      }
+    });
+  return cleaning;
 }
 for (const [signal, code] of [
   ["SIGINT", 130],
