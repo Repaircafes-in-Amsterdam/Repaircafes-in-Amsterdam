@@ -1,4 +1,4 @@
-import { RefObject, useEffect, useState } from "react";
+import { RefObject, useEffect, useEffectEvent, useState } from "react";
 
 interface Entry {
   isIntersecting: boolean;
@@ -13,13 +13,19 @@ type Observer = {
 export default function useIntersectionObserver(
   reference: RefObject<Element | null> | null,
   once: boolean = false,
+  // Called when the visibility changes, for example to start loading something.
+  onChange?: (isVisible: boolean) => void,
 ) {
   const [isVisible, setIsVisible] = useState<boolean>(false);
+  const onVisibilityChange = useEffectEvent((visible: boolean) =>
+    onChange?.(visible),
+  );
 
   useEffect(() => {
     const handleIntersect = (entries: Entry[], observer: Observer) => {
       const entry = entries[0];
       setIsVisible(entry.isIntersecting);
+      onVisibilityChange(entry.isIntersecting);
       if (once && entry.isIntersecting) {
         observer.unobserve(entry.target);
         observer.disconnect();
