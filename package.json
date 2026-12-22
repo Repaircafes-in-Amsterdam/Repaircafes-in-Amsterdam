@@ -81,7 +81,7 @@
     "nodemailer": "^10.6.7",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
-    "prettier-plugin-tailwindcss": "^0.6.14",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "slugify": "^1.6.9",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
