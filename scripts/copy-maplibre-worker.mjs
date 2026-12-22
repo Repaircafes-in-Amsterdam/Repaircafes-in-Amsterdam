@@ -1,4 +1,4 @@
-// Next.js bundling breaks maplibre-gl's default worker URL resolution (import.meta.url), so this script copies the relevant scripts so they can be self-hosted.
+// Next.js bundling breaks maplibre-gl's default worker URL resolution (import.meta.url), so this script copies the worker script so it can be self-hosted.
 import { copyFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -12,6 +12,7 @@ const dist = path.join(
 const dest = path.join(process.cwd(), "public", "maplibre");
 
 mkdirSync(dest, { recursive: true });
-for (const file of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"]) {
+// Since maplibre-gl 6.22 the worker is self-contained (there used to be a separate maplibre-gl-shared.mjs).
+for (const file of ["maplibre-gl-worker.mjs"]) {
   copyFileSync(path.join(dist, file), path.join(dest, file));
 }
