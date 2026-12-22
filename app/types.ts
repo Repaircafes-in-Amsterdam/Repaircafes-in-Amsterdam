@@ -54,7 +54,8 @@ export type Event = {
   district: string;
   verified: boolean;
   festival: boolean;
-  date: Date;
+  date: string; // Start in Amsterdam, like 2026-12-22T14:00:00+01:00. A string, since React can't send Temporal objects to the browser
+  dayOfWeek: number; // From 1 (Monday) to 7 (Sunday)
   dateString: string;
   startTime: string;
   endTime: string;
@@ -82,6 +83,4 @@ export type Holiday = {
   name?: string;
   startDate: string;
   endDate: string;
-  startTime: number;
-  endTime: number;
 };

@@ -71,7 +71,7 @@ export default function EventsClient({
               <li
                 key={
                   dateString +
-                  date.getFullYear() +
+                  date.slice(0, 4) +
                   (exceptionCause ? "-exception" : "")
                 }
                 className="list-disc"
@@ -82,7 +82,7 @@ export default function EventsClient({
                     closedCause && "line-through",
                   )}
                 >
-                  {dateString} {date.getFullYear()}
+                  {dateString} {date.slice(0, 4)}
                 </strong>
                 {closedCause && <p>{t("closedCause", { closedCause })}</p>}
                 {exceptionCause && (

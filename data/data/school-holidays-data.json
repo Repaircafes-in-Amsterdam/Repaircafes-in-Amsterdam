@@ -2,71 +2,51 @@
   {
     "name": "Zomervakantie",
     "startDate": "2026-07-04",
-    "endDate": "2026-08-16",
-    "startTime": 1783123200000,
-    "endTime": 1786924800000
+    "endDate": "2026-08-16"
   },
   {
     "name": "Herfstvakantie",
     "startDate": "2026-10-10",
-    "endDate": "2026-10-18",
-    "startTime": 1791590400000,
-    "endTime": 1792368000000
+    "endDate": "2026-10-18"
   },
   {
     "name": "Kerstvakantie",
     "startDate": "2026-12-19",
-    "endDate": "2027-01-03",
-    "startTime": 1797638400000,
-    "endTime": 1799020800000
+    "endDate": "2027-01-03"
   },
   {
     "name": "Voorjaarsvakantie",
     "startDate": "2027-02-20",
-    "endDate": "2027-02-28",
-    "startTime": 1803081600000,
-    "endTime": 1803859200000
+    "endDate": "2027-02-28"
   },
   {
     "name": "Meivakantie",
     "startDate": "2027-04-24",
-    "endDate": "2027-05-02",
-    "startTime": 1808524800000,
-    "endTime": 1809302400000
+    "endDate": "2027-05-02"
   },
   {
     "name": "Zomervakantie",
     "startDate": "2027-07-10",
-    "endDate": "2027-08-22",
-    "startTime": 1815177600000,
-    "endTime": 1818979200000
+    "endDate": "2027-08-22"
   },
   {
     "name": "Herfstvakantie",
     "startDate": "2027-10-16",
-    "endDate": "2027-10-24",
-    "startTime": 1823644800000,
-    "endTime": 1824422400000
+    "endDate": "2027-10-24"
   },
   {
     "name": "Kerstvakantie",
     "startDate": "2027-12-25",
-    "endDate": "2028-01-09",
-    "startTime": 1829692800000,
-    "endTime": 1831075200000
+    "endDate": "2028-01-09"
   },
   {
     "name": "Voorjaarsvakantie",
     "startDate": "2028-02-19",
-    "endDate": "2028-02-27",
-    "startTime": 1834531200000,
-    "endTime": 1835308800000
+    "endDate": "2028-02-27"
   },
   {
     "name": "Meivakantie",
     "startDate": "2028-04-29",
-    "endDate": "2028-05-07",
-    "startTime": 1840579200000,
-    "endTime": 1841356800000
+    "endDate": "2028-05-07"
   }
 ]

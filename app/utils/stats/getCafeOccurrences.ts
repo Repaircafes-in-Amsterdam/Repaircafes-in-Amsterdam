@@ -1,46 +1,33 @@
-import { RRule, rrulestr } from "rrule";
 import type { RC } from "@/app/types";
 import isEvening from "../isEvening";
+import { getOccurrences } from "../recurrence";
 
 export type CafeOccurrence = {
-  time: number;
-  date: Date;
+  date: Temporal.PlainDate;
   duringOfficeHours: boolean;
 };
 
-const SAMPLE_START = new Date(Date.UTC(2025, 0, 1, 0, 0, 0));
-const SAMPLE_END = new Date(Date.UTC(2026, 0, 1, 0, 0, 0));
+const SAMPLE_START = Temporal.PlainDate.from("2025-01-01");
+const SAMPLE_END = Temporal.PlainDate.from("2026-01-01");
 
-function getRuleOccurrences(rrule: string): Date[] {
-  const parsedRule = rrulestr(rrule, { dtstart: SAMPLE_START });
-
-  if (!(parsedRule instanceof RRule)) {
-    return [];
-  }
-
-  return parsedRule.between(SAMPLE_START, SAMPLE_END, true);
+function isDateDuringOfficeHours(date: Temporal.PlainDate, endTime: string) {
+  return date.dayOfWeek <= 5 && !isEvening(endTime);
 }
 
-function isDateDuringOfficeHours(date: Date, endTime: string) {
-  const day = date.getUTCDay();
-  const duringWorkweek = day > 0 && day < 6;
-  return duringWorkweek && !isEvening(endTime);
-}
-
-export function dedupeOccurrences<T extends { time: number }>(
+function dedupeOccurrences<T extends { date: Temporal.PlainDate }>(
   occurrences: T[],
 ): T[] {
   return Array.from(
     new Map(
-      occurrences.map((occurrence) => [occurrence.time, occurrence]),
+      occurrences.map((occurrence) => [occurrence.date.toString(), occurrence]),
     ).values(),
-  ).sort((left, right) => left.time - right.time);
+  ).sort((left, right) => Temporal.PlainDate.compare(left.date, right.date));
 }
 
-export function getOccurrenceDates(rrules: string[]): Date[] {
+export function getOccurrenceDates(rrules: string[]): Temporal.PlainDate[] {
   return dedupeOccurrences(
     rrules.flatMap((rrule) =>
-      getRuleOccurrences(rrule).map((date) => ({ time: date.getTime(), date })),
+      getOccurrences(rrule, SAMPLE_START, SAMPLE_END).map((date) => ({ date })),
     ),
   ).map((occurrence) => occurrence.date);
 }
@@ -50,8 +37,7 @@ export default function getCafeOccurrences(cafe: RC): CafeOccurrence[] {
     cafe.rrule.flatMap((rrule, index) => {
       const endTime = cafe.endTime[index] || cafe.endTime[0];
 
-      return getRuleOccurrences(rrule).map((date) => ({
-        time: date.getTime(),
+      return getOccurrences(rrule, SAMPLE_START, SAMPLE_END).map((date) => ({
         date,
         duringOfficeHours: isDateDuringOfficeHours(date, endTime),
       }));

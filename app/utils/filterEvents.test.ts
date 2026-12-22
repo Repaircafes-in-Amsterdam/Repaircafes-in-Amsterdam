@@ -9,9 +9,8 @@ function event(
   district: string,
   startTime: string,
   endTime: string,
-  dateValue: string = "2025-01-01",
+  date: string = "2025-01-01",
 ) {
-  const date = new Date(dateValue);
   return createTestEvent({ slug, district, startTime, endTime, date });
 }
 

@@ -1,30 +1,16 @@
-import { TIME_ZONE } from "@/app/constants";
 import { Festival } from "@/app/types";
+import getDateTime from "@/app/utils/getDateTime";
 import { Event, WithContext } from "schema-dts";
 
 function getTime(partialTime: string): string {
   return `${partialTime}:00`;
 }
 
-function getOffsetForTimeZone(date: Date): string {
-  // Since the timezone offset depends on daylight saving time we need to retrieve it dynamically
-  // Uses workaround with Intl.DateTimeFormat
-  // TODO Use Temporal when available
-  const formatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: TIME_ZONE,
-    timeZoneName: "short",
+// The moment with the offset of Amsterdam at that time, like 2026-11-21T11:00:00+01:00
+function getDateTimeString(date: string, time: string): string {
+  return getDateTime(Temporal.PlainDate.from(date), time).toString({
+    timeZoneName: "never",
   });
-  const parts = formatter.formatToParts(date);
-  const tzNamePart = parts.find((part) => part.type === "timeZoneName");
-  if (!tzNamePart) return "";
-  const offsetHours = tzNamePart.value.slice(-1);
-  return `${offsetHours}:00`;
-}
-
-function getDateTime(date: string, time: string): string {
-  const dateTime = new Date(`${date}T${getTime(time)}`);
-  const offset = getOffsetForTimeZone(dateTime);
-  return `${date}T${getTime(time)}+${offset}`;
 }
 
 export default function getFestivalJsonLd(
@@ -44,8 +30,8 @@ export default function getFestivalJsonLd(
       endTime: getTime(festival.endTime),
       scheduleTimezone: "Europe/Amsterdam",
     },
-    startDate: getDateTime(festival.dates[0], festival.startTime),
-    endDate: getDateTime(
+    startDate: getDateTimeString(festival.dates[0], festival.startTime),
+    endDate: getDateTimeString(
       festival.dates[festival.dates.length - 1],
       festival.endTime,
     ),

@@ -6,6 +6,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "."),
+      // Next.js handles this import itself, outside of Next.js it needs a stand-in.
+      "server-only": "next/dist/compiled/server-only/empty.js",
     },
   },
   test: {

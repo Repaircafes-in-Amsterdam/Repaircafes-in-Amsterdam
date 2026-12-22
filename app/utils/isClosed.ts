@@ -10,36 +10,35 @@ const hardcodedClosedRanges = ["12-31"];
 // TODO Translate isClosed reasons?
 export default function isClosed(event: Event, rc: RC) {
   const closed = rc.closed.nl.toLowerCase();
+  const date = Temporal.PlainDate.from(event.date);
 
   for (const closedRange of hardcodedClosedRanges) {
-    if (isDateInRange(event.date, closedRange))
-      return "gesloten op: " + closedRange;
+    if (isDateInRange(date, closedRange)) return "gesloten op: " + closedRange;
   }
 
   for (const closedRange of rc.closedRanges) {
-    if (isDateInRange(event.date, closedRange))
-      return "gesloten op: " + closedRange;
+    if (isDateInRange(date, closedRange)) return "gesloten op: " + closedRange;
   }
 
-  const holiday = findHoliday(event.date, holidaysData);
+  const holiday = findHoliday(date, holidaysData);
   if (holiday) return "tijdens vakantie: " + holiday.name;
 
   if (closed.includes("schoolvakantie")) {
-    const schoolHoliday = findHoliday(event.date, schoolHolidaysData);
+    const schoolHoliday = findHoliday(date, schoolHolidaysData);
     if (schoolHoliday) return "tijdens schoolvakantie: " + schoolHoliday.name;
   }
 
   for (const schoolHoliday of schoolHolidaysData) {
     if (
       closed.includes(schoolHoliday.name.toLowerCase()) &&
-      findHoliday(event.date, [schoolHoliday])
+      findHoliday(date, [schoolHoliday])
     ) {
       return "tijdens schoolvakantie: " + schoolHoliday.name;
     }
   }
 
   if (closed.includes("ramadan")) {
-    if (findHoliday(event.date, ramadanData)) {
+    if (findHoliday(date, ramadanData)) {
       return "tijdens Ramadan";
     }
   }

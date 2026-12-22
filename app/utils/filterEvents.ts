@@ -20,7 +20,6 @@ function officeHoursFilter(outsideOfficeHours: boolean) {
 
 function isDuringOfficeHours(event: Event) {
   const duringDaytime = !isEvening(event.endTime);
-  const day = event.date.getDay();
-  const duringWorkweek = day > 0 && day < 6;
+  const duringWorkweek = event.dayOfWeek <= 5;
   return duringDaytime && duringWorkweek;
 }

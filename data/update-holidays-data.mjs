@@ -8,11 +8,9 @@ updateData(
 );
 
 async function updateData(url, fileName, transform) {
-  const validFrom = new Date().toISOString().split("T")[0];
-
-  const date = new Date();
-  date.setFullYear(date.getFullYear() + 2);
-  const validTo = date.toISOString().split("T")[0];
+  const today = Temporal.Now.plainDateISO();
+  const validFrom = today.toString();
+  const validTo = today.add({ years: 2 }).toString();
 
   const country = "NL";
 
@@ -27,18 +25,10 @@ async function updateData(url, fileName, transform) {
   const response = await fetch(url + params.toString());
   const list = await response.json();
   const transformedList = transform ? transform(list) : list;
-  const cleanedList = transformedList.map((item) => {
-    // Add a day to the end date to make it include the end date
-    const endDate = new Date(item.endDate);
-    endDate.setDate(endDate.getDate() + 1);
-
-    return {
-      name: item.name[0].text,
-      startDate: item.startDate,
-      endDate: item.endDate,
-      startTime: new Date(item.startDate).getTime(),
-      endTime: endDate.getTime(),
-    };
-  });
+  const cleanedList = transformedList.map((item) => ({
+    name: item.name[0].text,
+    startDate: item.startDate,
+    endDate: item.endDate, // the last day of the holiday
+  }));
   saveJSON(fileName, cleanedList);
 }

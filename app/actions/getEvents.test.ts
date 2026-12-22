@@ -1,21 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Event, Festival, RC } from "@/app/types";
 import createTestRC from "@/app/utils/createTestRC";
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-import timezone from "dayjs/plugin/timezone";
 import { TIME_ZONE } from "../constants";
 import createTestFestival from "../utils/createTestFestival";
 
 type GetEventsModule = typeof import("./getEvents");
 const ORIGINAL_TIME_ZONE = process.env.TZ;
 
-dayjs.extend(utc);
-dayjs.extend(timezone);
-
 function setAmsterdamTime(dateTime: string) {
   vi.useFakeTimers();
-  vi.setSystemTime(dayjs.tz(dateTime, TIME_ZONE).toDate());
+  vi.setSystemTime(
+    Temporal.PlainDateTime.from(dateTime).toZonedDateTime(TIME_ZONE)
+      .epochMilliseconds,
+  );
 }
 
 function restoreProcessTimeZone() {
@@ -101,12 +98,11 @@ describe("getEvents", () => {
       "monday-cafe",
       "monday-cafe",
     ]);
-    // Note these times are in UTC, so often 1 or 2 hours before the local time depending on daylight saving time
-    expect(events.map((event) => event.date.toISOString())).toEqual([
-      "2025-02-03T12:30:00.000Z",
-      "2025-02-10T12:30:00.000Z",
-      "2025-02-17T12:30:00.000Z",
-      "2025-02-24T12:30:00.000Z",
+    expect(events.map((event) => event.date)).toEqual([
+      "2025-02-03T13:30:00+01:00",
+      "2025-02-10T13:30:00+01:00",
+      "2025-02-17T13:30:00+01:00",
+      "2025-02-24T13:30:00+01:00",
     ]);
     expect(events.every((event) => event.startTime === "13:30")).toBe(true);
     expect(events.every((event) => event.endTime === "15:00")).toBe(true);
@@ -137,10 +133,9 @@ describe("getEvents", () => {
       "monday-cafe",
     ]);
 
-    // Note these times are in UTC, so often 1 or 2 hours before the local time depending on daylight saving time
-    expect(events.map((event) => event.date.toISOString())).toEqual([
-      "2025-02-03T12:00:00.000Z",
-      "2025-03-03T12:00:00.000Z",
+    expect(events.map((event) => event.date)).toEqual([
+      "2025-02-03T13:00:00+01:00",
+      "2025-03-03T13:00:00+01:00",
     ]);
     expect(events.every((event) => event.startTime === "13:00")).toBe(true);
     expect(events.every((event) => event.endTime === "15:00")).toBe(true);
@@ -168,9 +163,8 @@ describe("getEvents", () => {
 
     expect(events.map((event) => event.slug)).toEqual(["monday-cafe"]);
 
-    // Note these times are in UTC, so often 1 or 2 hours before the local time depending on daylight saving time
-    expect(events.map((event) => event.date.toISOString())).toEqual([
-      "2025-03-03T12:00:00.000Z",
+    expect(events.map((event) => event.date)).toEqual([
+      "2025-03-03T13:00:00+01:00",
     ]);
     expect(events.every((event) => event.startTime === "13:00")).toBe(true);
     expect(events.every((event) => event.endTime === "15:00")).toBe(true);
@@ -204,14 +198,14 @@ describe("getEvents", () => {
       "saturday-cafe",
     ]);
 
-    // The local start time stays at 13:00 in Amsterdam even though UTC shifts from +1 to +2 after the DST change.
-    expect(events.map((event) => event.date.toISOString())).toEqual([
-      "2025-03-29T12:00:00.000Z",
+    // The local start time stays at 13:00 in Amsterdam even though the offset shifts from +1 to +2 after the DST change.
+    expect(events.map((event) => event.date)).toEqual([
+      "2025-03-29T13:00:00+01:00",
       // 30 Mar 2025 - Daylight Saving Time Started
-      "2025-04-05T11:00:00.000Z",
-      "2025-04-12T11:00:00.000Z",
-      "2025-04-19T11:00:00.000Z",
-      "2025-04-26T11:00:00.000Z",
+      "2025-04-05T13:00:00+02:00",
+      "2025-04-12T13:00:00+02:00",
+      "2025-04-19T13:00:00+02:00",
+      "2025-04-26T13:00:00+02:00",
     ]);
     expect(events.every((event) => event.startTime === "13:00")).toBe(true);
     expect(events.every((event) => event.endTime === "15:00")).toBe(true);
@@ -238,12 +232,12 @@ describe("getEvents", () => {
       locale: "en",
     });
 
-    expect(events.map((event) => event.date.toISOString())).toEqual([
-      "2025-03-29T12:00:00.000Z",
-      "2025-04-05T11:00:00.000Z",
-      "2025-04-12T11:00:00.000Z",
-      "2025-04-19T11:00:00.000Z",
-      "2025-04-26T11:00:00.000Z",
+    expect(events.map((event) => event.date)).toEqual([
+      "2025-03-29T13:00:00+01:00",
+      "2025-04-05T13:00:00+02:00",
+      "2025-04-12T13:00:00+02:00",
+      "2025-04-19T13:00:00+02:00",
+      "2025-04-26T13:00:00+02:00",
     ]);
   });
 
@@ -274,9 +268,9 @@ describe("getEvents", () => {
     });
 
     // At 14:30 in winter Amsterdam the February occurrence is still ongoing.
-    expect(winterEvents.map((event) => event.date.toISOString())).toEqual([
-      "2025-02-03T12:00:00.000Z",
-      "2025-03-03T12:00:00.000Z",
+    expect(winterEvents.map((event) => event.date)).toEqual([
+      "2025-02-03T13:00:00+01:00",
+      "2025-03-03T13:00:00+01:00",
     ]);
 
     // At 15:30 in summer Amsterdam the June occurrence has already finished,
