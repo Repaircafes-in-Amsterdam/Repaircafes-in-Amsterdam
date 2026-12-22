@@ -8,7 +8,7 @@ import Map from "@/app/components/map/DynamicMap";
 import { preloadMapWorker } from "@/app/components/map/mapWorker";
 import useLinkPostfix from "@/app/utils/useLinkPostfix";
 import useOutsideOfficeHours from "@/app/useOutsideOfficeHours";
-import { useRouter } from "@/i18n/routing";
+import { useRouter } from "@/i18n/navigation";
 import districtFilter from "@/app/utils/districtFilter";
 
 export default function MapClient({ data }: { data: MapRC[] }) {

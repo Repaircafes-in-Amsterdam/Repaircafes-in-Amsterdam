@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import getAlternates from "@/app/utils/getAlternates";
 import getMapData from "@/app/utils/getMapData";
 import ClientPage from "./page.client";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
@@ -28,7 +28,6 @@ export default async function Page(props: {
 
   const { locale } = params;
 
-  setRequestLocale(locale);
   const mapData = getMapData();
   return (
     <>

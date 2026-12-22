@@ -2,7 +2,7 @@ import BasePage from "@/app/components/BasePage";
 import { Metadata } from "next";
 import Image from "next/image";
 import getAlternates from "@/app/utils/getAlternates";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 const FILES: Record<string, string> = {
   nl: "/cheatsheet/reparatie-cheatsheet-nl.pdf",
@@ -27,7 +27,6 @@ export default async function Page(props: {
 }) {
   const { locale } = await props.params;
 
-  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "cheatsheet" });
   const file = FILES[locale] ?? FILES.nl;
   const previewLocale = FILES[locale] ? locale : "nl";

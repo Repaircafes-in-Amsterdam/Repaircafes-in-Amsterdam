@@ -1,7 +1,7 @@
 "use client";
 import Logo from "@/app/Logo.svg?react";
 import MenuIcon from "@/app/icons/Menu.svg?react";
-import { Link } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
 import MobileMenu from "./MobileMenu";
 import { useState } from "react";
 import classes from "./utils/classes";
