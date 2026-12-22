@@ -17,11 +17,9 @@ const values = [
   "Weesp",
 ];
 
-const useHook = getParamHook("district", defaultValue);
+export default getParamHook("district", defaultValue);
 
-export default function useDistrict() {
-  const { value, setValue } = useHook();
-
+export function useDistrictOptions(value: string) {
   const t = useTranslations("districts");
 
   const options = useMemo(
@@ -33,10 +31,5 @@ export default function useDistrict() {
     [t],
   );
 
-  return {
-    value,
-    label: t(value),
-    options,
-    setValue,
-  };
+  return { label: t(value), options };
 }

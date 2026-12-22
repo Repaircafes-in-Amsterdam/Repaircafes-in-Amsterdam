@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import ChevronRight from "@/app/icons/ChevronRight.svg?react";
@@ -6,7 +7,7 @@ import ExternalLink from "@/app/icons/ExternalLink.svg?react";
 import BasePage from "@/app/components/BasePage";
 import DetailsSection from "@/app/components/DetailsSection";
 import data from "@/data/data/cafes.json";
-import { RC, Event } from "@/app/types";
+import { RC } from "@/app/types";
 import JsonLd from "@/app/components/JsonLd";
 import getCafeJsonLd from "./getCafeJsonLd";
 import getEvents from "@/app/actions/getEvents";
@@ -18,6 +19,10 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import useMultilingual from "@/app/utils/useMultilingual";
 import ScrollToTop from "@/app/components/ScrollToTop";
+
+export function generateStaticParams() {
+  return data.map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string; slug: string }>;
@@ -45,22 +50,30 @@ export default async function CafeServer(props: {
 }) {
   const params = await props.params;
 
-  const { slug, locale } = params;
+  const { slug } = params;
 
   const rc = data.find((rc) => rc.slug === slug) as RC;
   if (!rc) notFound();
 
-  const events: Event[] = await getEvents({
-    slug: rc.slug,
-    numMonths: 3,
-    locale,
-  });
-  const next = events[0]?.dateString;
-
-  return <CafeClient rc={rc} next={next} />;
+  return <CafeClient rc={rc} />;
 }
 
-function CafeClient({ rc, next }: { rc: RC; next: string }) {
+// Rendered on each request, since it depends on the current time.
+async function NextEvent({
+  slug,
+  locale,
+  title,
+}: {
+  slug: string;
+  locale: string;
+  title: string;
+}) {
+  const events = await getEvents({ slug, numMonths: 3, locale });
+  if (!events.length) return null;
+  return <DetailsSection title={title}>{events[0].dateString}</DetailsSection>;
+}
+
+function CafeClient({ rc }: { rc: RC }) {
   const locale = useLocale();
   const t = useTranslations("cafe");
   const multilingual = useMultilingual();
@@ -78,7 +91,16 @@ function CafeClient({ rc, next }: { rc: RC; next: string }) {
         <DetailsSection title={t("open")}>
           {multilingual(rc.open)}
         </DetailsSection>
-        {next && <DetailsSection title={t("next")}>{next}</DetailsSection>}
+        {rc.rrule && (
+          <Suspense
+            // As high as the section itself, so the rest doesn't move
+            fallback={
+              <DetailsSection title={t("next")}>{"\u00a0"}</DetailsSection>
+            }
+          >
+            <NextEvent slug={rc.slug} locale={locale} title={t("next")} />
+          </Suspense>
+        )}
         {closed && (
           <DetailsSection title={t("closed")}>{closed}</DetailsSection>
         )}

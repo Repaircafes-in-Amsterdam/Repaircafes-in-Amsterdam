@@ -15,6 +15,10 @@ import useMultilingual from "@/app/utils/useMultilingual";
 import getDateString from "@/app/utils/getDateString";
 import ScrollToTop from "@/app/components/ScrollToTop";
 
+export function generateStaticParams() {
+  return festivalsData.map(({ slug }) => ({ slug }));
+}
+
 export async function generateMetadata(props: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
@@ -41,7 +45,7 @@ export default async function FestivalServer(props: {
 }) {
   const params = await props.params;
 
-  const { slug, locale } = params;
+  const { slug } = params;
 
   const festival = festivalsData.find(
     (festival) => festival.slug === slug,

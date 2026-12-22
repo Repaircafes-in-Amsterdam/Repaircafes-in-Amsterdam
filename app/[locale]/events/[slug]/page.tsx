@@ -1,12 +1,17 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import data from "@/data/data/cafes.json";
-import { RC, Event } from "@/app/types";
+import { RC } from "@/app/types";
 import getEvents from "@/app/actions/getEvents";
-import EventsClient from "./page.client";
+import EventsClient, { EventList } from "./page.client";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 const NUM_MONTHS = 12;
+
+export function generateStaticParams() {
+  return data.map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string; slug: string }>;
@@ -33,16 +38,32 @@ export default async function EventsServer(props: {
   const rc = data.find((rc) => rc.slug === slug) as RC;
   if (!rc) notFound();
 
-  const events: Event[] = await getEvents({
-    slug: rc.slug,
+  return (
+    <EventsClient rc={rc}>
+      <Suspense>
+        <CurrentEvents slug={rc.slug} locale={locale} />
+      </Suspense>
+    </EventsClient>
+  );
+}
+
+// Rendered on each request, since it depends on the current time.
+async function CurrentEvents({
+  slug,
+  locale,
+}: {
+  slug: string;
+  locale: string;
+}) {
+  const events = await getEvents({
+    slug,
     numMonths: NUM_MONTHS,
     debug: true,
     locale,
   });
-
   return (
-    <EventsClient
-      rc={rc}
+    <EventList
+      slug={slug}
       initialEvents={events}
       numMonths={NUM_MONTHS}
       locale={locale}

@@ -3,7 +3,7 @@ import { useParams } from "next/navigation";
 import { MapRC } from "@/app/types";
 import useDistrict from "@/app/useDistrict";
 import useIntersectionObserver from "@/app/utils/useIntersectionObserver";
-import { useRef } from "react";
+import { type ReactNode, type Ref, useRef } from "react";
 import Map from "@/app/components/map/DynamicMap";
 import { preloadMapWorker } from "@/app/components/map/mapWorker";
 import useLinkPostfix from "@/app/utils/useLinkPostfix";
@@ -11,8 +11,23 @@ import useOutsideOfficeHours from "@/app/useOutsideOfficeHours";
 import { useRouter } from "@/i18n/navigation";
 import districtFilter from "@/app/utils/districtFilter";
 
-export default function MapClient({ data }: { data: MapRC[] }) {
+// Also shown while the search params aren't known yet, to reserve the space of the map.
+export function MapFrame({
+  ref,
+  children,
+}: {
+  ref?: Ref<HTMLDivElement>;
+  children?: ReactNode;
+}) {
   preloadMapWorker();
+  return (
+    <div className="body:flex hidden h-full w-full" ref={ref}>
+      {children}
+    </div>
+  );
+}
+
+export default function MapClient({ data }: { data: MapRC[] }) {
   const router = useRouter();
   const { value: district } = useDistrict();
   const { value: rawOutsideOfficeHours } = useOutsideOfficeHours();
@@ -29,7 +44,7 @@ export default function MapClient({ data }: { data: MapRC[] }) {
   const linkPostfix = useLinkPostfix();
 
   return (
-    <div className="body:flex hidden h-full w-full" ref={mapRef}>
+    <MapFrame ref={mapRef}>
       {isMapVisible && (
         <Map
           data={filteredData}
@@ -39,6 +54,6 @@ export default function MapClient({ data }: { data: MapRC[] }) {
           }
         />
       )}
-    </div>
+    </MapFrame>
   );
 }

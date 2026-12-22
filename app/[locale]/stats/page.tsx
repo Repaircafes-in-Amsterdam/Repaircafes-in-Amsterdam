@@ -3,6 +3,7 @@ import BasePage from "@/app/components/BasePage";
 import { Metadata } from "next";
 import getAlternates from "@/app/utils/getAlternates";
 import { Event, RC } from "@/app/types";
+import { cacheLife } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import getEvents from "@/app/actions/getEvents";
 import groupBy from "lodash/groupBy";
@@ -38,6 +39,13 @@ export async function generateMetadata(props: {
   };
 }
 
+// The statistics are about a whole year, so they don't have to be calculated on each request.
+async function getPeriodEvents(numMonths: number, locale: string) {
+  "use cache";
+  cacheLife("days");
+  return getEvents({ numMonths, locale });
+}
+
 export default async function Page(props: {
   params: Promise<{ locale: string }>;
 }) {
@@ -48,10 +56,7 @@ export default async function Page(props: {
 
   const periodMonths = 12;
   const periodDays = 365;
-  const events: Event[] = await getEvents({
-    numMonths: periodMonths,
-    locale,
-  });
+  const events = await getPeriodEvents(periodMonths, locale);
   const districtsT = await getTranslations({ locale, namespace: "districts" });
   const eventsByDate = groupBy(events, (event: Event) => event.dateString);
   const numDaysWithEvents = Object.keys(eventsByDate).length;

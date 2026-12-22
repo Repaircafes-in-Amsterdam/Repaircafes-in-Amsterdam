@@ -11,7 +11,7 @@ import HoverResetter from "@/app/components/HoverResetter";
 import CSPostHogProvider from "../CSPostHogProvider";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
-import SuspendedPostHogTracker from "../components/PostHogTracker";
+import PostHogTracker from "../components/PostHogTracker";
 import { colors } from "@/colors.mjs";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -65,7 +65,7 @@ export default async function LocaleLayout(
               "text-blue selection:bg-orange scrollbar-thumb-orange flex! h-dvh scrollbar-track-white flex-col font-sans selection:text-white",
             )}
           >
-            <SuspendedPostHogTracker locale={locale} />
+            <PostHogTracker locale={locale} />
             <TopBar />
             <main className="flex min-h-px w-full shrink grow justify-center overflow-y-auto">
               {children}

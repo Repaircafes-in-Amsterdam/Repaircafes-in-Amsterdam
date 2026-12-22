@@ -1,10 +1,11 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { usePostHog } from "posthog-js/react";
 import useDistrict from "../useDistrict";
 import useOutsideOfficeHours from "../useOutsideOfficeHours";
 import { usePathname } from "@/i18n/navigation";
+import ClientOnly from "./ClientOnly";
 
 function PostHogTracker({ locale }: Readonly<{ locale: string }>) {
   const pathname = usePathname();
@@ -39,15 +40,14 @@ function PostHogTracker({ locale }: Readonly<{ locale: string }>) {
   return null;
 }
 
-// Wrap this in Suspense to avoid the `useSearchParams` usage above
-// from de-opting the whole app into client-side rendering
-// See: https://nextjs.org/docs/messages/deopted-into-client-rendering
-export default function SuspendedPostHogTracker({
+// Tracking only happens in the browser. Rendering it there only also keeps the
+// `useSearchParams` usage above from making every page dynamic.
+export default function ClientOnlyPostHogTracker({
   locale,
 }: Readonly<{ locale: string }>) {
   return (
-    <Suspense fallback={null}>
+    <ClientOnly>
       <PostHogTracker locale={locale} />
-    </Suspense>
+    </ClientOnly>
   );
 }

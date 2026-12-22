@@ -1,10 +1,11 @@
+import { Suspense } from "react";
+import { getTranslations } from "next-intl/server";
 import getEvents from "@/app/actions/getEvents";
 import MapServer from "@/app/components/map/MapServer";
-import { Event } from "@/app/types";
+import EventList from "./EventList";
 import ListPanel from "./ListPanel";
 
 const NUM_MONTHS = 1;
-export const dynamic = "force-dynamic";
 
 export default async function Layout(
   props: Readonly<{
@@ -12,22 +13,26 @@ export default async function Layout(
     params: Promise<{ locale: string }>;
   }>,
 ) {
-  const params = await props.params;
+  const { locale } = await props.params;
+  const t = await getTranslations({ locale });
 
-  const { locale } = params;
-
-  const { children } = props;
-
-  const events: Event[] = await getEvents({ numMonths: NUM_MONTHS, locale });
   return (
     <>
-      <ListPanel
-        initialEvents={events}
-        numMonths={NUM_MONTHS}
-        locale={locale}
-      />
-      {children}
+      <ListPanel>
+        <Suspense fallback={<p className="px-3">{t("loading-more")}</p>}>
+          <CurrentEvents locale={locale} />
+        </Suspense>
+      </ListPanel>
+      {props.children}
       <MapServer />
     </>
+  );
+}
+
+// Rendered on each request, since events disappear from the list once they've ended.
+async function CurrentEvents({ locale }: { locale: string }) {
+  const events = await getEvents({ numMonths: NUM_MONTHS, locale });
+  return (
+    <EventList initialEvents={events} numMonths={NUM_MONTHS} locale={locale} />
   );
 }

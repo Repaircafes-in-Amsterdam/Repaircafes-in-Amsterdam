@@ -1,4 +1,5 @@
 "use server";
+import { io } from "next/cache";
 import cafesData from "@/data/data/cafes.json";
 import festivalsData from "@/data/data/festivals.json";
 import { RC, Event, Festival } from "@/app/types";
@@ -66,6 +67,11 @@ export default async function getEvents({
   debug?: boolean;
   locale: string;
 }) {
+  // Keep the current time out of prerendered pages, so this only runs per request (or inside
+  // "use cache"). Next.js doesn't detect Temporal.Now itself, like it does for Date: without
+  // this the events would silently be those of the moment of the build.
+  await io();
+
   // Tests can fix "now" with E2E_NOW, so the agenda is the same on every run.
   const now = process.env.E2E_NOW
     ? Temporal.Instant.from(process.env.E2E_NOW)

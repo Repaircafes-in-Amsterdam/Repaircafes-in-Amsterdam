@@ -14,6 +14,12 @@ const nextConfig = {
     // AVIF first (smallest), WebP as fallback; browsers without either get the original
     formats: ["image/avif", "image/webp"],
   },
+  // Pages are served as a static shell from the CDN, only the parts that depend on
+  // the current time or the search params are rendered on each request.
+  cacheComponents: true,
+  // Keep prefetching per link. It also makes unknown cafes and festivals wait for
+  // the page itself, so they get a 404 status instead of a shell with status 200.
+  partialPrefetching: false,
   experimental: {
     staleTimes: {
       dynamic: 30, // default from before v15.0.0

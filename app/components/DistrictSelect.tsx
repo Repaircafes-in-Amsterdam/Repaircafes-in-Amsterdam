@@ -1,22 +1,42 @@
 "use client";
-import { Ref, ReactNode, forwardRef } from "react";
+import { Ref, ReactNode, Suspense, forwardRef } from "react";
 import * as Select from "@radix-ui/react-select";
 import * as Label from "@radix-ui/react-label";
-import useDistrict from "../useDistrict";
+import useDistrict, { defaultValue, useDistrictOptions } from "../useDistrict";
 import ChevronDown from "@/app/icons/ChevronDown.svg?react";
 import ChevronUp from "@/app/icons/ChevronUp.svg?react";
 import Check from "@/app/icons/Check.svg?react";
 import { useTranslations } from "next-intl";
 
+// The fallback is part of the static shell, which doesn't know the search params.
 export default function DistrictSelect() {
+  return (
+    <Suspense fallback={<Field value={defaultValue} />}>
+      <FieldWithParams />
+    </Suspense>
+  );
+}
+
+function FieldWithParams() {
+  const { value, setValue } = useDistrict();
+  return <Field value={value} onValueChange={(value) => setValue(value)} />;
+}
+
+function Field({
+  value,
+  onValueChange,
+}: {
+  value: string;
+  onValueChange?: (value: string) => void;
+}) {
   const t = useTranslations("district");
-  const { value, label, options, setValue } = useDistrict();
+  const { label, options } = useDistrictOptions(value);
   return (
     <div className="flex flex-wrap items-center gap-x-2">
       <Label.Root className="" htmlFor="district">
         {t("label")}
       </Label.Root>
-      <Select.Root value={value} onValueChange={setValue}>
+      <Select.Root value={value} onValueChange={onValueChange}>
         <Select.Trigger
           className="border-blue inline-flex w-[145px] items-center justify-between gap-2 border-2 bg-white px-2 py-1 leading-none"
           aria-label={t("label")}

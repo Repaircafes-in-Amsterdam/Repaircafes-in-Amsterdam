@@ -3,13 +3,18 @@ import * as RadixCheckbox from "@radix-ui/react-checkbox";
 import Check from "@/app/icons/Check.svg?react";
 import classes from "@/app/utils/classes";
 
-type Props = RadixCheckbox.CheckboxProps & {
+export type CheckboxProps = RadixCheckbox.CheckboxProps & {
   label: string;
   className?: string;
   id: string;
 };
 
-export default function Checkbox({ label, className, id, ...props }: Props) {
+export default function Checkbox({
+  label,
+  className,
+  id,
+  ...props
+}: CheckboxProps) {
   return (
     <div className="flex items-center gap-2">
       <RadixCheckbox.Root

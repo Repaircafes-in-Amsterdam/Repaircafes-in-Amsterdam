@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { cacheLife } from "next/cache";
 import data from "@/data/data/cafes.json";
 import { BASE_URL } from "./constants";
 import { routing } from "@/i18n/routing";
@@ -10,7 +11,11 @@ const cafes: MetadataRoute.Sitemap = data.map((rc) => ({
   priority: 0.9,
 }));
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Uses the current time, so without this it would be generated on each request.
+  "use cache";
+  cacheLife("max");
+
   return (
     [
       {

@@ -1,7 +1,7 @@
-import { Suspense } from "react";
 import { Metadata } from "next";
 import getAlternates from "@/app/utils/getAlternates";
 import getMapData from "@/app/utils/getMapData";
+import ClientOnly from "@/app/components/ClientOnly";
 import ClientPage from "./page.client";
 import { getTranslations } from "next-intl/server";
 
@@ -30,10 +30,8 @@ export default async function Page(props: {
 
   const mapData = getMapData();
   return (
-    <>
-      <Suspense>
-        <ClientPage data={mapData} />
-      </Suspense>
-    </>
+    <ClientOnly>
+      <ClientPage data={mapData} />
+    </ClientOnly>
   );
 }
