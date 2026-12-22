@@ -4,13 +4,15 @@ import { MapRC } from "@/app/types";
 import useDistrict from "@/app/useDistrict";
 import useIntersectionObserver from "@/app/utils/useIntersectionObserver";
 import { useRef } from "react";
-import useMap from "@/app/utils/useMap";
+import Map from "@/app/components/map/DynamicMap";
+import { preloadMapWorker } from "@/app/components/map/mapWorker";
 import useLinkPostfix from "@/app/utils/useLinkPostfix";
 import useOutsideOfficeHours from "@/app/useOutsideOfficeHours";
 import { useRouter } from "@/i18n/routing";
 import districtFilter from "@/app/utils/districtFilter";
 
 export default function MapClient({ data }: { data: MapRC[] }) {
+  preloadMapWorker();
   const router = useRouter();
   const { value: district } = useDistrict();
   const { value: rawOutsideOfficeHours } = useOutsideOfficeHours();
@@ -22,7 +24,6 @@ export default function MapClient({ data }: { data: MapRC[] }) {
         !outsideOfficeHours || (outsideOfficeHours && rc.someOutOfOfficeHours),
     );
   const { slug } = useParams<{ slug: string }>();
-  const Map = useMap();
   const mapRef = useRef(null);
   const isMapVisible = useIntersectionObserver(mapRef, true);
   const linkPostfix = useLinkPostfix();

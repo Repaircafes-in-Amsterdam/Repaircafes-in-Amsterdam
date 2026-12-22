@@ -23,8 +23,6 @@ export default async function Layout(
   const events: Event[] = await getEvents({ numMonths: NUM_MONTHS, locale });
   return (
     <>
-      {/* Hint the browser to fetch MapLibre's worker module before the map JS requests it. */}
-      <link rel="modulepreload" href="/maplibre/maplibre-gl-worker.mjs" />
       <ListPanel
         initialEvents={events}
         numMonths={NUM_MONTHS}

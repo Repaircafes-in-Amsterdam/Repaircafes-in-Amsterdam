@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, use } from "react";
+import { browser } from "react-dom";
 import type { Stats } from "./types";
 import PieChartCard from "./PieChartCard";
 import DistrictChart from "./DistrictChart";
@@ -23,30 +24,31 @@ function LoadingCard() {
   );
 }
 
-export default function StatsCharts({
-  stats,
-  locale,
-  titles,
-}: StatsChartsProps) {
-  const [isMounted, setIsMounted] = useState(false);
+// Recharts measures its container, so the charts are only rendered in the browser.
+export default function StatsCharts(props: StatsChartsProps) {
+  return (
+    <Suspense fallback={<LoadingCards />}>
+      <BrowserStatsCharts {...props} />
+    </Suspense>
+  );
+}
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  if (!isMounted) {
-    return (
-      <div className="grid gap-3 lg:grid-cols-2">
+function LoadingCards() {
+  return (
+    <div className="grid gap-3 lg:grid-cols-2">
+      <LoadingCard />
+      <LoadingCard />
+      <LoadingCard />
+      <LoadingCard />
+      <div className="lg:col-span-2">
         <LoadingCard />
-        <LoadingCard />
-        <LoadingCard />
-        <LoadingCard />
-        <div className="lg:col-span-2">
-          <LoadingCard />
-        </div>
       </div>
-    );
-  }
+    </div>
+  );
+}
+
+function BrowserStatsCharts({ stats, locale, titles }: StatsChartsProps) {
+  use(browser("Recharts measures the size of its container."));
 
   return (
     <div className="grid gap-3 lg:grid-cols-2">

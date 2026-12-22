@@ -1,14 +1,15 @@
 "use client";
 import MapPanel from "./MapPanel";
 import { MapRC } from "@/app/types";
-import useMap from "@/app/utils/useMap";
+import Map from "@/app/components/map/DynamicMap";
+import { preloadMapWorker } from "@/app/components/map/mapWorker";
 import useActive from "./useActive";
 import { useTranslations } from "next-intl";
 
 export default function ClientPage({ data }: { data: MapRC[] }) {
+  preloadMapWorker();
   const { value, setValue } = useActive();
   const activeData = data.find((rc) => rc.slug === value);
-  const Map = useMap();
   const t = useTranslations("map");
 
   return (
