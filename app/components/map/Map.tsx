@@ -12,11 +12,11 @@ import MapMarker from "./MapMarker";
 import MapZoomControl from "./MapZoomControl";
 import classes from "../../utils/classes";
 import mapStyle from "./mapStyle.generated.json";
+import { MAP_WORKER_URL } from "./mapWorker";
 
 const bakedMapStyle = mapStyle as StyleSpecification;
 
-// Next.js bundling breaks maplibre-gl's default worker URL resolution (import.meta.url), so self-host it.
-setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+setWorkerUrl(MAP_WORKER_URL);
 
 export default function Map({
   data,
