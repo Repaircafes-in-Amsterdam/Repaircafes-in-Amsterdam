@@ -137,7 +137,7 @@ The Repair Café data is also available as a read-only API, if you'd like to bui
 
 ### Browser tests
 
-The browser tests build the site into `.next-e2e` (so a running `npm run dev` isn't disturbed) and pretend it's the date in `e2e/constants.ts` (via `E2E_NOW`), so the agenda is the same on every run.
+The browser tests build the site into `.next-e2e` (so a running `npm run dev` isn't disturbed) and pretend it's the date in `e2e/constants.ts` (via `E2E_NOW`), so the agenda is the same on every run. PostHog is turned off in that build (an empty `NEXT_PUBLIC_POSTHOG_KEY`), so test runs don't end up in the analytics. A dev server that was already running (with `E2E_DEV=1`) is reused as it is, so it does send analytics if `.env.local` has a key.
 
 The visual tests are for checking that a change (like a dependency update) doesn't change how the site looks. The reference screenshots aren't committed, since they change with every update of the Repair Café data. Instead:
 
@@ -157,6 +157,8 @@ The map itself (its tiles) is hidden in the screenshots, the markers and names a
 Options (after `--`, for example `npm run perf -- --desktop --pages /,/events`): `--desktop` (default is mobile, like PageSpeed Insights), `--runs <n>`, `--pages <paths>`, `--skip-build` and `--url <site>`. The HTML reports of the median runs, with the details and suggestions, are saved in `lighthouse/`.
 
 The numbers of a local build are better than those of PageSpeed Insights, since there's no real network and the computer is faster, so compare them with each other, not with PageSpeed Insights. `npm run perf:live` measures the deployed site, on this computer.
+
+Measurements don't end up in the analytics either: PostHog is turned off in the local build, and requests to `*.posthog.com` are blocked, also with `perf:live`. So PostHog's scripts aren't part of the numbers.
 
 ## Learn More
 

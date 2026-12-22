@@ -202,7 +202,14 @@ function waitForServer(server, timeout = 60_000) {
 
 async function startServer() {
   // Build into a separate folder, so a running `npm run dev` (which uses .next) isn't disturbed.
-  const env = { ...process.env, E2E_NOW, NEXT_DIST_DIR: DIST_DIR };
+  const env = {
+    ...process.env,
+    E2E_NOW,
+    NEXT_DIST_DIR: DIST_DIR,
+    // No analytics for measurements. Next.js doesn't let .env.local override a variable
+    // that's already set, so the empty key turns PostHog off.
+    NEXT_PUBLIC_POSTHOG_KEY: "",
+  };
   if (!args["skip-build"]) {
     console.log("Building the site…");
     const build = run("npm", ["run", "build"], { env });
@@ -253,6 +260,9 @@ async function measure() {
     output: "html",
     onlyCategories: ["performance"],
     logLevel: "error",
+    // Measurements aren't visits, so they shouldn't end up in the analytics of a deployed site
+    // (with --url). PostHog's own scripts are left out of the numbers as well.
+    blockedUrlPatterns: ["*.posthog.com"],
   };
   const results = {};
   try {
