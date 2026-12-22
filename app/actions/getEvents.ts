@@ -51,17 +51,6 @@ function createEvent({
   };
 }
 
-// An event with its start and end time, so it can be filtered on the current time.
-type Candidate = { event: Event; start: number; end: number };
-
-// Calculating the events is slow (time zones, repeat rules), while the result only depends on the
-// days of the range. So the events of a range are calculated once and kept in memory, and only the
-// filter on the current time runs on every call. Ended events disappear just as quickly as before.
-const candidatesCache = new Map<string, Candidate[]>();
-// Ranges of earlier days are never asked for again. A Map keeps its insertion order, so once the
-// cache is full the oldest range is dropped, which is one of an earlier day first.
-const MAX_CACHED_RANGES = 500;
-
 // Get all events organized until next month
 // If a slug is provided, only get events for that Repair Café
 export default async function getEvents({
@@ -88,52 +77,18 @@ export default async function getEvents({
   const firstDay = startDate.toPlainDate();
   const lastDay = endDate.toPlainDate();
 
-  const key = [firstDay, lastDay, slug, debug, locale].join("|");
-  let candidates = candidatesCache.get(key);
-  if (!candidates) {
-    if (candidatesCache.size >= MAX_CACHED_RANGES) {
-      candidatesCache.delete(candidatesCache.keys().next().value!);
+  const events: { event: Event; start: number }[] = [];
+  const addEvent = (event: Event, date: Temporal.PlainDate) => {
+    const start = getDateTime(date, event.startTime).epochMilliseconds;
+    const end = getDateTime(date, event.endTime).epochMilliseconds;
+    // Festivals are included until they end, other events until they start.
+    if (
+      end > startDate.epochMilliseconds &&
+      (event.festival ? end : start) < endDate.epochMilliseconds
+    ) {
+      events.push({ event, start });
     }
-    candidates = getCandidates({ slug, firstDay, lastDay, debug, locale });
-    candidatesCache.set(key, candidates);
-  }
-
-  const start = startDate.epochMilliseconds;
-  const end = endDate.epochMilliseconds;
-  return (
-    candidates
-      // Festivals are included until they end, other events until they start.
-      .filter(
-        (candidate) =>
-          candidate.end > start &&
-          (candidate.event.festival ? candidate.end : candidate.start) < end,
-      )
-      // Copies, so callers can't change the cached events.
-      .map((candidate): Event => ({ ...candidate.event }))
-  );
-}
-
-// All events that take place from the first up to and including the last day, sorted on date.
-function getCandidates({
-  slug,
-  firstDay,
-  lastDay,
-  debug,
-  locale,
-}: {
-  slug?: string;
-  firstDay: Temporal.PlainDate;
-  lastDay: Temporal.PlainDate;
-  debug: boolean;
-  locale: string;
-}) {
-  const candidates: Candidate[] = [];
-  const addCandidate = (event: Event, date: Temporal.PlainDate) =>
-    candidates.push({
-      event,
-      start: getDateTime(date, event.startTime).epochMilliseconds,
-      end: getDateTime(date, event.endTime).epochMilliseconds,
-    });
+  };
   const isInRange = (date: Temporal.PlainDate) =>
     Temporal.PlainDate.compare(date, firstDay) >= 0 &&
     Temporal.PlainDate.compare(date, lastDay) <= 0;
@@ -165,7 +120,7 @@ function getCandidates({
           event.closedCause = closedCause;
         }
         if (!closedCause || debug) {
-          addCandidate(event, date);
+          addEvent(event, date);
         }
       }
     });
@@ -185,7 +140,7 @@ function getCandidates({
         exceptionCause: exception,
         locale,
       });
-      addCandidate(event, date);
+      addEvent(event, date);
     }
   }
 
@@ -206,13 +161,11 @@ function getCandidates({
           endTime,
           locale,
         });
-        addCandidate(event, date);
+        addEvent(event, date);
       }
     }
   }
 
-  // Sort on date. The sort is stable, so filtering afterwards keeps the same order as before.
-  candidates.sort((a, b) => a.start - b.start);
-
-  return candidates;
+  // Sort on date
+  return events.sort((a, b) => a.start - b.start).map(({ event }) => event);
 }
