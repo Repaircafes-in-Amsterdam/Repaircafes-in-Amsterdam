@@ -16,6 +16,18 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.tz.setDefault(TIME_ZONE);
 
+// Exceptions and festivals come from static data, while parsing a date with a time zone is slow.
+// So each date is parsed once. Dayjs objects are immutable, so sharing them is safe.
+const parsedDateTimes = new Map<string, dayjs.Dayjs>();
+function parseDateTime(dateTime: string) {
+  let date = parsedDateTimes.get(dateTime);
+  if (!date) {
+    date = dayjs.tz(dateTime);
+    parsedDateTimes.set(dateTime, date);
+  }
+  return date;
+}
+
 // Construct a date object for the occurrence date with the time from the RC data, in the correct timezone
 function getOccurrenceDateTime(occurrence: Date, time: string) {
   const [hour, minute] = time.split(":").map(Number);
@@ -151,8 +163,8 @@ export default async function getEvents({
     for (const exception of rc.exceptions) {
       const startTime = rc.startTime[0];
       const endTime = rc.endTime[0];
-      const exceptionStartDate = dayjs.tz(`${exception} ${startTime}`);
-      const exceptionEndDate = dayjs.tz(`${exception} ${endTime}`);
+      const exceptionStartDate = parseDateTime(`${exception} ${startTime}`);
+      const exceptionEndDate = parseDateTime(`${exception} ${endTime}`);
       if (
         exceptionEndDate.isAfter(startDate) &&
         exceptionStartDate.isBefore(endDate)
@@ -187,9 +199,9 @@ export default async function getEvents({
         endTime,
       } = festival;
       for (const rawDate of rawDates) {
-        const festivalStartDate = dayjs.tz(`${rawDate}T${startTime}`);
+        const festivalStartDate = parseDateTime(`${rawDate}T${startTime}`);
         // using end time so we include already started festivals
-        const festivalEndDate = dayjs.tz(`${rawDate}T${endTime}`);
+        const festivalEndDate = parseDateTime(`${rawDate}T${endTime}`);
         if (
           festivalEndDate.isAfter(startDate) &&
           festivalEndDate.isBefore(endDate)
