@@ -1,10 +1,7 @@
 /** @type {import('next').NextConfig} */
-import withBundleAnalyzer from "@next/bundle-analyzer";
 import createNextIntlPlugin from "next-intl/plugin";
 import createMDX from "@next/mdx";
 const withNextIntl = createNextIntlPlugin();
-
-const analyzeBundle = !!process.env.npm_config_analyzebundle;
 
 const withMDX = createMDX({});
 
@@ -22,16 +19,16 @@ const nextConfig = {
       dynamic: 30, // default from before v15.0.0
     },
   },
-  webpack(config) {
-    config.module.rules.push({
-      test: /\.svg$/,
-      // Only when using .svg?react
-      // Requires *.svg?react declaration, see global.d.ts
-      resourceQuery: /react/,
-      use: [{ loader: "@svgr/webpack", options: { titleProp: true } }],
-    });
-
-    return config;
+  turbopack: {
+    rules: {
+      // Only when using .svg?react, other .svg imports stay URLs.
+      // Requires *.svg?react declaration, see globals.d.ts
+      "*.svg": {
+        condition: { query: /react/ },
+        loaders: [{ loader: "@svgr/webpack", options: { titleProp: true } }],
+        as: "*.js",
+      },
+    },
   },
   async redirects() {
     return [
@@ -45,6 +42,4 @@ const nextConfig = {
   },
 };
 
-export default withMDX(
-  withNextIntl(analyzeBundle ? withBundleAnalyzer()(nextConfig) : nextConfig),
-);
+export default withMDX(withNextIntl(nextConfig));
