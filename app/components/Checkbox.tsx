@@ -14,7 +14,7 @@ export default function Checkbox({ label, className, id, ...props }: Props) {
     <div className="flex items-center gap-2">
       <RadixCheckbox.Root
         className={classes(
-          "border-blue data-[state=checked]:bg-blue flex h-[20px] w-[20px] shrink-0 appearance-none items-center justify-center border-2 bg-white",
+          "border-blue data-[state=checked]:bg-blue flex size-5 shrink-0 appearance-none items-center justify-center border-2 bg-white",
           className,
         )}
         id={id}
@@ -22,7 +22,7 @@ export default function Checkbox({ label, className, id, ...props }: Props) {
         {...props}
       >
         <RadixCheckbox.Indicator className="text-white">
-          <Check className="w-[18px] text-white" />
+          <Check className="w-4.5 text-white" />
         </RadixCheckbox.Indicator>
       </RadixCheckbox.Root>
       <label className="leading-none select-none" htmlFor={id}>
