@@ -32,9 +32,8 @@ export default async function Page(props: {
   const mapData = getMapData();
   return (
     <>
-      {/* Hint the browser to fetch MapLibre's worker modules before the map JS requests them. */}
+      {/* Hint the browser to fetch MapLibre's worker module before the map JS requests it. */}
       <link rel="modulepreload" href="/maplibre/maplibre-gl-worker.mjs" />
-      <link rel="modulepreload" href="/maplibre/maplibre-gl-shared.mjs" />
       <Suspense>
         <ClientPage data={mapData} />
       </Suspense>
