@@ -9,7 +9,8 @@ const analyzeBundle = !!process.env.npm_config_analyzebundle;
 const withMDX = createMDX({});
 
 const nextConfig = {
-  // The browser tests build into their own folder (see playwright.config.ts).
+  // The browser tests and the Lighthouse script build into their own folder
+  // (see playwright.config.ts and scripts/lighthouse.mjs).
   distDir: process.env.NEXT_DIST_DIR || ".next",
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   images: {

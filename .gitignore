@@ -50,3 +50,7 @@ mails
 /blob-report/
 /playwright/.cache/
 /e2e/__screenshots__/
+
+# lighthouse (npm run perf)
+/.next-lighthouse/
+/lighthouse/
