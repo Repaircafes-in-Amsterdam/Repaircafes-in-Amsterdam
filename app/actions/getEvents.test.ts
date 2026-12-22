@@ -43,11 +43,12 @@ async function loadGetEvents({
     return closedCauseBySlug[event.slug] ?? "";
   });
 
-  vi.doMock("@/data/data/cafes.json", () => ({
-    default: cafes,
+  vi.doMock("@/app/data/cafes", () => ({
+    getCafes: async () => cafes,
+    getCafe: async (slug: string) => cafes.find((rc) => rc.slug === slug),
   }));
-  vi.doMock("@/data/data/festivals.json", () => ({
-    default: festivals,
+  vi.doMock("@/app/data/festivals", () => ({
+    getFestivals: async () => festivals,
   }));
   vi.doMock("@/app/utils/isClosed", () => ({
     default: isClosed,
@@ -66,8 +67,8 @@ afterEach(() => {
   vi.useRealTimers();
   vi.clearAllMocks();
   vi.resetModules();
-  vi.doUnmock("@/data/data/cafes.json");
-  vi.doUnmock("@/data/data/festivals.json");
+  vi.doUnmock("@/app/data/cafes");
+  vi.doUnmock("@/app/data/festivals");
   vi.doUnmock("@/app/utils/isClosed");
 });
 

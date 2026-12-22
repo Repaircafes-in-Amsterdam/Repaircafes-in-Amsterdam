@@ -1,11 +1,9 @@
-import data from "@/data/data/cafes.json";
+import { getCafes } from "@/app/data/cafes";
 import BasePage from "@/app/components/BasePage";
 import { Metadata } from "next";
 import { EventRC } from "@/app/types";
 import ListItem from "./ListItem";
-import { use } from "react";
 import { getTranslations } from "next-intl/server";
-import { useTranslations } from "next-intl";
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
@@ -24,13 +22,16 @@ export async function generateMetadata(props: {
   };
 }
 
-export default function Page(props: { params: Promise<{ locale: string }> }) {
-  const params = use(props.params);
+export default async function Page(props: {
+  params: Promise<{ locale: string }>;
+}) {
+  const params = await props.params;
 
   const { locale } = params;
 
-  const t = useTranslations("events");
-  const rcs: EventRC[] = data.map((rc) => ({
+  const t = await getTranslations({ locale, namespace: "events" });
+  const cafes = await getCafes();
+  const rcs: EventRC[] = cafes.map((rc) => ({
     name: rc.name,
     slug: rc.slug,
     district: rc.district,

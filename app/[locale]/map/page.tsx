@@ -28,7 +28,7 @@ export default async function Page(props: {
 
   const { locale } = params;
 
-  const mapData = getMapData();
+  const mapData = await getMapData();
   return (
     <>
       <Suspense>

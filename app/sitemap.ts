@@ -1,16 +1,10 @@
 import type { MetadataRoute } from "next";
-import data from "@/data/data/cafes.json";
+import { getCafes } from "@/app/data/cafes";
 import { BASE_URL } from "./constants";
 import { routing } from "@/i18n/routing";
 
-const cafes: MetadataRoute.Sitemap = data.map((rc) => ({
-  url: `cafe/${rc.slug}`,
-  lastModified: new Date(),
-  changeFrequency: "monthly",
-  priority: 0.9,
-}));
-
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const cafes = await getCafes();
   return (
     [
       {
@@ -19,7 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "daily",
         priority: 1,
       },
-      ...cafes,
+      ...cafes.map((rc) => ({
+        url: `cafe/${rc.slug}`,
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: 0.9,
+      })),
       {
         url: "repaircafes",
         lastModified: new Date(),

@@ -5,7 +5,7 @@ import Mail from "@/app/icons/Mail.svg?react";
 import ExternalLink from "@/app/icons/ExternalLink.svg?react";
 import BasePage from "@/app/components/BasePage";
 import DetailsSection from "@/app/components/DetailsSection";
-import data from "@/data/data/cafes.json";
+import { getCafe } from "@/app/data/cafes";
 import { RC, Event } from "@/app/types";
 import JsonLd from "@/app/components/JsonLd";
 import getCafeJsonLd from "./getCafeJsonLd";
@@ -27,7 +27,7 @@ export async function generateMetadata(props: {
   const { locale, slug } = params;
 
   const t = await getTranslations({ locale, namespace: "cafe" });
-  const rc = data.find((rc) => rc.slug === slug);
+  const rc = await getCafe(slug);
   const name = rc?.name || t("unknown.title");
   return {
     title: t("metadata.title", { name }),
@@ -47,7 +47,7 @@ export default async function CafeServer(props: {
 
   const { slug, locale } = params;
 
-  const rc = data.find((rc) => rc.slug === slug) as RC;
+  const rc = await getCafe(slug);
   if (!rc) notFound();
 
   const events: Event[] = await getEvents({

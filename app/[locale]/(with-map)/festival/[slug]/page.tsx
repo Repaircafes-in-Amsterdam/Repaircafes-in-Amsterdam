@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import ExternalLink from "@/app/icons/ExternalLink.svg?react";
 import BasePage from "@/app/components/BasePage";
 import DetailsSection from "@/app/components/DetailsSection";
-import festivalsData from "@/data/data/festivals.json";
+import { getFestival } from "@/app/data/festivals";
 import { Festival } from "@/app/types";
 import JsonLd from "@/app/components/JsonLd";
 import getFestivalJsonLd from "./getFestivalJsonLd";
@@ -23,7 +23,7 @@ export async function generateMetadata(props: {
   const { locale, slug } = params;
 
   const t = await getTranslations({ locale, namespace: "festival" });
-  const festival = festivalsData.find((festival) => festival.slug === slug);
+  const festival = await getFestival(slug);
   const name = festival?.name || t("unknown.title");
   return {
     title: t("metadata.title", { name }),
@@ -43,9 +43,7 @@ export default async function FestivalServer(props: {
 
   const { slug, locale } = params;
 
-  const festival = festivalsData.find(
-    (festival) => festival.slug === slug,
-  ) as Festival;
+  const festival = await getFestival(slug);
   if (!festival) notFound();
 
   return <FestivalClient festival={festival} />;
