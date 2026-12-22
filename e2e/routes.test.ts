@@ -57,6 +57,23 @@ test("old cafe events url redirects", async ({ page }) => {
   await expect(page).toHaveURL(`/events/${cafeSlug}`);
 });
 
+test("events pages are kept out of search engines", async ({ page }) => {
+  for (const path of [
+    "/events",
+    `/events/${cafeSlug}`,
+    "/en/events",
+    `/en/events/${cafeSlug}`,
+  ]) {
+    const response = await page.goto(path);
+    expect(response?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, nofollow",
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  }
+});
+
 test("api returns cafes as json and csv", async ({ request }) => {
   const json = await request.get("/api/cafes.json");
   expect(json.ok()).toBe(true);
