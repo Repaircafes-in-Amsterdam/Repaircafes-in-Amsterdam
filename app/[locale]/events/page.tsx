@@ -3,7 +3,7 @@ import BasePage from "@/app/components/BasePage";
 import { Metadata } from "next";
 import { EventRC } from "@/app/types";
 import ListItem from "./ListItem";
-import { Suspense, use } from "react";
+import { use } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { useTranslations } from "next-intl";
 
@@ -39,11 +39,9 @@ export default function Page(props: { params: Promise<{ locale: string }> }) {
   }));
   return (
     <BasePage title={t("title")}>
-      <Suspense>
-        {rcs.map((rc) => (
-          <ListItem key={rc.slug} rc={rc} />
-        ))}
-      </Suspense>
+      {rcs.map((rc) => (
+        <ListItem key={rc.slug} rc={rc} />
+      ))}
     </BasePage>
   );
 }
