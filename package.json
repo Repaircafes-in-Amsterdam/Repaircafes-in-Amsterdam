@@ -75,17 +75,17 @@
     "google-auth-library": "^9.15.1",
     "google-spreadsheet": "^4.1.5",
     "html-to-text": "^10.0.1",
-    "jsdom": "^26.1.0",
+    "jsdom": "^31.3.0",
     "lighthouse": "^13.9.0",
     "marked": "^18.4.2",
     "nodemailer": "^10.6.7",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
-    "prettier-plugin-tailwindcss": "^0.6.14",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "slugify": "^1.6.9",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3",
-    "vitest": "^3.2.7"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@types/react": "19.3.4",

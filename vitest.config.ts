@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "."),
+      "@": path.resolve(import.meta.dirname, "."),
     },
   },
   test: {
