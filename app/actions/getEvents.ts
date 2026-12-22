@@ -80,6 +80,17 @@ function createEvent({
   };
 }
 
+// An event with its start and end time, so it can be filtered on the current time.
+type Candidate = { event: Event; start: number; end: number };
+
+// Calculating the events is slow (time zones, repeat rules), while the result only depends on the
+// days of the range. So the events of a range are calculated once and kept in memory, and only the
+// filter on the current time runs on every call. Ended events disappear just as quickly as before.
+const candidatesCache = new Map<string, Candidate[]>();
+// Ranges of earlier days are never asked for again. A Map keeps its insertion order, so once the
+// cache is full the oldest range is dropped, which is one of an earlier day first.
+const MAX_CACHED_RANGES = 500;
+
 // Get all events organized until next month
 // If a slug is provided, only get events for that Repair Café
 export default async function getEvents({
@@ -95,13 +106,59 @@ export default async function getEvents({
   debug?: boolean;
   locale: string;
 }) {
-  const events: Event[] = [];
   // Tests can fix "now" with E2E_NOW, so the agenda is the same on every run.
   const now = process.env.E2E_NOW ? dayjs(process.env.E2E_NOW) : dayjs();
   const startDate = now.tz(TIME_ZONE).add(monthsOffset, "month");
   const endDate = startDate.add(numMonths, "month");
   const rangeStart = startDate.startOf("day");
   const rangeEnd = endDate.endOf("day");
+
+  const key = [
+    rangeStart.valueOf(),
+    rangeEnd.valueOf(),
+    slug,
+    debug,
+    locale,
+  ].join("|");
+  let candidates = candidatesCache.get(key);
+  if (!candidates) {
+    if (candidatesCache.size >= MAX_CACHED_RANGES) {
+      candidatesCache.delete(candidatesCache.keys().next().value!);
+    }
+    candidates = getCandidates({ slug, rangeStart, rangeEnd, debug, locale });
+    candidatesCache.set(key, candidates);
+  }
+
+  const start = startDate.valueOf();
+  const end = endDate.valueOf();
+  return (
+    candidates
+      // Festivals are included until they end, other events until they start.
+      .filter(
+        (candidate) =>
+          candidate.end > start &&
+          (candidate.event.festival ? candidate.end : candidate.start) < end,
+      )
+      // Copies, so callers can't change the cached events.
+      .map((candidate): Event => ({ ...candidate.event }))
+  );
+}
+
+// All events that take place on the days of the range, sorted on date.
+function getCandidates({
+  slug,
+  rangeStart,
+  rangeEnd,
+  debug,
+  locale,
+}: {
+  slug?: string;
+  rangeStart: dayjs.Dayjs;
+  rangeEnd: dayjs.Dayjs;
+  debug: boolean;
+  locale: string;
+}) {
+  const candidates: Candidate[] = [];
 
   const rcs = slug ? cafesData.filter((rc) => rc.slug === slug) : cafesData;
 
@@ -131,8 +188,8 @@ export default async function getEvents({
 
         // Filter against the event's real Amsterdam end time so DST transitions are handled correctly.
         if (
-          !occurrenceEndDate.isAfter(startDate) ||
-          !occurrenceStartDate.isBefore(endDate)
+          !occurrenceEndDate.isAfter(rangeStart) ||
+          !occurrenceStartDate.isBefore(rangeEnd)
         ) {
           continue;
         }
@@ -154,7 +211,11 @@ export default async function getEvents({
           event.closedCause = closedCause;
         }
         if (!closedCause || debug) {
-          events.push(event);
+          candidates.push({
+            event,
+            start: occurrenceStartDate.valueOf(),
+            end: occurrenceEndDate.valueOf(),
+          });
         }
       }
     });
@@ -166,12 +227,12 @@ export default async function getEvents({
       const exceptionStartDate = parseDateTime(`${exception} ${startTime}`);
       const exceptionEndDate = parseDateTime(`${exception} ${endTime}`);
       if (
-        exceptionEndDate.isAfter(startDate) &&
-        exceptionStartDate.isBefore(endDate)
+        exceptionEndDate.isAfter(rangeStart) &&
+        exceptionStartDate.isBefore(rangeEnd)
       ) {
         const { name, slug, district, verified } = rc;
-        events.push(
-          createEvent({
+        candidates.push({
+          event: createEvent({
             name,
             slug,
             district,
@@ -182,7 +243,9 @@ export default async function getEvents({
             exceptionCause: exception,
             locale,
           }),
-        );
+          start: exceptionStartDate.valueOf(),
+          end: exceptionEndDate.valueOf(),
+        });
       }
     }
   }
@@ -203,11 +266,11 @@ export default async function getEvents({
         // using end time so we include already started festivals
         const festivalEndDate = parseDateTime(`${rawDate}T${endTime}`);
         if (
-          festivalEndDate.isAfter(startDate) &&
-          festivalEndDate.isBefore(endDate)
+          festivalEndDate.isAfter(rangeStart) &&
+          festivalEndDate.isBefore(rangeEnd)
         ) {
-          events.push(
-            createEvent({
+          candidates.push({
+            event: createEvent({
               name,
               slug,
               district,
@@ -217,14 +280,16 @@ export default async function getEvents({
               endTime,
               locale,
             }),
-          );
+            start: festivalStartDate.valueOf(),
+            end: festivalEndDate.valueOf(),
+          });
         }
       }
     }
   }
 
-  // Sort on date
-  events.sort((a: Event, b: Event) => Number(a.date) - Number(b.date));
+  // Sort on date. The sort is stable, so filtering afterwards keeps the same order as before.
+  candidates.sort((a, b) => a.start - b.start);
 
-  return events;
+  return candidates;
 }
