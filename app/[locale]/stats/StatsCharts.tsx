@@ -20,7 +20,7 @@ type StatsChartsProps = {
 
 function LoadingCard() {
   return (
-    <div className="border-blue bg-blue-250 h-[24rem] animate-pulse border-2" />
+    <div className="border-blue bg-blue-250 h-96 animate-pulse border-2" />
   );
 }
 

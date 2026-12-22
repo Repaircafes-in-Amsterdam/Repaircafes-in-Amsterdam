@@ -5,16 +5,6 @@ import { colors } from "./colors.mjs";
 // based on 65ch, but font loading caused layout shift
 const bodyWidth = "calc(41rem + 0.75rem)";
 
-const scrollbarColorUtilities = plugin(({ addUtilities }) => {
-  addUtilities({
-    ".scrollbar-default": {
-      "--tw-scrollbar-thumb": colors.orange.DEFAULT,
-      "--tw-scrollbar-track": colors.white,
-      "scrollbar-color": "var(--tw-scrollbar-thumb) var(--tw-scrollbar-track)",
-    },
-  });
-});
-
 const mapControlVariants = plugin(({ addVariant }) => {
   addVariant("popup-content", "& .maplibregl-popup-content");
   addVariant("popup-tip", "& .maplibregl-popup-tip");
@@ -71,10 +61,6 @@ const config: Config = {
       },
     },
   },
-  plugins: [
-    require("@tailwindcss/typography"),
-    scrollbarColorUtilities,
-    mapControlVariants,
-  ],
+  plugins: [require("@tailwindcss/typography"), mapControlVariants],
 };
 export default config;
