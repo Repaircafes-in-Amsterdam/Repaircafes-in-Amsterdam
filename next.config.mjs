@@ -30,6 +30,14 @@ const nextConfig = {
       },
     },
   },
+  async headers() {
+    // The events pages are only for coordinators and other insiders: keep
+    // them out of search engines and AI answers (see also app/robots.ts).
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    return ["/events", "/events/:path*", "/en/events", "/en/events/:path*"].map(
+      (source) => ({ source, headers: noindex, locale: false }),
+    );
+  },
   async redirects() {
     return [
       {
