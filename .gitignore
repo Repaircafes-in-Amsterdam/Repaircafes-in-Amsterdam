@@ -54,3 +54,6 @@ mails
 # lighthouse (npm run perf)
 /.next-lighthouse/
 /lighthouse/
+
+# health check (npm run health-check)
+/health-check/

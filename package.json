@@ -28,6 +28,8 @@
     "update-holidays-data": "node data/update-holidays-data.mjs",
     "update-ramadan-data": "node data/update-ramadan-data.mjs",
     "update-festivals": "node data/update-festivals.mjs",
+    "health-check": "node scripts/health-check/index.mjs",
+    "draft-email": "node scripts/draft-email.mjs",
     "send-mailing": "node scripts/send-mailing.mjs",
     "prebuild": "node ./scripts/copy-maplibre-worker.mjs && node ./scripts/generate-map-style.mjs",
     "predev": "node ./scripts/copy-maplibre-worker.mjs && node ./scripts/generate-map-style.mjs"

@@ -55,6 +55,14 @@ npm run update-data
 For this to work you'll need to create a service account, duplicate `.env.local.example` to `.env.local` fill in `GOOGLE_PRIVATE_KEY` `GOOGLE_PRIVATE_KEY` and give the the service account access to your spreadsheet.  
 More info: https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication
 
+### Health check
+
+Every month we check whether the data still matches the websites of the Repair Cafés and repaircafe.org. See [scripts/health-check](scripts/health-check/README.md).
+
+```bash
+npm run health-check
+```
+
 ### Festivals data
 
 Similar to Repair Cafés data we have a sheet in our Google Spreadsheet with Festivals data. These are events that happen only once.
