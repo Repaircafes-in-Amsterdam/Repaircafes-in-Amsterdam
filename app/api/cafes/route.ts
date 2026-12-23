@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import data from "@/data/data/cafes.json";
-import { RC } from "@/app/types";
+import { getCafes } from "@/app/data/cafes";
 
-export function GET() {
-  return NextResponse.json(data as RC[]);
+export async function GET() {
+  return NextResponse.json(await getCafes());
 }

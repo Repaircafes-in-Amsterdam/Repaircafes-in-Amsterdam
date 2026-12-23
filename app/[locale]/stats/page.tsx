@@ -1,8 +1,8 @@
-import data from "@/data/data/cafes.json";
+import { getCafes } from "@/app/data/cafes";
 import BasePage from "@/app/components/BasePage";
 import { Metadata } from "next";
 import getAlternates from "@/app/utils/getAlternates";
-import { Event, RC } from "@/app/types";
+import { Event } from "@/app/types";
 import { getTranslations } from "next-intl/server";
 import getEvents from "@/app/actions/getEvents";
 import groupBy from "lodash/groupBy";
@@ -55,7 +55,8 @@ export default async function Page(props: {
   const districtsT = await getTranslations({ locale, namespace: "districts" });
   const eventsByDate = groupBy(events, (event: Event) => event.dateString);
   const numDaysWithEvents = Object.keys(eventsByDate).length;
-  const cafeStats = getCafesStats(data as RC[]);
+  const cafes = await getCafes();
+  const cafeStats = getCafesStats(cafes);
   const createBuckets = (
     buckets: BucketCount<string>[],
     getLabel: (id: string) => string,
@@ -66,7 +67,7 @@ export default async function Page(props: {
       value,
     }));
   const stats: Stats = {
-    numRepairCafes: data.length,
+    numRepairCafes: cafes.length,
     periodMonths,
     periodDays,
     numEvents: events.length,

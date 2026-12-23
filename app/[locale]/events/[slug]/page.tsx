@@ -1,6 +1,6 @@
 import { Metadata } from "next";
-import data from "@/data/data/cafes.json";
-import { RC, Event } from "@/app/types";
+import { getCafe } from "@/app/data/cafes";
+import { Event } from "@/app/types";
 import getEvents from "@/app/actions/getEvents";
 import EventsClient from "./page.client";
 import { getTranslations } from "next-intl/server";
@@ -16,7 +16,7 @@ export async function generateMetadata(props: {
   const { locale, slug } = params;
 
   const t = await getTranslations({ locale, namespace: "cafe-events" });
-  const rc = data.find((rc) => rc.slug === slug);
+  const rc = await getCafe(slug);
   const name = rc?.name || t("unknown.title");
   return {
     title: t("metadata.title", { name }),
@@ -30,7 +30,7 @@ export default async function EventsServer(props: {
 
   const { slug, locale } = params;
 
-  const rc = data.find((rc) => rc.slug === slug) as RC;
+  const rc = await getCafe(slug);
   if (!rc) notFound();
 
   const events: Event[] = await getEvents({

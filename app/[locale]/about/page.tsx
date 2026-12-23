@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import Mail from "@/app/icons/Mail.svg?react";
-import data from "@/data/data/cafes.json";
+import { getCafes } from "@/app/data/cafes";
 import BasePage from "@/app/components/BasePage";
 import { Metadata } from "next";
 import getAlternates from "@/app/utils/getAlternates";
@@ -33,7 +33,7 @@ export default async function Page(props: {
   const { locale } = params;
 
   const t = await getTranslations({ locale, namespace: "about" });
-  const numRepairCafes = data.length;
+  const numRepairCafes = (await getCafes()).length;
   let Content;
   try {
     Content = (await import(`./${locale}.mdx`)).default;

@@ -1,7 +1,7 @@
 "use server";
-import cafesData from "@/data/data/cafes.json";
-import festivalsData from "@/data/data/festivals.json";
-import { RC, Event, Festival } from "@/app/types";
+import { getCafe, getCafes } from "@/app/data/cafes";
+import { getFestivals } from "@/app/data/festivals";
+import { Event } from "@/app/types";
 import getDateString from "@/app/utils/getDateString";
 import isClosed from "@/app/utils/isClosed";
 import getDateTime from "@/app/utils/getDateTime";
@@ -93,10 +93,10 @@ export default async function getEvents({
     Temporal.PlainDate.compare(date, firstDay) >= 0 &&
     Temporal.PlainDate.compare(date, lastDay) <= 0;
 
-  const rcs = slug ? cafesData.filter((rc) => rc.slug === slug) : cafesData;
+  const rcs = slug ? [await getCafe(slug)] : await getCafes();
 
-  for (const rc of rcs as RC[]) {
-    if (!rc.rrule) continue;
+  for (const rc of rcs) {
+    if (!rc?.rrule) continue;
     const { name, slug, district, verified } = rc;
 
     rc.rrule.forEach((rrule: string, index: number) => {
@@ -146,7 +146,7 @@ export default async function getEvents({
 
   // Add festivals
   if (!slug) {
-    for (const festival of festivalsData as Festival[]) {
+    for (const festival of await getFestivals()) {
       const { name, slug, district, dates, startTime, endTime } = festival;
       for (const rawDate of dates) {
         const date = Temporal.PlainDate.from(rawDate);

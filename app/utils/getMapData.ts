@@ -1,11 +1,10 @@
-import data from "@/data/data/cafes.json";
-import { MapRC, RC } from "@/app/types";
+import { getCafes } from "@/app/data/cafes";
+import { MapRC } from "@/app/types";
 import hasOutOfOfficeHours from "./hasOutOfOfficeHours";
 
-const rcs = data as RC[];
-
-export default function getMapData(): MapRC[] {
-  return rcs.map((rc: RC) => ({
+export default async function getMapData(): Promise<MapRC[]> {
+  const cafes = await getCafes();
+  return cafes.map((rc) => ({
     slug: rc.slug,
     coordinate: rc.coordinate,
     name: rc.name,
