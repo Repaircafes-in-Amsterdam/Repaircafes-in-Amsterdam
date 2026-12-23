@@ -488,7 +488,8 @@
     ],
     "closedRanges": [
       "12-31",
-      "2026-05-05"
+      "2026-05-05",
+      "2026-12-29"
     ],
     "closed": {
       "nl": "Kerst, oud- en nieuwjaar.",
@@ -560,11 +561,7 @@
       "en": ""
     },
     "links": {
-      "orgPage": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-zuidoost/",
-      "website": "https://repaircafe-zuidoost.nl"
-    },
-    "socials": {
-      "facebook": "https://www.facebook.com/RepairCafeAmsterdamZuidoost/"
+      "orgPage": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-zuidoost/"
     },
     "verified": true,
     "slug": "de-bonte-kraai",
@@ -772,11 +769,7 @@
       "en": ""
     },
     "links": {
-      "orgPage": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-zuidoost/",
-      "website": "https://repaircafe-zuidoost.nl"
-    },
-    "socials": {
-      "facebook": "https://www.facebook.com/RepairCafeAmsterdamZuidoost/"
+      "orgPage": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-zuidoost/"
     },
     "verified": true,
     "slug": "de-groene-hub",
@@ -1026,7 +1019,9 @@
     "endTime": [
       "15:00"
     ],
-    "closedRanges": [],
+    "closedRanges": [
+      "2026-12-30"
+    ],
     "closed": {
       "nl": "Kerst, nieuwjaar, zomervakantie, Pasen",
       "en": "Christmas, New Year, Summer vacation, Easter"
@@ -1203,11 +1198,7 @@
       "en": ""
     },
     "links": {
-      "orgPage": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-zuidoost/",
-      "website": "https://repaircafe-zuidoost.nl"
-    },
-    "socials": {
-      "facebook": "https://www.facebook.com/RepairCafeAmsterdamZuidoost/"
+      "orgPage": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-zuidoost/"
     },
     "verified": true,
     "slug": "de-ster",
@@ -1676,7 +1667,9 @@
     "endTime": [
       "12:00"
     ],
-    "closedRanges": [],
+    "closedRanges": [
+      "2026-12-24"
+    ],
     "closed": {
       "nl": "In de zomervakantie en met kerst",
       "en": "Summer vacation and Christmas"
