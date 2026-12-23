@@ -107,6 +107,6 @@ The email comes from info@repaircafe.amsterdam and is never sent by the script. 
 
 ## 5. Process the answers
 
-Change the `Data` tab of the spreadsheet (not `Website export`, and no cells with a formula). Then run `npm run update-cafes`, check the diff of `data/data/cafes.json`, and publish it. The website only changes after that.
+Change the `Data` tab of the spreadsheet (not `Website export`, and no cells with a formula). Did a repaircafe.org link change? Then first run `npm run update-map-data`, because the coordinates are looked up by that link. Then run `npm run update-cafes`, check that it's missing no coordinates, check the diff of `data/data/cafes.json`, and publish it. The website only changes after that.
 
 Closed texts like "Kerst" don't close anything by themselves. The agenda recognizes "schoolvakanties", the full name of a holiday like "kerstvakantie", and "ramadan". Official holidays and 31 December are always closed. Other closures need a date in the closed ranges (`2026-12-24:2026-12-31`).

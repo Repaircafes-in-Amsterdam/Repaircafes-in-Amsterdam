@@ -152,8 +152,8 @@
     "verified": true,
     "slug": "afvalpaleis-(elektra)",
     "coordinate": [
-      52.36155369999999,
-      4.927973300000001
+      52.361554,
+      4.927973
     ]
   },
   {
@@ -209,8 +209,8 @@
     "verified": true,
     "slug": "afvalpaleis-(textiel)",
     "coordinate": [
-      52.36155369999999,
-      4.927973300000001
+      52.361554,
+      4.927973
     ]
   },
   {
@@ -1256,7 +1256,7 @@
     "slug": "geuzenveld",
     "coordinate": [
       52.378172,
-      4.8029369
+      4.802937
     ]
   },
   {
@@ -1585,13 +1585,13 @@
       "en": "Bring computer + adapter, take care of backing up your data yourself."
     },
     "links": {
-      "orgPage": "https://www.repaircafe.org/cafe/linux-repair-cafe-amsterdam-javaplein/"
+      "orgPage": "https://www.repaircafe.org/cafe/repair-cafe-linux-oba-javaplein/"
     },
     "verified": true,
     "slug": "linux-repair-cafe-oba-javaplein",
     "coordinate": [
-      52.3642513,
-      4.938873399999999
+      52.364251,
+      4.938873
     ]
   },
   {

@@ -1,12 +1,13 @@
 [
   {
     "email": "martine@repaircafe.nl",
-    "link": "https://www.repaircafe.org/cafe/martine",
+    "link": "https://www.repaircafe.org/cafe/repair-cafe-international",
     "address": "Linnaeushof 94, 1098 KT Amsterdam, Nederland",
-    "name": "Stichting Repair Café International",
-    "coordinate": "52.3532782,4.9333032",
-    "external_link": "https://www.repaircafe.org",
-    "last_updated": "2023-05-25 08:10:08"
+    "name": "Repair Café International",
+    "coordinate": "52.353096,4.933801",
+    "external_link": "https://repaircafe.org",
+    "last_updated": "2026-12-07 14:02:57",
+    "cafe_type": "Reparaties"
   },
   {
     "email": "m.dekker@participe.nu",
@@ -15,7 +16,8 @@
     "name": "Repair Café Amstelveen-Bankras Kostverloren",
     "coordinate": "52.307419,4.878081",
     "external_link": null,
-    "last_updated": "2021-09-30 13:19:07"
+    "last_updated": "2021-09-30 13:19:07",
+    "cafe_type": null
   },
   {
     "email": "groenpa@xs4all.nl",
@@ -24,7 +26,8 @@
     "name": "Repair Café Amstelveen-Patrimonium",
     "coordinate": "52.308109,4.845379",
     "external_link": null,
-    "last_updated": "2021-09-30 13:19:07"
+    "last_updated": "2021-09-30 13:19:07",
+    "cafe_type": null
   },
   {
     "email": "repaircafe@villarandwijck.nl",
@@ -33,7 +36,8 @@
     "name": "Repair Café Villa Randwijck - Amstelveen",
     "coordinate": "52.3200133,4.862438000000001",
     "external_link": null,
-    "last_updated": "2023-01-30 10:46:12"
+    "last_updated": "2023-01-30 10:46:12",
+    "cafe_type": null
   },
   {
     "email": "nico@familie-van-kooten.nl",
@@ -42,7 +46,8 @@
     "name": "Repair Café Amstelveen-Stadsdorp Elsrijk",
     "coordinate": "52.3113429,4.8637815",
     "external_link": "http://www.stadsdorpelsrijk.nl",
-    "last_updated": "2024-02-21 12:11:43"
+    "last_updated": "2024-02-21 12:11:43",
+    "cafe_type": null
   },
   {
     "email": "info@generationzen.nl",
@@ -51,16 +56,18 @@
     "name": "Repair Café Amstelveen-Uilenstede",
     "coordinate": "52.320896,4.875555",
     "external_link": "http://www.generationzen.nl/",
-    "last_updated": "2021-09-30 13:19:07"
+    "last_updated": "2021-09-30 13:19:07",
+    "cafe_type": null
   },
   {
     "email": "frank.nijhoff38@gmail.com",
-    "link": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-sloterdijk-zuid",
-    "address": "Velserweg 24, 1014 AH Amsterdam, Nederland",
-    "name": "Repair Café Amsterdam Sloterdijk-Zuid",
-    "coordinate": "52.3862968,4.8455553",
+    "link": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-de-gibraltar",
+    "address": "Haarlemmerweg 645a, 1055 PS Amsterdam, Nederland",
+    "name": "Repair Café Amsterdam - De Gibraltar",
+    "coordinate": "52.3846814,4.8484169",
     "external_link": null,
-    "last_updated": "2023-12-01 12:01:56"
+    "last_updated": "2026-04-09 14:38:50",
+    "cafe_type": "Reparaties"
   },
   {
     "email": "pippi@eigenwijks.nl",
@@ -69,7 +76,8 @@
     "name": "Repair Café Amsterdam Slotermeer De Honingraat",
     "coordinate": "52.378990,4.819581",
     "external_link": null,
-    "last_updated": "2023-07-28 14:33:32"
+    "last_updated": "2023-07-28 14:33:32",
+    "cafe_type": null
   },
   {
     "email": "dburger@dock.nl",
@@ -78,7 +86,8 @@
     "name": "Repair Café Amsterdam-Centrum De Boomsspijker",
     "coordinate": "52.3719741,4.9034932",
     "external_link": "https://www.dock.nl/",
-    "last_updated": "2024-10-09 08:48:29"
+    "last_updated": "2024-10-09 08:48:29",
+    "cafe_type": null
   },
   {
     "email": "mjanssen@dock.nl",
@@ -87,7 +96,8 @@
     "name": "Repair Café Amsterdam-Centrum Oost",
     "coordinate": "52.3715077,4.9217355",
     "external_link": null,
-    "last_updated": "2024-12-04 16:12:27"
+    "last_updated": "2026-02-04 14:56:40",
+    "cafe_type": null
   },
   {
     "email": "mazaoum@dock.nl",
@@ -96,7 +106,8 @@
     "name": "Repair Café Amsterdam-Centrum West",
     "coordinate": "52.383366,4.888557",
     "external_link": null,
-    "last_updated": "2023-05-03 12:31:45"
+    "last_updated": "2023-05-03 12:31:45",
+    "cafe_type": null
   },
   {
     "email": "circulair@set-ijburg.nl",
@@ -105,7 +116,8 @@
     "name": "Repair Café Amsterdam-IJburg",
     "coordinate": "52.359386,4.992787",
     "external_link": "https://www.set-ijburg.nl/circulair-cafe/",
-    "last_updated": "2023-07-18 10:26:23"
+    "last_updated": "2023-07-18 10:26:23",
+    "cafe_type": null
   },
   {
     "email": "repaircafe.demeevaart@gmail.com",
@@ -114,7 +126,8 @@
     "name": "Repair Café Amsterdam-Oost (De Meevaart)",
     "coordinate": "52.36300920000001,4.934108699999999",
     "external_link": "https://repaircafe-demeevaart-amsterdam-oost.nl/",
-    "last_updated": "2023-06-14 07:21:03"
+    "last_updated": "2023-06-14 07:21:03",
+    "cafe_type": null
   },
   {
     "email": "repairbeton@gmail.com",
@@ -123,7 +136,8 @@
     "name": "Repair Café Amsterdam-Oost Betondorp",
     "coordinate": "52.340691,4.945482",
     "external_link": null,
-    "last_updated": "2021-10-14 09:59:31"
+    "last_updated": "2021-10-14 09:59:31",
+    "cafe_type": null
   },
   {
     "email": "bikovoordebuurt@gmail.com",
@@ -132,7 +146,8 @@
     "name": "Repair Café Amsterdam-Oost Transvaalbuurt",
     "coordinate": "52.355572,4.923050",
     "external_link": null,
-    "last_updated": "2021-09-30 13:19:08"
+    "last_updated": "2021-09-30 13:19:08",
+    "cafe_type": null
   },
   {
     "email": "herman.bouma@gmail.com",
@@ -141,16 +156,18 @@
     "name": "Repair Café Amsterdam-Osdorp",
     "coordinate": "52.3580345,4.7978027",
     "external_link": "https://repaircafeosdorp.jouwweb.nl/",
-    "last_updated": "2021-11-19 09:40:15"
+    "last_updated": "2021-11-19 09:40:15",
+    "cafe_type": null
   },
   {
-    "email": "d.verheul@combiwel.nl",
+    "email": "rcdehavelaar@tutamail.com",
     "link": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-oud-west-de-havelaar",
     "address": "Douwes Dekkerstraat 2, Amsterdam, 1053 SX",
     "name": "Repair Café Amsterdam-Oud West De Havelaar",
     "coordinate": "52.369110,4.865345",
-    "external_link": "www.facebook.com/RepaircafeOudWest",
-    "last_updated": "2023-11-13 14:56:35"
+    "external_link": "https://repaircafe.amsterdam/cafe/de-havelaar",
+    "last_updated": "2025-11-28 14:53:57",
+    "cafe_type": null
   },
   {
     "email": "bericht@repaircafejeltje.nl",
@@ -159,7 +176,8 @@
     "name": "Repair Café Amsterdam-Oud West Jeltje",
     "coordinate": "52.3621249,4.8686069",
     "external_link": "https://repaircafejeltje.nl",
-    "last_updated": "2024-08-29 07:31:59"
+    "last_updated": "2024-08-29 07:31:59",
+    "cafe_type": null
   },
   {
     "email": "info@wachterliedpaviljoen.nl",
@@ -168,7 +186,8 @@
     "name": "Repair Café Amsterdam-West Bos en Lommer",
     "coordinate": "52.377926,4.853975",
     "external_link": null,
-    "last_updated": "2023-12-14 18:19:57"
+    "last_updated": "2023-12-14 18:19:57",
+    "cafe_type": null
   },
   {
     "email": "repacafe@xs4all.nl",
@@ -177,7 +196,8 @@
     "name": "Repair Café Amsterdam-West De Baarsjes",
     "coordinate": "52.361683,4.851214",
     "external_link": "http://www.buurtkamercorantijn.nl/repair_cafe/",
-    "last_updated": "2021-09-30 13:19:09"
+    "last_updated": "2021-09-30 13:19:09",
+    "cafe_type": null
   },
   {
     "email": "l.vanberkum@combiwel.nl",
@@ -186,7 +206,8 @@
     "name": "Repair Café Amsterdam-West Westerpark",
     "coordinate": "52.3835455,4.876798300000001",
     "external_link": "https://west.combiwelbuurtwerk.nl/west-westerpark/",
-    "last_updated": "2024-12-09 13:14:05"
+    "last_updated": "2024-12-09 13:14:05",
+    "cafe_type": null
   },
   {
     "email": "repaircafebuitenveldert@gmail.com",
@@ -195,7 +216,8 @@
     "name": "Repair Café Amsterdam-Zuid Buitenveldert",
     "coordinate": "52.332798,4.877867",
     "external_link": "https://hvdwbuitenveldert.nl/agenda/",
-    "last_updated": "2024-07-05 09:46:14"
+    "last_updated": "2026-09-28 14:34:10",
+    "cafe_type": "Reparaties"
   },
   {
     "email": "repaircafedepijp@gmail.com",
@@ -203,8 +225,9 @@
     "address": "Lutmastraat, 1073 GR Amsterdam, Nederland",
     "name": "Repair Café Amsterdam-Zuid De Pijp",
     "coordinate": "52.3509199,4.8979308",
-    "external_link": "http://nmtzuid.nl/project/repair-cafe/",
-    "last_updated": "2025-02-19 17:23:50"
+    "external_link": "Repaircafe.amsterdam",
+    "last_updated": "2026-01-26 20:30:15",
+    "cafe_type": null
   },
   {
     "email": "programmacoordinator@woor.nl",
@@ -213,7 +236,8 @@
     "name": "Repair Café Amsterdam-Zuid Rivierenbuurt",
     "coordinate": "52.3441792,4.9063095",
     "external_link": "https://www.huisvandewijkrivierenbuurt.nl",
-    "last_updated": "2024-03-18 11:41:46"
+    "last_updated": "2024-03-18 11:41:46",
+    "cafe_type": null
   },
   {
     "email": "repaircafe.zuidoost@gmail.com",
@@ -222,7 +246,8 @@
     "name": "Repair Café Amsterdam-Zuidoost",
     "coordinate": "52.3172364,4.980042399999999",
     "external_link": "https://repaircafe-zuidoost.nl",
-    "last_updated": "2025-05-09 16:01:20"
+    "last_updated": "2025-05-09 16:01:20",
+    "cafe_type": null
   },
   {
     "email": "repaircafediemen@gmail.com",
@@ -231,7 +256,8 @@
     "name": "Repair Café Diemen",
     "coordinate": "52.341541,4.956670",
     "external_link": null,
-    "last_updated": "2025-02-21 13:20:42"
+    "last_updated": "2025-02-21 13:20:42",
+    "cafe_type": null
   },
   {
     "email": "repaircafebadhoevedorp@gmail.com",
@@ -240,7 +266,8 @@
     "name": "Repair Café Haarlemmermeer-Badhoevedorp",
     "coordinate": "52.3420709,4.7818057",
     "external_link": "https://repaircafehaarlemmermeer.nl",
-    "last_updated": "2023-10-12 13:30:48"
+    "last_updated": "2023-10-12 13:30:48",
+    "cafe_type": null
   },
   {
     "email": "repaircafezw.b@gmail.com",
@@ -249,7 +276,8 @@
     "name": "Repair Café Haarlemmermeer-Zwanenburg",
     "coordinate": "52.3767832,4.7485274",
     "external_link": "https://repaircafehaarlemmermeer.nl",
-    "last_updated": "2021-09-30 13:20:14"
+    "last_updated": "2021-09-30 13:20:14",
+    "cafe_type": null
   },
   {
     "email": "Cdkrook@gmail.com",
@@ -258,7 +286,8 @@
     "name": "Repair Café Kids Amsterdam-De Baarsjes",
     "coordinate": "52.369305,4.855192",
     "external_link": null,
-    "last_updated": "2021-09-30 13:20:30"
+    "last_updated": "2021-09-30 13:20:30",
+    "cafe_type": null
   },
   {
     "email": "havenot@planet.nl",
@@ -267,7 +296,8 @@
     "name": "Repair Café Ouder-Amstel",
     "coordinate": "52.29804710000001,4.9044431",
     "external_link": "https://coherente.nl/repair-naai",
-    "last_updated": "2024-06-04 08:45:10"
+    "last_updated": "2024-06-04 08:45:10",
+    "cafe_type": null
   },
   {
     "email": "ivan@seiler.nl",
@@ -276,16 +306,18 @@
     "name": "Repair Café Amsterdam-Oost (Nieuwland)",
     "coordinate": "52.3622816,4.929924199999999",
     "external_link": null,
-    "last_updated": "2025-01-10 21:26:26"
+    "last_updated": "2026-04-15 14:22:45",
+    "cafe_type": "Reparaties"
   },
   {
     "email": "repaircafeoudnoord@gmail.com",
     "link": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-oud-noord",
-    "address": "Kamperfoelieweg 207, 1032 HM Amsterdam, Nederland",
+    "address": "Hulstweg 11, 1032 LB Amsterdam, Nederland",
     "name": "Repair Café Amsterdam Oud-Noord",
-    "coordinate": "52.3990892,4.9105161",
+    "coordinate": "52.396836,4.907795",
     "external_link": null,
-    "last_updated": "2025-05-23 14:39:45"
+    "last_updated": "2026-11-18 11:04:18",
+    "cafe_type": "Reparaties"
   },
   {
     "email": "info@flinkin.nl",
@@ -294,7 +326,8 @@
     "name": "Repair Café Amsterdam-Slotervaart",
     "coordinate": "52.36106109999999,4.836834",
     "external_link": "www.tantetoorop.nl",
-    "last_updated": "2024-11-07 14:15:50"
+    "last_updated": "2024-11-07 14:15:50",
+    "cafe_type": null
   },
   {
     "email": "repaircafesloten@gmail.com",
@@ -303,7 +336,8 @@
     "name": "Repair Café Amsterdam-Sloten - Oud Osdorp",
     "coordinate": "52.3420301,4.7963456",
     "external_link": null,
-    "last_updated": "2024-04-22 19:55:49"
+    "last_updated": "2024-04-22 19:55:49",
+    "cafe_type": null
   },
   {
     "email": "jansprenger@kpnmail.nl",
@@ -312,7 +346,8 @@
     "name": "Repair Café Amsterdam-Noord De Meeuw",
     "coordinate": "52.3846872,4.9180786",
     "external_link": null,
-    "last_updated": "2025-01-08 10:35:13"
+    "last_updated": "2026-07-11 09:49:10",
+    "cafe_type": "Reparaties"
   },
   {
     "email": "kinderboerderij.gliphoeve@gmail.com",
@@ -321,7 +356,8 @@
     "name": "Repair Café Amsterdam-Zuidoost Gliphoeve",
     "coordinate": "52.3230358,4.9706961",
     "external_link": null,
-    "last_updated": "2022-11-17 14:10:10"
+    "last_updated": "2026-04-08 12:49:27",
+    "cafe_type": "Reparaties"
   },
   {
     "email": "a.j.smit@freeler.nl",
@@ -330,7 +366,8 @@
     "name": "Repair Café Amsterdam-Zuid Amstelhuis",
     "coordinate": "52.35537189999999,4.904625199999999",
     "external_link": null,
-    "last_updated": "2023-01-02 11:40:23"
+    "last_updated": "2023-01-02 11:40:23",
+    "cafe_type": null
   },
   {
     "email": "dwaalbers@upcmail.nl",
@@ -339,25 +376,28 @@
     "name": "Repair Café Amsterdam-West De Boeg",
     "coordinate": "52.375808,4.846868499999998",
     "external_link": null,
-    "last_updated": "2024-01-11 14:38:25"
+    "last_updated": "2024-01-11 14:38:25",
+    "cafe_type": null
   },
   {
     "email": "afvalpaleis@jungle.amsterdam",
     "link": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-oost-afvalpaleis",
     "address": "Dapperstraat 76, 1093 BX Amsterdam, Nederland",
     "name": "Repair Café Amsterdam-Oost Afvalpaleis",
-    "coordinate": "52.36155369999999,4.927973300000001",
-    "external_link": "https://www.jungle.amsterdam/werkplaats-repaircafe",
-    "last_updated": "2023-08-30 10:30:53"
+    "coordinate": "52.361554,4.927973",
+    "external_link": null,
+    "last_updated": "2026-12-09 16:08:53",
+    "cafe_type": "Reparaties"
   },
   {
     "email": "repaircafezonneplein@gmail.com",
     "link": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-noord-zonneplein-tuindorp",
     "address": "Zonneplein 11, 1033 EJ Amsterdam, Nederland",
-    "name": "Repair Café Amsterdam-Noord Zonneplein Tuindorp Oostzaan",
+    "name": "Repair Café Amsterdam-Noord Zonneplein / Linux / poppendokter",
     "coordinate": "52.4130968,4.8902151",
     "external_link": "www.jofelamsterdam.nl",
-    "last_updated": "2025-03-05 09:25:45"
+    "last_updated": "2026-10-15 10:47:00",
+    "cafe_type": "Reparaties + Linux"
   },
   {
     "email": "m.staupe@coherente.nl",
@@ -366,33 +406,97 @@
     "name": "Repair Café Duivendrecht",
     "coordinate": "52.3326173,4.9383856",
     "external_link": "www.coherente.nl",
-    "last_updated": "2024-12-16 08:42:01"
+    "last_updated": "2024-12-16 08:42:01",
+    "cafe_type": "Reparaties"
   },
   {
     "email": "repaircafegeuzenveld@gmail.com",
     "link": "https://www.repaircafe.org/cafe/repair-cafe-geuzenveld-amsterdam-west",
     "address": "Buurthuis Pluspunt, Albardakade 5-7, 1067 DD Amsterdam Geuzenveld, Nederland",
     "name": "Repair Café Geuzenveld Amsterdam-West",
-    "coordinate": "52.378172,4.8029369",
+    "coordinate": "52.378172,4.802937",
     "external_link": null,
-    "last_updated": "2025-01-07 10:21:30"
+    "last_updated": "2026-10-06 20:22:18",
+    "cafe_type": "Reparaties"
   },
   {
     "email": "ssaruhan@dock.nl",
-    "link": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-zuidwest-het-claverhuis",
+    "link": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-centrum-jordaan-het-claverhu",
     "address": "Het Claverhuis, Elandsgracht 70, 1016 TX Amsterdam, Nederland",
-    "name": "Repair Café Amsterdam-Zuidwest Het Claverhuis",
+    "name": "Repair Café Amsterdam-Centrum Jordaan Het Claverhuis",
     "coordinate": "52.3699318,4.880792599999999",
-    "external_link": null,
-    "last_updated": "2025-03-25 15:11:35"
+    "external_link": "www.dock.nl",
+    "last_updated": "2026-07-09 08:49:11",
+    "cafe_type": "Reparaties + Linux"
   },
   {
     "email": "linuxrepaircafe-1@protonmail.com",
-    "link": "https://www.repaircafe.org/cafe/linux-repair-cafe-amsterdam-javaplein",
-    "address": "Maakplaats, OBA, Javaplein 2, 1094 HW Amsterdam, Netherlands",
-    "name": "Linux Repair Café Amsterdam-Javaplein",
-    "coordinate": "52.3642513,4.938873399999999",
+    "link": "https://www.repaircafe.org/cafe/repair-cafe-linux-oba-javaplein",
+    "address": "Maakplaats, OBA, Javaplein 2, 1094 HW Amsterdam, Nederland",
+    "name": "Repair Café Linux OBA Javaplein",
+    "coordinate": "52.364251,4.938873",
     "external_link": null,
-    "last_updated": "2025-05-28 22:20:49"
+    "last_updated": "2026-11-22 14:26:48",
+    "cafe_type": "Linux"
+  },
+  {
+    "email": "repaircafe.deschinkel@proton.me",
+    "link": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-zuid-de-schinkel",
+    "address": "Derde Schinkelstraat 9, 1075 TJ Amsterdam, Nederland",
+    "name": "Repair Café Amsterdam-Zuid De Schinkel",
+    "coordinate": "52.352827,4.855210",
+    "external_link": null,
+    "last_updated": "2026-12-22 12:12:06",
+    "cafe_type": "Reparaties"
+  },
+  {
+    "email": "mail@eefprins.nl",
+    "link": "https://www.repaircafe.org/cafe/kids-repair-cafe-amsterdam-noord",
+    "address": "Skatecafe, Gedempt Hamerkanaal 42, 1021 KM Amsterdam, Nederland",
+    "name": "Kids Repair Café Amsterdam-Noord",
+    "coordinate": "52.385447,4.92561",
+    "external_link": null,
+    "last_updated": "2026-05-13 08:34:33",
+    "cafe_type": "Reparaties"
+  },
+  {
+    "email": "info@jacobmaris.com",
+    "link": "https://www.repaircafe.org/cafe/repair-cafe-amsterdam-west-jacob-maris",
+    "address": "Columbusplein 253, 1057 TX Amsterdam, Nederland",
+    "name": "Repair Café Amsterdam-West Jacob Maris",
+    "coordinate": "52.365689,4.8553058",
+    "external_link": null,
+    "last_updated": "2026-04-09 08:52:50",
+    "cafe_type": "Reparaties"
+  },
+  {
+    "email": "pflie61@gmail.com",
+    "link": "https://www.repaircafe.org/cafe/repair-cafe-schoonschip",
+    "address": "Johan van Hasseltkade 225b, 1032 LP Amsterdam, Netherlands",
+    "name": "Repair Café \\'Schoonschip\\'",
+    "coordinate": "52.39447089999999,4.9068094",
+    "external_link": null,
+    "last_updated": "2026-08-13 17:04:38",
+    "cafe_type": "Reparaties"
+  },
+  {
+    "email": "luella@groenebuurten.nl",
+    "link": "https://www.repaircafe.org/cafe/repair-cafe-buurthub-sup",
+    "address": "Broedplaats SUP Surinameplein 33, 1058 GR Amsterdam, Boven Café CHEF",
+    "name": "Repair Café BuurtHub SUP",
+    "coordinate": "52.357699,4.852333",
+    "external_link": "https://soozamsterdam.nl/evenementen/repair-cafe/",
+    "last_updated": "2026-12-14 10:54:14",
+    "cafe_type": "Reparaties"
+  },
+  {
+    "email": "h.bouma@diaconie.org",
+    "link": "https://www.repaircafe.org/cafe/repair-cafe-de-ark",
+    "address": "Van Ollefenstraat 9, 1065 KK Amsterdam, Nederland",
+    "name": "Repair Café de Ark",
+    "coordinate": "52.354767,4.825130",
+    "external_link": null,
+    "last_updated": "2026-11-11 13:53:50",
+    "cafe_type": "Reparaties"
   }
 ]
