@@ -140,7 +140,7 @@
   {
     "name": "Repair Academie - Open Academie",
     "slug": "open-academie",
-    "location": "Buurthuis Z370",
+    "location": "Buurthuis Z369",
     "address": "Zuideinde 369",
     "district": "Noord",
     "dates": [
@@ -157,7 +157,7 @@
   {
     "name": "Repair Academie - Eerste hulp bij apparaten",
     "slug": "eerste-hulp-bij-apparaten",
-    "location": "Buurthuis Z371",
+    "location": "Buurthuis Z369",
     "address": "Zuideinde 369",
     "district": "Noord",
     "dates": [
@@ -174,7 +174,7 @@
   {
     "name": "Repair Academie - Kids Repair",
     "slug": "kids-repair",
-    "location": "Buurthuis Z372",
+    "location": "Buurthuis Z369",
     "address": "Zuideinde 369",
     "district": "Noord",
     "dates": [
