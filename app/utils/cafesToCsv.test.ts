@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { parse } from "csv-parse/sync";
 import { cafesToCsv } from "./cafesToCsv";
 import createTestRC from "./createTestRC";
+import { ApiCafe } from "@/app/types";
+
+function createTestApiCafe(options: Partial<ApiCafe>): ApiCafe {
+  return { ...createTestRC({}), open: { nl: "" }, ...options };
+}
 
 function parseCsv(csv: string): Record<string, string>[] {
   return parse(csv, { columns: true });
@@ -10,7 +15,7 @@ function parseCsv(csv: string): Record<string, string>[] {
 describe("cafesToCsv", () => {
   it("splits multilingual fields per locale by default", () => {
     const cafes = [
-      createTestRC({
+      createTestApiCafe({
         open: { nl: "Elke dinsdag", en: "Every Tuesday" },
       }),
     ];
@@ -24,7 +29,7 @@ describe("cafesToCsv", () => {
 
   it("collapses multilingual fields to a single locale when lang is valid", () => {
     const cafes = [
-      createTestRC({
+      createTestApiCafe({
         open: { nl: "Elke dinsdag", en: "Every Tuesday" },
       }),
     ];
@@ -37,7 +42,7 @@ describe("cafesToCsv", () => {
   });
 
   it("falls back to empty string when the requested locale is missing", () => {
-    const cafes = [createTestRC({ open: { nl: "Elke dinsdag" } })];
+    const cafes = [createTestApiCafe({ open: { nl: "Elke dinsdag" } })];
 
     const [row] = parseCsv(cafesToCsv(cafes, { lang: "en" }));
 
@@ -46,7 +51,7 @@ describe("cafesToCsv", () => {
 
   it("ignores an invalid lang and falls back to per-locale columns", () => {
     const cafes = [
-      createTestRC({ open: { nl: "Elke dinsdag", en: "Every Tuesday" } }),
+      createTestApiCafe({ open: { nl: "Elke dinsdag", en: "Every Tuesday" } }),
     ];
 
     const [row] = parseCsv(cafesToCsv(cafes, { lang: "xx" }));
@@ -56,7 +61,7 @@ describe("cafesToCsv", () => {
   });
 
   it("combines coordinates into a single comma-separated column", () => {
-    const cafes = [createTestRC({ coordinate: [52.371616, 4.889102] })];
+    const cafes = [createTestApiCafe({ coordinate: [52.371616, 4.889102] })];
 
     const [row] = parseCsv(cafesToCsv(cafes));
 
@@ -64,7 +69,7 @@ describe("cafesToCsv", () => {
   });
 
   it("renders an empty coordinate as an empty string", () => {
-    const cafes = [createTestRC({ coordinate: [] })];
+    const cafes = [createTestApiCafe({ coordinate: [] })];
 
     const [row] = parseCsv(cafesToCsv(cafes));
 
@@ -73,7 +78,7 @@ describe("cafesToCsv", () => {
 
   it("joins multiple array values with a newline in a single cell", () => {
     const cafes = [
-      createTestRC({
+      createTestApiCafe({
         rrule: ["FREQ=WEEKLY;BYDAY=TU", "FREQ=WEEKLY;BYDAY=TH"],
       }),
     ];
@@ -84,7 +89,7 @@ describe("cafesToCsv", () => {
   });
 
   it("renders single and empty array fields correctly", () => {
-    const cafes = [createTestRC({ startTime: ["13:00"], exceptions: [] })];
+    const cafes = [createTestApiCafe({ startTime: ["13:00"], exceptions: [] })];
 
     const [row] = parseCsv(cafesToCsv(cafes));
 
@@ -94,8 +99,8 @@ describe("cafesToCsv", () => {
 
   it("creates one column per distinct links/socials key across the dataset", () => {
     const cafes = [
-      createTestRC({ slug: "a", links: { website: "a" } }),
-      createTestRC({
+      createTestApiCafe({ slug: "a", links: { website: "a" } }),
+      createTestApiCafe({
         slug: "b",
         links: { orgPage: "b" },
         socials: { facebook: "c" },
@@ -117,7 +122,7 @@ describe("cafesToCsv", () => {
   });
 
   it("omits links/socials columns entirely when no cafe has them", () => {
-    const cafes = [createTestRC({})];
+    const cafes = [createTestApiCafe({})];
 
     const [row] = parseCsv(cafesToCsv(cafes));
 
@@ -131,8 +136,8 @@ describe("cafesToCsv", () => {
 
   it("renders verified as literal true/false strings", () => {
     const cafes = [
-      createTestRC({ slug: "a", verified: true }),
-      createTestRC({ slug: "b", verified: false }),
+      createTestApiCafe({ slug: "a", verified: true }),
+      createTestApiCafe({ slug: "b", verified: false }),
     ];
 
     const [rowA, rowB] = parseCsv(cafesToCsv(cafes));
@@ -142,7 +147,7 @@ describe("cafesToCsv", () => {
   });
 
   it("orders columns by each field's first appearance in the source data", () => {
-    const cafes = [createTestRC({ links: { website: "a" } })];
+    const cafes = [createTestApiCafe({ links: { website: "a" } })];
 
     const header = cafesToCsv(cafes).split("\n")[0];
 
@@ -161,11 +166,11 @@ describe("cafesToCsv", () => {
 
   it("derives columns for fields not hardcoded, based purely on their runtime shape", () => {
     const cafe = {
-      ...createTestRC({}),
+      ...createTestApiCafe({}),
       rating: 4.5,
       photos: ["a.jpg", "b.jpg"],
       contact: { phone: "123", fax: "456" },
-    } as unknown as ReturnType<typeof createTestRC>;
+    } as unknown as ReturnType<typeof createTestApiCafe>;
 
     const [row] = parseCsv(cafesToCsv([cafe]));
 

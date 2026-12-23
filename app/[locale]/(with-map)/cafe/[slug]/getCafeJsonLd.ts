@@ -1,4 +1,5 @@
 import { RC } from "@/app/types";
+import getOpeningTimesText from "@/app/utils/getOpeningTimesText";
 import { Organization, WithContext } from "schema-dts";
 
 export default function getCafeJsonLd(
@@ -9,7 +10,7 @@ export default function getCafeJsonLd(
     "@context": "https://schema.org",
     "@type": "Organization",
     name: rc.name,
-    description: `Repair Café in Amsterdam ${rc.district} open op ${rc.open[locale].toLowerCase()}`,
+    description: `Repair Café in Amsterdam ${rc.district} open op ${getOpeningTimesText(rc, locale).toLowerCase()}`,
     email: rc.email,
     address: {
       "@type": "PostalAddress",

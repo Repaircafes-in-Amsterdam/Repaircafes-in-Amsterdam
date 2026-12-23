@@ -9,6 +9,8 @@ export default async function getMapData(): Promise<MapRC[]> {
     coordinate: rc.coordinate,
     name: rc.name,
     open: rc.open,
+    startTime: rc.startTime,
+    endTime: rc.endTime,
     address: rc.address,
     verified: rc.verified,
     district: rc.district,

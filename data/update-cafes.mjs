@@ -19,6 +19,8 @@ const MULTI_LINE_COLUMNS = [
   "rrule",
   "startTime",
   "endTime",
+  "nl:open",
+  "en:open",
 ];
 
 // Prepare map data from repaircafe.org for reading by link

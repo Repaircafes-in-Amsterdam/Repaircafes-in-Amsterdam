@@ -3,6 +3,7 @@ import { RC, Event } from "@/app/types";
 import BasePage from "@/app/components/BasePage";
 import getEvents from "@/app/actions/getEvents";
 import DetailsSection from "@/app/components/DetailsSection";
+import OpeningTimes from "@/app/components/OpeningTimes";
 import classes from "@/app/utils/classes";
 import LoadMore from "@/app/components/LoadMore";
 import { useState } from "react";
@@ -43,7 +44,7 @@ export default function EventsClient({
     <BasePage title={rc.name}>
       <div className="flex grow flex-col gap-2 overflow-y-auto px-3 pb-3">
         <DetailsSection title={t("open")}>
-          {multilingual(rc.open)}
+          <OpeningTimes rc={rc} />
         </DetailsSection>
         {rc.rrule && (
           <DetailsSection
