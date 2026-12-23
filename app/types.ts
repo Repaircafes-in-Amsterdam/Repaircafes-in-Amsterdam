@@ -9,7 +9,7 @@ export type Links = {
 export type RC = {
   name: string;
   slug: string;
-  open: MultilingualData;
+  open: { [locale: string]: string[] }; // Days per rrule, without the times: see getOpeningTimes
   rrule: string[];
   startTime: string[];
   endTime: string[];
@@ -27,6 +27,9 @@ export type RC = {
   socials?: Links;
   verified: boolean;
 };
+
+// What the public API returns
+export type ApiCafe = Omit<RC, "open"> & { open: MultilingualData };
 
 export type Festival = {
   name: string;
@@ -72,7 +75,9 @@ export type MapRC = {
   slug: string;
   coordinate: number[];
   name: string;
-  open: MultilingualData;
+  open: RC["open"];
+  startTime: string[];
+  endTime: string[];
   address: string;
   verified: boolean;
   district: string;

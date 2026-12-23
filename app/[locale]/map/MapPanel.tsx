@@ -6,9 +6,9 @@ import Header from "@/app/components/Header";
 import ChevronRight from "@/app/icons/ChevronRight.svg?react";
 import { Link } from "@/i18n/navigation";
 import DetailsSection from "@/app/components/DetailsSection";
+import OpeningTimes from "@/app/components/OpeningTimes";
 import Unconfirmed from "@/app/components/Unconfirmed";
 import { useTranslations } from "next-intl";
-import useMultilingual from "@/app/utils/useMultilingual";
 
 export default function MapPanel({
   active,
@@ -17,7 +17,6 @@ export default function MapPanel({
   active: MapRC;
   onClose: () => void;
 }) {
-  const multilingual = useMultilingual();
   const t = useTranslations("map");
   return (
     <div className="border-blue absolute bottom-0 flex w-full flex-col gap-2 border-t-2 bg-white p-3">
@@ -30,7 +29,7 @@ export default function MapPanel({
       {!active.verified && <Unconfirmed className="-mx-3" />}
       <DetailsSection title={t("address")}>{active.address}</DetailsSection>
       <DetailsSection title={t("open")}>
-        {multilingual(active.open)}
+        <OpeningTimes rc={active} />
       </DetailsSection>
       <Link href={`/cafe/${active.slug}`} className="flex gap-1">
         <ChevronRight aria-hidden />

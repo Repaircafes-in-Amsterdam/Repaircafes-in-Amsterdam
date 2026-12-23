@@ -3,8 +3,12 @@
     "name": "ABC Community bike repair",
     "address": "Spuistraat 216",
     "open": {
-      "nl": "Elke 1e en 3e dinsdag 13:00 - 17:00",
-      "en": "Every 1st and 3rd Tuesday 13:00 - 17:00"
+      "nl": [
+        "Elke 1e en 3e dinsdag van de maand"
+      ],
+      "en": [
+        "Every 1st and 3rd Tuesday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;INTERVAL=1;BYDAY=1TU,3TU"
@@ -51,8 +55,12 @@
     "name": "AC REEL Tussen de Bogen",
     "address": "Tussen de Bogen 16",
     "open": {
-      "nl": "Elke dinsdagmiddag 13:00 - 15:00",
-      "en": "Every Tuesday afternoon 13:00 - 15:00"
+      "nl": [
+        "Elke dinsdag"
+      ],
+      "en": [
+        "Every Tuesday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=TU;INTERVAL=1"
@@ -94,8 +102,12 @@
     "name": "Afvalpaleis (elektra)",
     "address": "Dapperstraat 76",
     "open": {
-      "nl": "Elke woensdagmiddag 12:00 - 16:00",
-      "en": "Every Wednesday afternoon 12:00 - 16:00"
+      "nl": [
+        "Elke woensdag"
+      ],
+      "en": [
+        "Every Wednesday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=WE;INTERVAL=1"
@@ -148,8 +160,12 @@
     "name": "Afvalpaleis (textiel)",
     "address": "Dapperstraat 76",
     "open": {
-      "nl": "Elke donderdagmiddag 12:00 - 16:00",
-      "en": "Every Thursday afternoon 12:00 - 16:00"
+      "nl": [
+        "Elke donderdag"
+      ],
+      "en": [
+        "Every Thursday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=TH;INTERVAL=1"
@@ -201,8 +217,12 @@
     "name": "AMSTELhuis",
     "address": "Ceintuurbaan 480",
     "open": {
-      "nl": "2e en 4e vrijdagmiddag 13:00 - 16:00",
-      "en": "2nd and 4th Friday afternoon 13:00 - 16:00"
+      "nl": [
+        "Elke 2e en 4e vrijdag van de maand"
+      ],
+      "en": [
+        "Every 2nd and 4th Friday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYDAY=2FR,4FR"
@@ -247,8 +267,12 @@
     "name": "Betondorp",
     "address": "Karnstraat 2",
     "open": {
-      "nl": "2e en 4e woensdagmiddag 14:00 - 16:00",
-      "en": "2nd and 4th Wednesday afternoon 14:00 - 16:00"
+      "nl": [
+        "Elke 2e en 4e woensdag van de maand"
+      ],
+      "en": [
+        "Every 2nd and 4th Wednesday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYDAY=2WE,4WE"
@@ -293,8 +317,12 @@
     "name": "Breedhuis",
     "address": "Het Breed 16",
     "open": {
-      "nl": "Elke woensdag 10:00 - 12:00",
-      "en": "Every Wednesday 10:00 - 12:00"
+      "nl": [
+        "Elke woensdag"
+      ],
+      "en": [
+        "Every Wednesday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
@@ -339,8 +367,12 @@
     "name": "Buitenveldert",
     "address": "A.J. Ernststraat 112",
     "open": {
-      "nl": "2e zaterdagmiddag 13:00 - 16:00",
-      "en": "2nd Saturday afternoon 13:00 - 16:00"
+      "nl": [
+        "Elke 2e zaterdag van de maand"
+      ],
+      "en": [
+        "Every 2nd Saturday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=2;BYDAY=SA;INTERVAL=1"
@@ -386,8 +418,12 @@
     "name": "Buurthub SUP",
     "address": "Surinameplein 35",
     "open": {
-      "nl": "Elke 4de donderdag 19:00 - 21:00",
-      "en": "Every 4th Thursday 19:00 - 21:00"
+      "nl": [
+        "Elke 4e donderdag van de maand"
+      ],
+      "en": [
+        "Every 4th Thursday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;INTERVAL=1;BYDAY=4TH"
@@ -434,8 +470,12 @@
     "name": "De Boeg",
     "address": "Hoofdweg 495 a",
     "open": {
-      "nl": "Elke dinsdagochtend 10:00 - 12:00",
-      "en": "Every Tuesday morning 10:00 - 12:00"
+      "nl": [
+        "Elke dinsdag"
+      ],
+      "en": [
+        "Every Tuesday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=TU;INTERVAL=1"
@@ -483,8 +523,12 @@
     "name": "De Bonte Kraai",
     "address": "Kraaiennest 68",
     "open": {
-      "nl": "Laatste vrijdagmiddag 15.00 - 18.00",
-      "en": "Last Friday afternoon 15:00 - 18:00"
+      "nl": [
+        "Elke laatste vrijdag van de maand"
+      ],
+      "en": [
+        "Every last Friday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=-1;BYDAY=FR;INTERVAL=1"
@@ -533,8 +577,12 @@
     "name": "De Boomsspijker",
     "address": "Recht Boomssloot 52",
     "open": {
-      "nl": "Elke eerste maandagmiddag 13:00 - 15:00",
-      "en": "Every first Monday afternoon 13:00 - 15:00"
+      "nl": [
+        "Elke 1e maandag van de maand"
+      ],
+      "en": [
+        "Every 1st Monday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=1;BYDAY=MO;INTERVAL=1"
@@ -584,8 +632,12 @@
     "name": "De Coenen",
     "address": "J.M. Coenenstraat 4 - 6",
     "open": {
-      "nl": "1e maandagochtend 10:00 - 12:30",
-      "en": "1st Monday morning 10:00 - 12:30"
+      "nl": [
+        "Elke 1e maandag van de maand"
+      ],
+      "en": [
+        "Every 1st Monday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=1;BYDAY=MO;INTERVAL=1"
@@ -630,8 +682,12 @@
     "name": "De Diem",
     "address": "Arent Krijtsstraat 48hs",
     "open": {
-      "nl": "Elke tweede zaterdag 14:00 - 16:30",
-      "en": "Every second Saturday 14:00 - 16:30"
+      "nl": [
+        "Elke 2e zaterdag van de maand"
+      ],
+      "en": [
+        "Every 2nd Saturday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=2;BYDAY=SA;INTERVAL=1"
@@ -679,8 +735,12 @@
     "name": "De Groene Hub",
     "address": "Holendrechtplein 44",
     "open": {
-      "nl": "1e vrijdagmiddag 15.00 - 18.00",
-      "en": "1st Friday afternoon 15:00 - 18:00"
+      "nl": [
+        "Elke 1e vrijdag van de maand"
+      ],
+      "en": [
+        "Every 1st Friday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=1;BYDAY=FR;INTERVAL=1"
@@ -729,8 +789,12 @@
     "name": "De Havelaar",
     "address": "Douwes Dekkerstraat 2",
     "open": {
-      "nl": "Elke derde vrijdagmiddag 13:00 - 16:00",
-      "en": "Every third Friday afternoon 13:00 - 16:00"
+      "nl": [
+        "Elke 3e vrijdag van de maand"
+      ],
+      "en": [
+        "Every 3rd Friday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=3;BYDAY=FR;INTERVAL=1"
@@ -779,8 +843,12 @@
     "name": "De Meeuw",
     "address": "Motorwal 300",
     "open": {
-      "nl": "Elke donderdagochtend 9:30 - 12:00",
-      "en": "Every Thursday morning 9:30 - 12:00"
+      "nl": [
+        "Elke donderdag"
+      ],
+      "en": [
+        "Every Thursday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=TH;INTERVAL=1"
@@ -831,8 +899,12 @@
     "name": "De Meevaart",
     "address": "Balistraat 48 A",
     "open": {
-      "nl": "1e, 2e, 3e woensdagmiddag en laatste zaterdagmiddag 14:00 - 16:30",
-      "en": "1st, 2nd, 3rd Wednesday afternoon and last Saturday afternoon 14:00 - 16:30"
+      "nl": [
+        "Elke 1e, 2e en 3e woensdag en laatste zaterdag van de maand"
+      ],
+      "en": [
+        "Every 1st, 2nd and 3rd Wednesday and last Saturday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYDAY=1WE,2WE,3WE,-1SA"
@@ -881,8 +953,12 @@
     "name": "De Pijp",
     "address": "Lutmastraat 61a",
     "open": {
-      "nl": "Laatste zondag 13:00 - 16:00",
-      "en": "Last Sunday 13:00 - 16:00"
+      "nl": [
+        "Elke laatste zondag van de maand"
+      ],
+      "en": [
+        "Every last Sunday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=-1;BYDAY=SU;INTERVAL=1"
@@ -934,8 +1010,12 @@
     "name": "De Piramide",
     "address": "Haarlemmer Houttuinen 8",
     "open": {
-      "nl": "Elke woensdag 13:00 - 15:00",
-      "en": "Every Wednesday 13:00 - 15:00"
+      "nl": [
+        "Elke woensdag"
+      ],
+      "en": [
+        "Every Wednesday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
@@ -980,8 +1060,12 @@
     "name": "De Schinkel",
     "address": "Derde Schinkelstraat 9",
     "open": {
-      "nl": "Elke 1e en 3de  maandag 13:00 - 16:00",
-      "en": "Every 1st and 3rd Monday 13:00 - 16:00"
+      "nl": [
+        "Elke 1e en 3e maandag van de maand"
+      ],
+      "en": [
+        "Every 1st and 3rd Monday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;INTERVAL=1;BYDAY=1MO,3MO"
@@ -1027,8 +1111,12 @@
     "name": "De steek",
     "address": "Van Der Hoopstraat 70HS",
     "open": {
-      "nl": "Elke maandag 16:00 - 20:00",
-      "en": "Every Monday 16:00 - 20:00"
+      "nl": [
+        "Elke maandag"
+      ],
+      "en": [
+        "Every Monday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO"
@@ -1078,8 +1166,12 @@
     "name": "De Ster",
     "address": "Woudrichemstraat 8",
     "open": {
-      "nl": "2e vrijdagmiddag 15:00 - 18:00",
-      "en": "2nd Friday afternoon 15:00 - 18:00"
+      "nl": [
+        "Elke 2e vrijdag van de maand"
+      ],
+      "en": [
+        "Every 2nd Friday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=2;BYDAY=FR;INTERVAL=1"
@@ -1128,8 +1220,12 @@
     "name": "Geuzenveld",
     "address": "Albardakade 5-7",
     "open": {
-      "nl": "Elke dinsdag 10:00 - 12:00",
-      "en": "Every Tuesday 10:00 - 12:00"
+      "nl": [
+        "Elke dinsdag"
+      ],
+      "en": [
+        "Every Tuesday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;INTERVAL=1;BYDAY=TU"
@@ -1176,8 +1272,14 @@
     "name": "Gliphoeve kinderboerderij",
     "address": "Geldershoofd 79",
     "open": {
-      "nl": "Elke dinsdag 10:30 - 12:00 en zaterdag 14:00 - 16:00",
-      "en": "Every Tuesday 10:30 - 12:00 and Saturday 14:00 - 16:00"
+      "nl": [
+        "Elke dinsdag",
+        "Elke zaterdag"
+      ],
+      "en": [
+        "Every Tuesday",
+        "Every Saturday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=TU;INTERVAL=1",
@@ -1226,8 +1328,12 @@
     "name": "Het Claverhuis",
     "address": "Elandsgracht 70",
     "open": {
-      "nl": "Elke donderdag 10:30 - 12:30",
-      "en": "Every Thursday 10:30 - 12:30"
+      "nl": [
+        "Elke donderdag"
+      ],
+      "en": [
+        "Every Thursday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=TH;INTERVAL=1"
@@ -1275,8 +1381,12 @@
     "name": "IJburg",
     "address": "Erich Salomonstraat 135 - 151",
     "open": {
-      "nl": "Elke woensdagmiddag 17:00 - 19:00",
-      "en": "Every Wednesday afternoon 17:00 - 19:00"
+      "nl": [
+        "Elke woensdag"
+      ],
+      "en": [
+        "Every Wednesday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=WE;INTERVAL=1"
@@ -1325,8 +1435,12 @@
     "name": "Jeltje",
     "address": "Eerste Helmersstraat 106-N",
     "open": {
-      "nl": "1e vrijdagavond 19:00 - 22:00",
-      "en": "1st Friday evening 19:00 - 22:00"
+      "nl": [
+        "Elke 1e vrijdag van de maand"
+      ],
+      "en": [
+        "Every 1st Friday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=1;BYDAY=FR;INTERVAL=1"
@@ -1383,8 +1497,12 @@
     "name": "Kleding Repair Café",
     "address": "Waterlandplein 302",
     "open": {
-      "nl": "Elke maandagochtend 10:00 - 11:30",
-      "en": "Every Monday morning 10:00 - 11:30"
+      "nl": [
+        "Elke maandag"
+      ],
+      "en": [
+        "Every Monday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO"
@@ -1429,8 +1547,12 @@
     "name": "Linux Repair Café OBA javaplein",
     "address": "OBA maakplaats, Javaplein 2 (oost)",
     "open": {
-      "nl": "Elke 1e en 3de zaterdag middag 13:00 - 16:00",
-      "en": "Every 1st and 3rd Saturday afternoon 13:00 - 16:00"
+      "nl": [
+        "Elke 1e en 3e zaterdag van de maand"
+      ],
+      "en": [
+        "Every 1st and 3rd Saturday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;INTERVAL=1;BYDAY=1SA,3SA"
@@ -1483,8 +1605,12 @@
     "name": "Nieuwland",
     "address": "Pieter Nieuwlandstraat 93",
     "open": {
-      "nl": "Elke 2de zaterdag 13:00 - 16:00",
-      "en": "Every 2nd saturday 13:00 - 16:00"
+      "nl": [
+        "Elke 2e zaterdag van de maand"
+      ],
+      "en": [
+        "Every 2nd Saturday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYDAY=2SA"
@@ -1534,8 +1660,12 @@
     "name": "Osdorp",
     "address": "Tussen Meer 68",
     "open": {
-      "nl": "Elke donderdagochtend 10:00 - 12:00",
-      "en": "Every Thursday morning 10:00 - 12:00"
+      "nl": [
+        "Elke donderdag"
+      ],
+      "en": [
+        "Every Thursday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=TH;INTERVAL=1"
@@ -1581,8 +1711,12 @@
     "name": "Oud Noord",
     "address": "Hulstweg 11",
     "open": {
-      "nl": "1e woensdagavond 18:00 - 20:00",
-      "en": "1st Wednesday evening 18:00 - 20:00"
+      "nl": [
+        "Elke 1e woensdag van de maand"
+      ],
+      "en": [
+        "Every 1st Wednesday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=1;BYDAY=WE;INTERVAL=1"
@@ -1630,8 +1764,12 @@
     "name": "RE-UPsalon",
     "address": "Toekomsthuis, Arie Biemondstraat 113",
     "open": {
-      "nl": "Elke vrijdag 14:00 - 17:00",
-      "en": "Every Friday 14:00 - 17:00"
+      "nl": [
+        "Elke vrijdag"
+      ],
+      "en": [
+        "Every Friday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;INTERVAL=1;BYDAY=FR"
@@ -1679,8 +1817,12 @@
     "name": "Repairclub Jacob Maris",
     "address": "Columbusplein 253",
     "open": {
-      "nl": "Elke woensdag avond 20:00-22:00",
-      "en": "Every Wednesday evening 20:00 - 22:00"
+      "nl": [
+        "Elke woensdag"
+      ],
+      "en": [
+        "Every Wednesday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=WE;INTERVAL=1"
@@ -1725,8 +1867,14 @@
     "name": "Reparatietafel de Eester",
     "address": "C van Eesterenlaan 266",
     "open": {
-      "nl": "Elke derde woensdag van 10:00 - 13:00\nEn vanaf 3 februari weer elke eerste donderdag 19:00 - 20:00",
-      "en": "Every third Wednesday 10:00 - 13:00\nAnd starting February 3 every first Thursday 19:00 - 20:00"
+      "nl": [
+        "Elke 3e woensdag van de maand",
+        "Elke 1e donderdag van de maand"
+      ],
+      "en": [
+        "Every 3rd Wednesday of the month",
+        "Every 1st Thursday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYDAY=3WE;INTERVAL=1",
@@ -1779,8 +1927,12 @@
     "name": "Rijnstraat - Rivierenbuurt",
     "address": "Rijnstraat 115",
     "open": {
-      "nl": "Elke dinsdagochtend 10:00 - 12:00",
-      "en": "Every Tuesday morning 10:00 - 12:00"
+      "nl": [
+        "Elke dinsdag"
+      ],
+      "en": [
+        "Every Tuesday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=TU;INTERVAL=1"
@@ -1829,8 +1981,12 @@
     "name": "Schoon Schip",
     "address": "Johan van Hasseltkade 225-b",
     "open": {
-      "nl": "Elke 2de zaterdag 11:00 - 14:00",
-      "en": "Every 2nd Saturday 11:00 - 14:00"
+      "nl": [
+        "Elke 2e zaterdag van de maand"
+      ],
+      "en": [
+        "Every 2nd Saturday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;INTERVAL=1;BYDAY=2SA"
@@ -1877,8 +2033,12 @@
     "name": "Sloten – Oud Osdorp",
     "address": "Nieuwe Akerweg 14",
     "open": {
-      "nl": "2e woensdagochtend 10:00 - 12:00",
-      "en": "2nd Wednesday morning 10:00 - 12:00"
+      "nl": [
+        "Elke 2e woensdag van de maand"
+      ],
+      "en": [
+        "Every 2nd Wednesday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=2;BYDAY=WE;INTERVAL=1"
@@ -1923,8 +2083,12 @@
     "name": "Textiel Repair Café",
     "address": "President Allendelaan 733",
     "open": {
-      "nl": "Elke woensdagmiddag 13:00 - 15:00",
-      "en": "Every Wednesday afternoon 13:00 - 15:00"
+      "nl": [
+        "Elke woensdag"
+      ],
+      "en": [
+        "Every Wednesday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;INTERVAL=1;BYDAY=WE"
@@ -1969,8 +2133,12 @@
     "name": "Weesp",
     "address": "Wintertuin 24",
     "open": {
-      "nl": "Elke 2de zaterdag 10:00 - 12:00",
-      "en": "Every 2nd Saturday 10:00 - 12:00"
+      "nl": [
+        "Elke 2e zaterdag van de maand"
+      ],
+      "en": [
+        "Every 2nd Saturday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;INTERVAL=1;BYDAY=2SA"
@@ -2015,8 +2183,12 @@
     "name": "Westerpark",
     "address": "Van Limburg Stirumstraat 119",
     "open": {
-      "nl": "Elke woensdagochtend 10:00 tot 12:00",
-      "en": "Every Wednesday morning 10:00 - 12:00"
+      "nl": [
+        "Elke woensdag"
+      ],
+      "en": [
+        "Every Wednesday"
+      ]
     },
     "rrule": [
       "FREQ=WEEKLY;BYDAY=WE;INTERVAL=1"
@@ -2065,8 +2237,12 @@
     "name": "Witte Boei",
     "address": "Kleine Wittenburgerstraat 201",
     "open": {
-      "nl": "Elke eerste en derde woensdagmiddag 14:00 - 15:30",
-      "en": "Every first and third Wednesday afternoon 14:00 - 15:30"
+      "nl": [
+        "Elke 1e en 3e woensdag van de maand"
+      ],
+      "en": [
+        "Every 1st and 3rd Wednesday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYDAY=1WE,3WE"
@@ -2115,8 +2291,12 @@
     "name": "Zonneplein",
     "address": "Zonneplein 19",
     "open": {
-      "nl": "1e zaterdagmiddag 13:30 - 15:45",
-      "en": "1st Saturday afternoon 13:30 - 15:45"
+      "nl": [
+        "Elke 1e zaterdag van de maand"
+      ],
+      "en": [
+        "Every 1st Saturday of the month"
+      ]
     },
     "rrule": [
       "FREQ=MONTHLY;BYSETPOS=1;BYDAY=SA;INTERVAL=1"

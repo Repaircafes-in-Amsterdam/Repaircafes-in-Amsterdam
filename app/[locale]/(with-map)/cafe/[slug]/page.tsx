@@ -5,6 +5,7 @@ import Mail from "@/app/icons/Mail.svg?react";
 import ExternalLink from "@/app/icons/ExternalLink.svg?react";
 import BasePage from "@/app/components/BasePage";
 import DetailsSection from "@/app/components/DetailsSection";
+import OpeningTimes from "@/app/components/OpeningTimes";
 import { getCafe } from "@/app/data/cafes";
 import { RC, Event } from "@/app/types";
 import JsonLd from "@/app/components/JsonLd";
@@ -76,7 +77,7 @@ function CafeClient({ rc, next }: { rc: RC; next: string }) {
       {!rc.verified && <Unconfirmed className="mb-1.5" />}
       <div className="flex grow flex-col gap-2 overflow-y-auto px-3 pb-3">
         <DetailsSection title={t("open")}>
-          {multilingual(rc.open)}
+          <OpeningTimes rc={rc} />
         </DetailsSection>
         {next && <DetailsSection title={t("next")}>{next}</DetailsSection>}
         {closed && (

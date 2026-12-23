@@ -1,5 +1,5 @@
 import { stringify } from "csv-stringify/sync";
-import { RC } from "@/app/types";
+import { ApiCafe } from "@/app/types";
 import { LOCALES } from "@/app/constants";
 
 type FieldInfo =
@@ -25,7 +25,7 @@ function classifyValue(field: string, value: unknown): FieldInfo {
 }
 
 // scan every cafe to determine, per field, its shape and (for object fields) the union of keys seen
-function collectFields(cafes: RC[]) {
+function collectFields(cafes: ApiCafe[]) {
   const fieldOrder: string[] = [];
   const fields = new Map<string, FieldInfo>();
 
@@ -53,7 +53,10 @@ function collectFields(cafes: RC[]) {
   return { fieldOrder, fields };
 }
 
-export function cafesToCsv(cafes: RC[], options?: { lang?: string | null }) {
+export function cafesToCsv(
+  cafes: ApiCafe[],
+  options?: { lang?: string | null },
+) {
   // only use the requested language if it's one we actually support
   const lang =
     options?.lang && (LOCALES as readonly string[]).includes(options.lang)
