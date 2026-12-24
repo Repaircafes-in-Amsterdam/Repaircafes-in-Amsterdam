@@ -83,6 +83,9 @@ export type MapRC = {
   someOutOfOfficeHours: boolean;
 };
 
+// The part of a cafe needed to describe its opening times, both RC and MapRC have it
+export type OpeningTimesRC = Pick<RC, "rrule" | "startTime" | "endTime">;
+
 export type Holiday = {
   name?: string;
   startDate: string;

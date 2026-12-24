@@ -1,8 +1,9 @@
 import { useLocale, useTranslations } from "next-intl";
-import getOpeningTimes, { WithOpeningTimes } from "@/app/utils/getOpeningTimes";
+import { OpeningTimesRC } from "@/app/types";
+import getOpeningTimes from "@/app/utils/getOpeningTimes";
 
 /** Shows the opening times with one line per time range. */
-export default function OpeningTimes({ rc }: { rc: WithOpeningTimes }) {
+export default function OpeningTimes({ rc }: { rc: OpeningTimesRC }) {
   const locale = useLocale();
   const t = useTranslations("openingDays");
   return getOpeningTimes(rc, t, locale).map(({ days, time }, index) => (

@@ -1,9 +1,10 @@
+import { OpeningTimesRC } from "@/app/types";
 import { OpeningDaysTranslator } from "./describeRRule";
-import getOpeningTimes, { WithOpeningTimes } from "./getOpeningTimes";
+import getOpeningTimes from "./getOpeningTimes";
 
 /** The opening times as one sentence, like "Elke dinsdag 10:30 - 12:00 en elke zaterdag 14:00 - 16:00". See OpeningTimes for showing them on a page. */
 export default function getOpeningTimesText(
-  rc: WithOpeningTimes,
+  rc: OpeningTimesRC,
   t: OpeningDaysTranslator,
   locale: string,
 ) {
