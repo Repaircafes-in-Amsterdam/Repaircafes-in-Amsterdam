@@ -27,6 +27,8 @@ We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcm
 
 For moving to the CMS there's also `npm run import-cafes`, which imports the Repair Cafés from the spreadsheet. That includes private contact details, so only use it for the real database or on your own computer, and never share that database.
 
+To back up the local database run `npm run db:backup`, which saves it in `backups/`. `npm run db:restore` lists the backups, and `npm run db:restore -- backups/<file>` puts one back, after backing up the current data. Add `--database repaircafes_old` to restore it next to the current data instead. Backups include private details, so don't share them.
+
 The configuration is in `payload.config.ts` and `cms/`. While developing, the database tables follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
 
 ## Contributing
