@@ -52,7 +52,6 @@ export default async function Page(props: {
     numMonths: periodMonths,
     locale,
   });
-  const districtsT = await getTranslations({ locale, namespace: "districts" });
   const eventsByDate = groupBy(events, (event: Event) => event.dateString);
   const numDaysWithEvents = Object.keys(eventsByDate).length;
   const cafes = await getCafes();
@@ -94,7 +93,7 @@ export default async function Page(props: {
     ),
     districtBuckets: createBuckets(
       countDynamicBuckets(cafeStats, (cafe) => cafe.district),
-      (id) => districtsT(id),
+      (id) => id,
     ),
   };
   const dailyCoverage = numDaysWithEvents / periodDays;

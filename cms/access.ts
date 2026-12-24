@@ -1,13 +1,22 @@
 import type { Access, FieldAccess } from "payload";
 
-export type Role = "admin" | "community-manager";
-
 // Both the user on the server and the one in the admin's browser code fit this
 type MaybeUser = { id: number | string; role?: unknown } | null | undefined;
 
 export const isAdmin = (user: MaybeUser): boolean => user?.role === "admin";
 
 export const admin: Access = ({ req: { user } }) => isAdmin(user);
+
+// Admins and community managers. Not just everyone who's logged in, since
+// organisers will get an account too (#97).
+export const isManager = (user: MaybeUser): boolean =>
+  isAdmin(user) || user?.role === "community-manager";
+
+export const manager: Access = ({ req: { user } }) => isManager(user);
+
+// Visitors, and the public API, only get what's published
+export const managerOrPublished: Access = ({ req: { user } }) =>
+  isManager(user) || { _status: { equals: "published" } };
 
 export const adminField: FieldAccess = ({ req: { user } }) => isAdmin(user);
 

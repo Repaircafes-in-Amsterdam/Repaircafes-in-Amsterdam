@@ -4,6 +4,7 @@ import { postgresAdapter } from "@payloadcms/db-postgres";
 import { en } from "@payloadcms/translations/languages/en";
 import { nl } from "@payloadcms/translations/languages/nl";
 import { buildConfig } from "payload";
+import { Festivals } from "./cms/collections/Festivals";
 import { Users } from "./cms/collections/Users";
 
 // Not import.meta.dirname, Turbopack leaves that undefined
@@ -19,7 +20,7 @@ export default buildConfig({
     },
     meta: { titleSuffix: " - Repair Cafés in Amsterdam" },
   },
-  collections: [Users],
+  collections: [Festivals, Users],
   // In development the tables follow the collections automatically ("push").
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || "" },
@@ -28,6 +29,15 @@ export default buildConfig({
   graphQL: { disable: true },
   // The languages of the admin itself, the first match with the browser is the default.
   i18n: { supportedLanguages: { nl, en }, fallbackLanguage: "nl" },
+  // The languages of the content. A text without a translation is shown in Dutch.
+  localization: {
+    locales: [
+      { code: "nl", label: "Nederlands" },
+      { code: "en", label: "English" },
+    ],
+    defaultLocale: "nl",
+    fallback: true,
+  },
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
     outputFile: path.resolve(dirname, "cms/payload-types.ts"),
