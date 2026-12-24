@@ -39,6 +39,29 @@ export const endTime: TextFieldSingleValidation = (value, options) => {
   );
 };
 
+const POSTCODE = /^\s*(\d{4})\s*([a-z]{2})\s*$/i;
+
+export const postcode: TextFieldSingleValidation = (
+  value,
+  { required, req: { i18n, t } },
+) => {
+  if (isEmpty(value)) return required ? t("validation:required") : true;
+  return (
+    POSTCODE.test(value) ||
+    message(
+      i18n.language,
+      "Vul een postcode in als 1012 AB",
+      "Enter a postcode like 1012 AB",
+    )
+  );
+};
+
+// 1012ab becomes 1012 AB. Leaves anything else as it is, like in a draft.
+export const formatPostcode = <T>(value: T): T | string => {
+  const match = typeof value === "string" && value.match(POSTCODE);
+  return match ? `${match[1]} ${match[2].toUpperCase()}` : value;
+};
+
 export const url: TextFieldSingleValidation = (
   value,
   { required, req: { i18n, t } },

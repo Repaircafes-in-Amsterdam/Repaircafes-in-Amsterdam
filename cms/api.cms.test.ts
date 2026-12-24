@@ -144,6 +144,18 @@ describe("visitors", () => {
   });
 });
 
+describe("a postcode", () => {
+  it("is saved in the usual format", async () => {
+    const cafe = await createCafe("Postcode", { postcode: "1012ab" });
+    expect(cafe.postcode).toBe("1012 AB");
+    await payload.delete({
+      collection: "cafes",
+      id: cafe.id,
+      overrideAccess: true,
+    });
+  });
+});
+
 describe("community managers", () => {
   it("get everything", async () => {
     const { status, body } = await get("/cafes?limit=0", managerToken);

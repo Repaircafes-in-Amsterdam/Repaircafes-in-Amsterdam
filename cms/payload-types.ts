@@ -130,6 +130,7 @@ export interface Cafe {
    * Street and house number
    */
   address: string;
+  postcode?: string | null;
   city: string;
   district: 'Centrum' | 'Nieuw-West' | 'Noord' | 'Oost' | 'West' | 'Zuid' | 'Zuidoost' | 'Diemen' | 'Weesp';
   latitude: number;
@@ -193,6 +194,7 @@ export interface Festival {
    * Street and house number
    */
   address: string;
+  postcode?: string | null;
   city: string;
   district: 'Centrum' | 'Nieuw-West' | 'Noord' | 'Oost' | 'West' | 'Zuid' | 'Zuidoost' | 'Diemen' | 'Weesp';
   description: string;
@@ -319,6 +321,7 @@ export interface PayloadMigration {
 export interface CafesSelect<T extends boolean = true> {
   name?: T;
   address?: T;
+  postcode?: T;
   city?: T;
   district?: T;
   latitude?: T;
@@ -361,6 +364,7 @@ export interface FestivalsSelect<T extends boolean = true> {
   endTime?: T;
   location?: T;
   address?: T;
+  postcode?: T;
   city?: T;
   district?: T;
   description?: T;
