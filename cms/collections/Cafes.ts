@@ -6,6 +6,7 @@ import { activePeriodFields, openingTimesFields } from "../fields/openingTimes";
 import { slug } from "../fields/slug";
 import { url } from "../fields/validators";
 import { websiteStatus } from "../fields/websiteStatus";
+import { slugRedirectHooks } from "../hooks/slugRedirects";
 
 const publicFields: Field[] = [
   ...addressFields,
@@ -141,6 +142,7 @@ export const Cafes: CollectionConfig = {
   },
   defaultSort: "name",
   versions: { drafts: true, maxPerDoc: 50 },
+  hooks: slugRedirectHooks,
   fields: [
     {
       name: "name",

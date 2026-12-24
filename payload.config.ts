@@ -6,6 +6,7 @@ import { nl } from "@payloadcms/translations/languages/nl";
 import { buildConfig } from "payload";
 import { Cafes } from "./cms/collections/Cafes";
 import { Festivals } from "./cms/collections/Festivals";
+import { Redirects } from "./cms/collections/Redirects";
 import { Users } from "./cms/collections/Users";
 
 // Not import.meta.dirname, Turbopack leaves that undefined
@@ -21,7 +22,7 @@ export default buildConfig({
     },
     meta: { titleSuffix: " - Repair Cafés in Amsterdam" },
   },
-  collections: [Cafes, Festivals, Users],
+  collections: [Cafes, Festivals, Redirects, Users],
   // In development the tables follow the collections automatically ("push").
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || "" },
