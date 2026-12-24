@@ -25,6 +25,8 @@ We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcm
 3. Run `npm run dev`, open [http://localhost:3000/admin](http://localhost:3000/admin) and create the first user, who becomes an admin.
 4. Optionally fill it with the festivals of `data/data/festivals.json`, with `npm run import-festivals`. It skips the ones that already exist.
 
+For moving to the CMS there's also `npm run import-cafes`, which imports the Repair Cafés from the spreadsheet. That includes private contact details, so only use it for the real database or on your own computer, and never share that database.
+
 The configuration is in `payload.config.ts` and `cms/`. While developing, the database tables follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
 
 ## Contributing
