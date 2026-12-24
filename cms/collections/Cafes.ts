@@ -1,9 +1,11 @@
 import type { CollectionConfig, Field } from "payload";
-import { manager, managerField, managerOrPublished } from "../access";
+import { manager, managerField, managerOrOnWebsite } from "../access";
 import { addressFields } from "../fields/address";
 import { coordinateFields } from "../fields/coordinates";
+import { activePeriodFields, openingTimesFields } from "../fields/openingTimes";
 import { slug } from "../fields/slug";
 import { url } from "../fields/validators";
+import { websiteStatus } from "../fields/websiteStatus";
 
 const publicFields: Field[] = [
   ...addressFields,
@@ -120,7 +122,7 @@ export const Cafes: CollectionConfig = {
   },
   access: {
     create: manager,
-    read: managerOrPublished,
+    read: managerOrOnWebsite,
     // Also holds old versions of the internal fields
     readVersions: manager,
     update: manager,
@@ -128,7 +130,13 @@ export const Cafes: CollectionConfig = {
   },
   admin: {
     useAsTitle: "name",
-    defaultColumns: ["name", "district", "_status", "verified", "updatedAt"],
+    defaultColumns: [
+      "name",
+      "district",
+      "websiteStatus",
+      "verified",
+      "updatedAt",
+    ],
     pagination: { defaultLimit: 100 },
   },
   defaultSort: "name",
@@ -144,9 +152,14 @@ export const Cafes: CollectionConfig = {
       type: "tabs",
       tabs: [
         { label: { nl: "Gegevens", en: "Details" }, fields: publicFields },
+        {
+          label: { nl: "Openingstijden", en: "Opening times" },
+          fields: openingTimesFields,
+        },
         { label: { nl: "Intern", en: "Internal" }, fields: internalFields },
       ],
     },
+    websiteStatus,
     slug,
     {
       name: "verified",
@@ -161,5 +174,6 @@ export const Cafes: CollectionConfig = {
         },
       },
     },
+    ...activePeriodFields,
   ],
 };

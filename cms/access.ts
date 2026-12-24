@@ -1,4 +1,5 @@
-import type { Access, FieldAccess } from "payload";
+import type { Access, FieldAccess, Where } from "payload";
+import { getToday } from "./utils/today";
 
 // Both the user on the server and the one in the admin's browser code fit this
 type MaybeUser = { id: number | string; role?: unknown } | null | undefined;
@@ -17,6 +18,30 @@ export const manager: Access = ({ req: { user } }) => isManager(user);
 // Visitors, and the public API, only get what's published
 export const managerOrPublished: Access = ({ req: { user } }) =>
   isManager(user) || { _status: { equals: "published" } };
+
+// Like managerOrPublished, but also only between the start and end date
+export const managerOrOnWebsite: Access = ({ req: { user } }) => {
+  if (isManager(user)) return true;
+  const today = getToday().toString();
+  const isOnWebsite: Where = {
+    and: [
+      { _status: { equals: "published" } },
+      {
+        or: [
+          { startDate: { exists: false } },
+          { startDate: { less_than_equal: `${today}T23:59:59.999Z` } },
+        ],
+      },
+      {
+        or: [
+          { endDate: { exists: false } },
+          { endDate: { greater_than_equal: `${today}T00:00:00.000Z` } },
+        ],
+      },
+    ],
+  };
+  return isOnWebsite;
+};
 
 export const managerField: FieldAccess = ({ req: { user } }) => isManager(user);
 
