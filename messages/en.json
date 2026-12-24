@@ -48,6 +48,13 @@
     "in": "in",
     "festival": "Festival"
   },
+  "openingDays": {
+    "weekly": "Every {days}",
+    "biweekly": "Every other week on {days}",
+    "monthly": "Every {days} of the month",
+    "ordinal": "{position, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+    "last": "last"
+  },
   "cafe": {
     "unknown": {
       "title": "Unknown Repair Café",

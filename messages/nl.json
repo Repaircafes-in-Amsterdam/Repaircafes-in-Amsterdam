@@ -48,6 +48,13 @@
     "in": "in",
     "festival": "Festival"
   },
+  "openingDays": {
+    "weekly": "Elke {days}",
+    "biweekly": "Om de week op {days}",
+    "monthly": "Elke {days} van de maand",
+    "ordinal": "{position}e",
+    "last": "laatste"
+  },
   "cafe": {
     "unknown": {
       "title": "Onbekend Repair Café",

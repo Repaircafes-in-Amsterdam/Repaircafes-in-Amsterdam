@@ -10,6 +10,7 @@ import { getCafe } from "@/app/data/cafes";
 import { RC, Event } from "@/app/types";
 import JsonLd from "@/app/components/JsonLd";
 import getCafeJsonLd from "./getCafeJsonLd";
+import getOpeningTimesText from "@/app/utils/getOpeningTimesText";
 import getEvents from "@/app/actions/getEvents";
 import getAlternates from "@/app/utils/getAlternates";
 import Unconfirmed from "@/app/components/Unconfirmed";
@@ -64,6 +65,7 @@ export default async function CafeServer(props: {
 function CafeClient({ rc, next }: { rc: RC; next: string }) {
   const locale = useLocale();
   const t = useTranslations("cafe");
+  const openingDaysT = useTranslations("openingDays");
   const multilingual = useMultilingual();
 
   const closed = multilingual(rc.closed);
@@ -131,7 +133,12 @@ function CafeClient({ rc, next }: { rc: RC; next: string }) {
           {t("read-more-about-repair-cafes")}
         </Link>
       </div>
-      <JsonLd jsonLd={getCafeJsonLd(rc, locale)} />
+      <JsonLd
+        jsonLd={getCafeJsonLd(
+          rc,
+          getOpeningTimesText(rc, openingDaysT, locale),
+        )}
+      />
     </BasePage>
   );
 }
