@@ -1,6 +1,6 @@
 import type { AccessArgs } from "payload";
 import { describe, expect, it } from "vitest";
-import { admin, adminOrSelf } from "./access";
+import { admin, adminOrSelf, manager, managerOrPublished } from "./access";
 
 const as = (user: { id: number; role: string } | null) =>
   ({ req: { user } }) as unknown as AccessArgs;
@@ -13,6 +13,26 @@ describe("admin", () => {
     expect(admin(as(adminUser))).toBe(true);
     expect(admin(as(communityManager))).toBe(false);
     expect(admin(as(null))).toBe(false);
+  });
+});
+
+describe("manager", () => {
+  it("allows admins and community managers, nobody else", () => {
+    expect(manager(as(adminUser))).toBe(true);
+    expect(manager(as(communityManager))).toBe(true);
+    expect(manager(as({ id: 3, role: "organiser" }))).toBe(false);
+    expect(manager(as(null))).toBe(false);
+  });
+});
+
+describe("managerOrPublished", () => {
+  it("only shows drafts to admins and community managers", () => {
+    const published = { _status: { equals: "published" } };
+    expect(managerOrPublished(as(communityManager))).toBe(true);
+    expect(managerOrPublished(as({ id: 3, role: "organiser" }))).toEqual(
+      published,
+    );
+    expect(managerOrPublished(as(null))).toEqual(published);
   });
 });
 

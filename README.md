@@ -23,6 +23,7 @@ We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcm
 1. Copy `DATABASE_URL` and `PAYLOAD_SECRET` from `.env.local.example` to `.env.local` and fill in the secret.
 2. Start the database with `npm run db:start` (and stop it with `npm run db:stop`, that keeps the data).
 3. Run `npm run dev`, open [http://localhost:3000/admin](http://localhost:3000/admin) and create the first user, who becomes an admin.
+4. Optionally fill it with the festivals of `data/data/festivals.json`, with `npm run import-festivals`. It skips the ones that already exist.
 
 The configuration is in `payload.config.ts` and `cms/`. While developing, the database tables follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
 

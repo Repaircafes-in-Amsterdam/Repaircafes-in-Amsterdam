@@ -11,7 +11,7 @@
     "check": "npm run lint && npm run typecheck && npm run prettier && npm test",
     "lint": "eslint .",
     "typecheck": "tsc",
-    "prettier": "prettier --check --config .prettierrc '{app,cms}/**/*.{ts,tsx}'",
+    "prettier": "prettier --check --config .prettierrc '{app,cms}/**/*.{ts,tsx}' '!cms/payload-types.ts'",
     "test": "vitest run",
     "test:watch": "vitest watch",
     "test:e2e": "playwright test --project=chromium",
@@ -31,6 +31,7 @@
     "db:start": "docker compose up --detach --wait",
     "db:stop": "docker compose down",
     "payload": "payload",
+    "import-festivals": "payload run cms/import/festivals.ts",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "health-check": "node scripts/health-check/index.mjs",
@@ -65,6 +66,7 @@
     "recharts": "^3.11.3",
     "rrule-temporal": "^2.3.2",
     "schema-dts": "^2.1.0",
+    "slugify": "^1.6.9",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
@@ -92,7 +94,6 @@
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "slugify": "^1.6.9",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
