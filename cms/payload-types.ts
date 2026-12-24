@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    cafes: Cafe;
     festivals: Festival;
     users: User;
     'payload-kv': PayloadKv;
@@ -76,6 +77,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    cafes: CafesSelect<false> | CafesSelect<true>;
     festivals: FestivalsSelect<false> | FestivalsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -119,6 +121,60 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cafes".
+ */
+export interface Cafe {
+  id: number;
+  name: string;
+  /**
+   * Street and house number
+   */
+  address: string;
+  postcode?: string | null;
+  city: string;
+  district: 'Centrum' | 'Nieuw-West' | 'Noord' | 'Oost' | 'West' | 'Zuid' | 'Zuidoost' | 'Diemen' | 'Weesp';
+  latitude: number;
+  longitude: number;
+  email?: string | null;
+  website?: string | null;
+  orgPage?: string | null;
+  instagram?: string | null;
+  facebook?: string | null;
+  doRepair?: string | null;
+  dontRepair?: string | null;
+  moreInfo?: string | null;
+  /**
+   * Only visible to admins and community managers.
+   */
+  internal?: {
+    /**
+     * Requests from the organisers we need to remember
+     */
+    requests?: string | null;
+    /**
+     * General notes and previous contact
+     */
+    notes?: string | null;
+    /**
+     * Names, email addresses and phone numbers of the organisers
+     */
+    contact?: string | null;
+  };
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * When unchecked, the website says the information isn't confirmed yet.
+   */
+  verified?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "festivals".
  */
 export interface Festival {
@@ -138,6 +194,7 @@ export interface Festival {
    * Street and house number
    */
   address: string;
+  postcode?: string | null;
   city: string;
   district: 'Centrum' | 'Nieuw-West' | 'Noord' | 'Oost' | 'West' | 'Zuid' | 'Zuidoost' | 'Diemen' | 'Weesp';
   description: string;
@@ -204,6 +261,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'cafes';
+        value: number | Cafe;
+      } | null)
+    | ({
         relationTo: 'festivals';
         value: number | Festival;
       } | null)
@@ -255,6 +316,40 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cafes_select".
+ */
+export interface CafesSelect<T extends boolean = true> {
+  name?: T;
+  address?: T;
+  postcode?: T;
+  city?: T;
+  district?: T;
+  latitude?: T;
+  longitude?: T;
+  email?: T;
+  website?: T;
+  orgPage?: T;
+  instagram?: T;
+  facebook?: T;
+  doRepair?: T;
+  dontRepair?: T;
+  moreInfo?: T;
+  internal?:
+    | T
+    | {
+        requests?: T;
+        notes?: T;
+        contact?: T;
+      };
+  generateSlug?: T;
+  slug?: T;
+  verified?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "festivals_select".
  */
 export interface FestivalsSelect<T extends boolean = true> {
@@ -269,6 +364,7 @@ export interface FestivalsSelect<T extends boolean = true> {
   endTime?: T;
   location?: T;
   address?: T;
+  postcode?: T;
   city?: T;
   district?: T;
   description?: T;
