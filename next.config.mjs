@@ -15,11 +15,6 @@ const nextConfig = {
     // AVIF first (smallest), WebP as fallback; browsers without either get the original
     formats: ["image/avif", "image/webp"],
   },
-  experimental: {
-    staleTimes: {
-      dynamic: 30, // default from before v15.0.0
-    },
-  },
   turbopack: {
     rules: {
       // Only when using .svg?react, other .svg imports stay URLs.
