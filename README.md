@@ -16,6 +16,16 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### CMS (optional)
+
+We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcms.com/), step by step (see [#96](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/96)). The website doesn't use it yet, so you only need this to work on the CMS itself. It requires [Docker](https://docs.docker.com/get-started/get-docker/) for the database.
+
+1. Copy `DATABASE_URL` and `PAYLOAD_SECRET` from `.env.local.example` to `.env.local` and fill in the secret.
+2. Start the database with `npm run db:start` (and stop it with `npm run db:stop`, that keeps the data).
+3. Run `npm run dev`, open [http://localhost:3000/admin](http://localhost:3000/admin) and create the first user, who becomes an admin.
+
+The configuration is in `payload.config.ts` and `cms/`. While developing, the database tables follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
+
 ## Contributing
 
 We welcome contributions of all kinds. A few valuable ways to help:

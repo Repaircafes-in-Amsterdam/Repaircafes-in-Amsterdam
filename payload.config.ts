@@ -1,0 +1,35 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { postgresAdapter } from "@payloadcms/db-postgres";
+import { en } from "@payloadcms/translations/languages/en";
+import { nl } from "@payloadcms/translations/languages/nl";
+import { buildConfig } from "payload";
+import { Users } from "./cms/collections/Users";
+
+// Not import.meta.dirname, Turbopack leaves that undefined
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    dateFormat: "d MMM yyyy, HH:mm",
+    importMap: {
+      baseDir: dirname,
+      importMapFile: path.resolve(dirname, "app/(payload)/admin/importMap.js"),
+    },
+    meta: { titleSuffix: " - Repair Cafés in Amsterdam" },
+  },
+  collections: [Users],
+  // In development the tables follow the collections automatically ("push").
+  db: postgresAdapter({
+    pool: { connectionString: process.env.DATABASE_URL || "" },
+  }),
+  // Nothing uses GraphQL, so don't offer it as another way in.
+  graphQL: { disable: true },
+  // The languages of the admin itself, the first match with the browser is the default.
+  i18n: { supportedLanguages: { nl, en }, fallbackLanguage: "nl" },
+  secret: process.env.PAYLOAD_SECRET || "",
+  typescript: {
+    outputFile: path.resolve(dirname, "cms/payload-types.ts"),
+  },
+});
