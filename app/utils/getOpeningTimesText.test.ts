@@ -38,14 +38,14 @@ test("should combine multiple rules, each with its own time", () => {
   );
 });
 
-test("should use the first time when a rule has no time of its own", () => {
+test("should only mention a shared time once", () => {
   expect(
     getText({
       rrule: [TUESDAY, SATURDAY],
       startTime: ["10:00"],
       endTime: ["12:00"],
     }),
-  ).toBe("Elke dinsdag 10:00 - 12:00 en elke zaterdag 10:00 - 12:00");
+  ).toBe("Elke dinsdag en zaterdag 10:00 - 12:00");
 });
 
 test("should only have the time for a rule we can't describe yet", () => {

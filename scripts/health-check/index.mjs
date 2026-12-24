@@ -60,6 +60,7 @@ const cafes = readData("cafes");
 const { default: getOpeningTimes } = await importFromSite(
   "app/utils/getOpeningTimes.ts",
 );
+const { default: parseRRule } = await importFromSite("app/utils/parseRRule.ts");
 const t = createTranslator({
   locale: "nl",
   messages: JSON.parse(
@@ -523,15 +524,16 @@ function checkData() {
       new Set([rrule, startTime, endTime].map((list) => list.length)).size > 1
     )
       add(cafe, "data", "lengths", "The number of rules and times differ");
-    getOpeningTimes(cafe, t, "nl").forEach(({ days }, i) => {
-      if (!days)
+    rrule
+      .filter((rule) => !parseRRule(rule))
+      .forEach((rule) =>
         add(
           cafe,
           "data",
-          `rrule|${rrule[i]}`,
-          `We can't describe this rule yet, so visitors only see the times: ${rrule[i]}`,
-        );
-    });
+          `rrule|${rule}`,
+          `We can't describe this rule yet, so visitors only see the times: ${rule}`,
+        ),
+      );
     u.getTimeRanges(cafe)
       .filter((range) => range.slice(0, 5) >= range.slice(6))
       .forEach((range) =>

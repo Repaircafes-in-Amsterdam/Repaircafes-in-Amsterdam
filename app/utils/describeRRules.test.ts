@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import createTestTranslator from "./createTestTranslator";
-import describeRRule from "./describeRRule";
+import describeRRules from "./describeRRules";
 
 const describe = (rrule: string, locale: "nl" | "en") =>
-  describeRRule(rrule, createTestTranslator(locale), locale);
+  describeRRules([rrule], createTestTranslator(locale), locale);
 
 test.each([
   ["FREQ=WEEKLY;BYDAY=TU", "Elke dinsdag", "Every Tuesday"],
@@ -80,4 +80,30 @@ test.each([
   "FREQ=WEEKLY;BYDAY=TU;BYDAY=WE",
 ])("should not describe %j", (rrule) => {
   expect(describe(rrule, "nl")).toBeUndefined();
+});
+
+test.each([
+  [
+    ["FREQ=WEEKLY;BYDAY=SA", "FREQ=WEEKLY;BYDAY=TU"],
+    "Elke dinsdag en zaterdag",
+    "Every Tuesday and Saturday",
+  ],
+  [
+    ["FREQ=MONTHLY;BYDAY=1TU", "FREQ=MONTHLY;BYDAY=3SA"],
+    "Elke 1e dinsdag en 3e zaterdag van de maand",
+    "Every 1st Tuesday and 3rd Saturday of the month",
+  ],
+  [
+    ["FREQ=MONTHLY;BYDAY=3TU", "FREQ=MONTHLY;BYSETPOS=1;BYDAY=TU"],
+    "Elke 1e en 3e dinsdag van de maand",
+    "Every 1st and 3rd Tuesday of the month",
+  ],
+  [
+    ["FREQ=WEEKLY;BYDAY=TU", "FREQ=MONTHLY;BYDAY=1SA"],
+    "Elke dinsdag en elke 1e zaterdag van de maand",
+    "Every Tuesday and every 1st Saturday of the month",
+  ],
+])("should combine %j", (rrules, nl, en) => {
+  expect(describeRRules(rrules, createTestTranslator("nl"), "nl")).toBe(nl);
+  expect(describeRRules(rrules, createTestTranslator("en"), "en")).toBe(en);
 });

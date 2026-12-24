@@ -1,3 +1,5 @@
+import groupBy from "lodash/groupBy.js";
+
 const WEEKDAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
 const SUPPORTED_PARTS = ["FREQ", "INTERVAL", "BYDAY", "BYSETPOS"];
 const LAST = -1;
@@ -21,6 +23,22 @@ const comparePositions = (a: number, b: number) =>
   (a === LAST ? Infinity : a) < (b === LAST ? Infinity : b) ? -1 : 1;
 
 const unique = <T>(items: T[]) => [...new Set(items)];
+
+/** Combines the positions per weekday, in the order of the month, so "1e woensdag en laatste maandag". */
+export function mergeDays(days: RRuleDay[]): RRuleDay[] {
+  return Object.values(groupBy(days, "weekday"))
+    .map((sameDays) => ({
+      weekday: sameDays[0].weekday,
+      positions: unique(sameDays.flatMap(({ positions }) => positions)).sort(
+        comparePositions,
+      ),
+    }))
+    .sort((a, b) =>
+      a.positions[0] === b.positions[0]
+        ? a.weekday - b.weekday
+        : comparePositions(a.positions[0], b.positions[0]),
+    );
+}
 
 /**
  * Turns a repeat rule into the days it's about. Rules that mean the same give the same result, like
@@ -65,25 +83,14 @@ export default function parseRRule(rrule: string): ParsedRRule | undefined {
     // With several weekdays BYSETPOS counts them together, like the first Monday or Tuesday
     if (setPositions && (hasPositions || weekdays.length > 1)) return undefined;
 
-    const days = weekdays.map((weekday) => ({
+    const days = byDay.map(({ weekday, position }) => ({
       weekday,
-      positions: unique(
-        setPositions ??
-          byDay
-            .filter((day) => day.weekday === weekday)
-            // NaN isn't a valid position: without one it's every week
-            .map(({ position }) => position ?? NaN),
-      ).sort(comparePositions),
+      // NaN isn't a valid position: without one it's every week
+      positions: setPositions ?? [position ?? NaN],
     }));
     if (!days.every(({ positions }) => positions.every(isPosition)))
       return undefined;
-    // In the order of the month, so "1e woensdag en laatste maandag"
-    days.sort((a, b) =>
-      a.positions[0] === b.positions[0]
-        ? a.weekday - b.weekday
-        : comparePositions(a.positions[0], b.positions[0]),
-    );
-    return { frequency: "monthly", days };
+    return { frequency: "monthly", days: mergeDays(days) };
   }
 
   return undefined;
