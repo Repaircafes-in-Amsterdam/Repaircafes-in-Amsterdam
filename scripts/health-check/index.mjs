@@ -13,6 +13,7 @@ import fs from "fs";
 import path from "path";
 import { parseArgs } from "util";
 import { convert } from "html-to-text";
+import { createTranslator } from "next-intl";
 import { runnerImport } from "vite";
 import * as u from "./utils.mjs";
 
@@ -37,7 +38,35 @@ const readData = (name) =>
   JSON.parse(
     fs.readFileSync(path.join(ROOT, "data/data", `${name}.json`), "utf8"),
   );
+// Run the code of the website itself, to see what visitors see.
+const importFromSite = async (file) =>
+  (
+    await runnerImport(path.join(ROOT, file), {
+      root: ROOT,
+      resolve: { alias: { "@": ROOT } },
+      plugins: [
+        {
+          // Next.js handles this import itself, outside of Next.js it needs a stand-in
+          name: "server-only",
+          enforce: "pre",
+          resolveId: (id) => (id === "server-only" ? "\0server-only" : null),
+          load: (id) => (id === "\0server-only" ? "export {}" : null),
+        },
+      ],
+      logLevel: "error",
+    })
+  ).module;
 const cafes = readData("cafes");
+const { default: getOpeningTimes } = await importFromSite(
+  "app/utils/getOpeningTimes.ts",
+);
+const t = createTranslator({
+  locale: "nl",
+  messages: JSON.parse(
+    fs.readFileSync(path.join(ROOT, "messages/nl.json"), "utf8"),
+  ),
+  namespace: "openingDays",
+});
 const schoolHolidays = readData("school-holidays-data");
 const today = Temporal.Now.plainDateISO("Europe/Amsterdam");
 const inDays = (days) => today.add({ days }).toString();
@@ -400,26 +429,11 @@ async function checkOrgList() {
   }
 }
 
-// What visitors see, from the code of the website itself.
 async function checkAgenda() {
-  const { module } = await runnerImport(
-    path.join(ROOT, "app/actions/getEvents.ts"),
-    {
-      root: ROOT,
-      resolve: { alias: { "@": ROOT } },
-      plugins: [
-        {
-          // Next.js handles this import itself, outside of Next.js it needs a stand-in
-          name: "server-only",
-          enforce: "pre",
-          resolveId: (id) => (id === "server-only" ? "\0server-only" : null),
-          load: (id) => (id === "\0server-only" ? "export {}" : null),
-        },
-      ],
-      logLevel: "error",
-    },
+  const { default: getEvents } = await importFromSite(
+    "app/actions/getEvents.ts",
   );
-  const events = await module.default({
+  const events = await getEvents({
     numMonths: MONTHS_AHEAD,
     debug: true,
     locale: "nl",
@@ -504,33 +518,24 @@ async function checkAgenda() {
 function checkData() {
   const old = [];
   for (const cafe of cafes) {
-    const { rrule, startTime, endTime, open } = cafe;
+    const { rrule, startTime, endTime } = cafe;
     if (
-      new Set(
-        [rrule, startTime, endTime, open.nl, open.en].map(
-          (list) => list.length,
-        ),
-      ).size > 1
+      new Set([rrule, startTime, endTime].map((list) => list.length)).size > 1
     )
-      add(
-        cafe,
-        "data",
-        "lengths",
-        "The number of days, rules and times differ",
-      );
+      add(cafe, "data", "lengths", "The number of rules and times differ");
+    getOpeningTimes(cafe, t, "nl").forEach(({ days }, i) => {
+      if (!days)
+        add(
+          cafe,
+          "data",
+          `rrule|${rrule[i]}`,
+          `We can't describe this rule yet, so visitors only see the times: ${rrule[i]}`,
+        );
+    });
     u.getTimeRanges(cafe)
       .filter((range) => range.slice(0, 5) >= range.slice(6))
       .forEach((range) =>
         add(cafe, "data", `time|${range}`, `Ends before it starts: ${range}`),
-      );
-    const textDays = u.findWeekdays(open.nl.join(" "));
-    const ruleDays = u.getRuleDays(rrule);
-    if (textDays.toSorted().join() !== ruleDays.toSorted().join())
-      add(
-        cafe,
-        "data",
-        "days",
-        `Text says "${open.nl.join(", ")}", but the rule has ${ruleDays}`,
       );
     if (!cafe.email) add(cafe, "data", "email", "No email address");
     if (!cafe.verified) add(cafe, "data", "verified", "Not verified");
@@ -674,7 +679,9 @@ function writeReport() {
       "",
       `## ${cafe.name}`,
       "",
-      `${cafe.address} · ${cafe.open.nl.map((days, i) => `${days} ${u.getTimeRanges(cafe)[i]}`).join(" · ")}`,
+      `${cafe.address} · ${getOpeningTimes(cafe, t, "nl")
+        .map(({ days, time }) => `${days} ${time}`)
+        .join(" · ")}`,
       "",
       ...Object.entries(links).map(([name, url]) => `- ${name}: ${url}`),
       "",

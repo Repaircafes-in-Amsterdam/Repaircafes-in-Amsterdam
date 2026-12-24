@@ -8,7 +8,7 @@ export default async function getMapData(): Promise<MapRC[]> {
     slug: rc.slug,
     coordinate: rc.coordinate,
     name: rc.name,
-    open: rc.open,
+    rrule: rc.rrule,
     startTime: rc.startTime,
     endTime: rc.endTime,
     address: rc.address,

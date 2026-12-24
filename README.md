@@ -45,7 +45,8 @@ Suggested workflow:
 We have a Google Spreadsheet that stores the Repair Cafés data. In the future we hope to move this into a database and make it editable by the Repair Café organizers using their own logins.
 [Example spreadsheet](https://docs.google.com/spreadsheets/d/1Jm1jFasNHkmciVD3OYLXgb0SqZuI_2GF7tIlcbyOQKw/edit?gid=0#gid=0).
 It contains the columns mentioned in the `RC` type (see [Types](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/blob/main/app/types.ts)) + the ones that are put nested under links see LINK_COLUMNS in [update-data](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/blob/main/data/update-data.mjs). The `slug` is automatically generated. The `MultilingualData` columns are prefixed by locales like `en:` and `nl:`.
-The `open` columns only contain the days, like "Elke dinsdag": the times are added from `startTime` and `endTime`. A Repair Café with multiple opening times has one line per opening time in `open`, `rrule`, `startTime` and `endTime`, in the same order.
+A Repair Café with multiple opening times has one line per opening time in `rrule`, `startTime` and `endTime`, in the same order.
+The description of the days, like "Elke 1e en 3e dinsdag van de maand", is generated from the `rrule` in every language (see [describeRRule](app/utils/describeRRule.ts)). `update-cafes` warns about rules we can't describe yet: the website only shows the times for those, until [parseRRule](app/utils/parseRRule.ts) supports them.
 We export it's data, combine it with the sources below and save it into a json file by running:
 
 ```bash

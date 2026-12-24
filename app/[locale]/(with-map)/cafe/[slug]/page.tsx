@@ -64,6 +64,7 @@ export default async function CafeServer(props: {
 function CafeClient({ rc, next }: { rc: RC; next: string }) {
   const locale = useLocale();
   const t = useTranslations("cafe");
+  const openingDaysT = useTranslations("openingDays");
   const multilingual = useMultilingual();
 
   const closed = multilingual(rc.closed);
@@ -131,7 +132,7 @@ function CafeClient({ rc, next }: { rc: RC; next: string }) {
           {t("read-more-about-repair-cafes")}
         </Link>
       </div>
-      <JsonLd jsonLd={getCafeJsonLd(rc, locale)} />
+      <JsonLd jsonLd={getCafeJsonLd(rc, openingDaysT, locale)} />
     </BasePage>
   );
 }

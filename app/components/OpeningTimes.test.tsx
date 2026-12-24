@@ -1,18 +1,23 @@
 import { expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
+import nl from "@/messages/nl.json";
 import createTestRC from "@/app/utils/createTestRC";
 import OpeningTimes from "./OpeningTimes";
 
 test("should show one line per time range, with each time kept together", () => {
   const rc = createTestRC({
-    open: { nl: ["Elke dinsdag", "Elke zaterdag"] },
+    rrule: ["FREQ=WEEKLY;BYDAY=TU", "FREQ=WEEKLY;BYDAY=SA"],
     startTime: ["10:30", "14:00"],
     endTime: ["12:00", "16:00"],
   });
   const element = document.createElement("div");
   element.innerHTML = renderToStaticMarkup(
-    <NextIntlClientProvider locale="nl" timeZone="Europe/Amsterdam">
+    <NextIntlClientProvider
+      locale="nl"
+      messages={nl}
+      timeZone="Europe/Amsterdam"
+    >
       <OpeningTimes rc={rc} />
     </NextIntlClientProvider>,
   );

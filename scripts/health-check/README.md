@@ -18,7 +18,7 @@ It only reads, takes less than a minute, and writes `health-check/report.md` (gi
 | repaircafe.org | Other times, days, address or email. Pages that disappeared or moved. Repair Cafés that only they list. Pages nobody touched for years |
 | Websites | Times near a mention of repairing, and lines about closures to read |
 | Our agenda | Shown as open while the closed text mentions a holiday, no upcoming dates, a long closure that's about to end, dates in an upcoming school holiday |
-| Our data | Text that doesn't match the rule, missing fields, passed dates, holiday data that runs out, and whether the live website has the last update |
+| Our data | Rules we can't describe yet, missing fields, passed dates, holiday data that runs out, and whether the live website has the last update |
 
 Check a single link with `npm run health-check -- --link <url>`.
 

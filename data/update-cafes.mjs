@@ -3,6 +3,7 @@ import slugify from "slugify";
 import saveJSON from "./saveJSON.mjs";
 import loadJSON from "./loadJSON.mjs";
 import getAuth from "./getAuth.mjs";
+import parseRRule from "../app/utils/parseRRule.ts";
 
 const DATA_FILE_NAME = "cafes.json";
 const MAP_DATA_FILE_NAME = "map-data.json";
@@ -19,8 +20,6 @@ const MULTI_LINE_COLUMNS = [
   "rrule",
   "startTime",
   "endTime",
-  "nl:open",
-  "en:open",
 ];
 
 // Prepare map data from repaircafe.org for reading by link
@@ -138,6 +137,14 @@ const missingCoordinatesCount = Object.values(manualMapData).filter(
   (coordinates) => coordinates.length === 0,
 ).length;
 console.log(`Missing coordinates for ${missingCoordinatesCount} addresses`);
+
+for (const { name, rrule } of list) {
+  for (const rule of rrule.filter((rule) => !parseRRule(rule))) {
+    console.warn(
+      `Can't describe the rule of ${name} yet: ${rule}. Add it to app/utils/parseRRule.ts`,
+    );
+  }
+}
 
 saveJSON(DATA_FILE_NAME, list);
 console.log(`Updated data for ${list.length} Repair Cafés`);

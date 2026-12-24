@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { getCafes } from "@/app/data/cafes";
-import toApiCafe from "@/app/utils/toApiCafe";
+import getApiCafes from "@/app/utils/getApiCafes";
 
 export async function GET() {
-  return NextResponse.json((await getCafes()).map(toApiCafe));
+  return NextResponse.json(await getApiCafes());
 }

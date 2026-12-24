@@ -151,9 +151,11 @@ describe("cafesToCsv", () => {
 
     const header = cafesToCsv(cafes).split("\n")[0];
 
-    // matches the key order returned by createTestRC: name, slug, startTime, endTime, rrule, open, ...
-    expect(header.indexOf("startTime")).toBeLessThan(header.indexOf("open_nl"));
-    expect(header.indexOf("open_en")).toBeLessThan(
+    // matches the key order returned by createTestRC: name, slug, startTime, endTime, rrule, closed, ...
+    expect(header.indexOf("startTime")).toBeLessThan(
+      header.indexOf("closed_nl"),
+    );
+    expect(header.indexOf("closed_en")).toBeLessThan(
       header.indexOf("closedRanges"),
     );
     expect(header.indexOf("moreInfo_en")).toBeLessThan(
