@@ -3,7 +3,10 @@ import { manager, managerOrPublished } from "../access";
 import { addressFields } from "../fields/address";
 import { slug } from "../fields/slug";
 import { endTime, time, url } from "../fields/validators";
+import { revalidateHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
+
+const revalidate = revalidateHooks("festivals");
 
 export const Festivals: CollectionConfig = {
   slug: "festivals",
@@ -24,7 +27,11 @@ export const Festivals: CollectionConfig = {
     pagination: { defaultLimit: 50 },
   },
   versions: { drafts: true, maxPerDoc: 50 },
-  hooks: slugRedirectHooks,
+  hooks: {
+    ...slugRedirectHooks,
+    ...revalidate,
+    afterChange: [...slugRedirectHooks.afterChange, ...revalidate.afterChange],
+  },
   fields: [
     {
       name: "name",

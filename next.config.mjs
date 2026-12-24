@@ -6,6 +6,10 @@ const withNextIntl = createNextIntlPlugin();
 
 const withMDX = createMDX({});
 
+// Without a database the website shows made-up data, which visitors should never see.
+if (process.env.VERCEL_ENV === "production" && !process.env.DATABASE_URL)
+  throw new Error("The live website needs a database, set DATABASE_URL");
+
 const nextConfig = {
   // The browser tests and the Lighthouse script build into their own folder
   // (see playwright.config.ts and scripts/lighthouse.mjs).

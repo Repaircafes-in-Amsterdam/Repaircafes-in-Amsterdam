@@ -30,19 +30,6 @@ export type RC = {
 // What the public API returns
 export type ApiCafe = RC & { open: MultilingualData };
 
-export type Festival = {
-  name: string;
-  slug: string;
-  district: string;
-  location: string;
-  address: string;
-  dates: string[];
-  startTime: string;
-  endTime: string;
-  link: string;
-  description: MultilingualData;
-};
-
 export type EventRC = {
   name: string;
   slug: string;

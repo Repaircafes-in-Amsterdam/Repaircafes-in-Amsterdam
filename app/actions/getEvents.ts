@@ -6,7 +6,8 @@ import getDateString from "@/app/utils/getDateString";
 import isClosed from "@/app/utils/isClosed";
 import getDateTime from "@/app/utils/getDateTime";
 import { getOccurrences } from "@/app/utils/recurrence";
-import { TIME_ZONE } from "../constants";
+import getNow from "@/app/utils/getNow";
+import { toDay } from "@/cms/utils/today";
 
 // const LOCALE = "NL-nl";
 
@@ -66,13 +67,7 @@ export default async function getEvents({
   debug?: boolean;
   locale: string;
 }) {
-  // Tests can fix "now" with E2E_NOW, so the agenda is the same on every run.
-  const now = process.env.E2E_NOW
-    ? Temporal.Instant.from(process.env.E2E_NOW)
-    : Temporal.Now.instant();
-  const startDate = now
-    .toZonedDateTimeISO(TIME_ZONE)
-    .add({ months: monthsOffset });
+  const startDate = getNow().add({ months: monthsOffset });
   const endDate = startDate.add({ months: numMonths });
   const firstDay = startDate.toPlainDate();
   const lastDay = endDate.toPlainDate();
@@ -146,10 +141,10 @@ export default async function getEvents({
 
   // Add festivals
   if (!slug) {
-    for (const festival of await getFestivals()) {
+    for (const festival of await getFestivals(locale)) {
       const { name, slug, district, dates, startTime, endTime } = festival;
-      for (const rawDate of dates) {
-        const date = Temporal.PlainDate.from(rawDate);
+      for (const { date: rawDate } of dates) {
+        const date = toDay(rawDate);
         if (!isInRange(date)) continue;
         const event = createEvent({
           name,

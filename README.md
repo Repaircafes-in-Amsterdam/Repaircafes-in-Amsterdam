@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ### CMS (optional)
 
-We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcms.com/), step by step (see [#96](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/96)). The website doesn't use it yet, so you only need this to work on the CMS itself. It requires [Docker](https://docs.docker.com/get-started/get-docker/) for the database.
+We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcms.com/), step by step (see [#96](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/96)). The website gets its festivals from it, the Repair Cafés still come from `data/data/cafes.json`. Without a database the website works too, with the made-up festivals of `cms/sample-data`. That's also what the browser tests and preview deployments use, so you only need this to work on the CMS itself. It requires [Docker](https://docs.docker.com/get-started/get-docker/) for the database.
 
 1. Copy `DATABASE_URL` and `PAYLOAD_SECRET` from `.env.local.example` to `.env.local` and fill in the secret.
 2. Start the database with `npm run db:start` (and stop it with `npm run db:stop`, that keeps the data).
@@ -28,6 +28,10 @@ We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcm
 For moving to the CMS there's also `npm run import-cafes`, which imports the Repair Cafés from the spreadsheet. That includes private contact details, so only use it for the real database or on your own computer, and never share that database.
 
 To back up the local database run `npm run db:backup`, which saves it in `backups/`. `npm run db:restore` lists the backups, and `npm run db:restore -- backups/<file>` puts one back, after backing up the current data. Add `--database repaircafes_old` to restore it next to the current data instead. Backups include private details, so don't share them.
+
+The website remembers what it gets from the database, and forgets it when something changes in the admin. Changes from outside the website, like an import while it's running, show up within an hour. `npm run dev` always shows the current data.
+
+A production deployment on Vercel needs `DATABASE_URL`, also while building, otherwise the build fails. Previews shouldn't have it, so they never show or change the real data.
 
 The configuration is in `payload.config.ts` and `cms/`. While developing, the database tables follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
 
@@ -83,8 +87,8 @@ npm run health-check
 
 Similar to Repair Cafés data we have a sheet in our Google Spreadsheet with Festivals data. These are events that happen only once.
 [Example spreadsheet](https://docs.google.com/spreadsheets/d/1Jm1jFasNHkmciVD3OYLXgb0SqZuI_2GF7tIlcbyOQKw/edit?gid=22042023#gid=22042023).
-It contains the columns mentioned in the `Festival` type (see [Types](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/blob/main/app/types.ts)).
-We export it's data and save it into a json file by running:
+It contains the columns mentioned in the `SheetFestival` type (see [the import](cms/import/festivals.ts)).
+We export its data and save it into a json file, which `npm run import-festivals` puts in the CMS, by running:
 
 ```bash
 npm run update-festivals
@@ -163,7 +167,7 @@ The Repair Café data is also available as a read-only API, if you'd like to bui
 
 ### Browser tests
 
-The browser tests build the site into `.next-e2e` (so a running `npm run dev` isn't disturbed) and pretend it's the date in `e2e/constants.ts` (via `E2E_NOW`), so the agenda is the same on every run. PostHog is turned off in that build (an empty `NEXT_PUBLIC_POSTHOG_KEY`), so test runs don't end up in the analytics. A dev server that was already running (with `E2E_DEV=1`) is reused as it is, so it does send analytics if `.env.local` has a key.
+The browser tests build the site into `.next-e2e` (so a running `npm run dev` isn't disturbed) and pretend it's the date in `e2e/constants.ts` (via `E2E_NOW`), so the agenda is the same on every run. PostHog is turned off in that build (an empty `NEXT_PUBLIC_POSTHOG_KEY`), so test runs don't end up in the analytics. They never use a database, so the festivals are the made-up ones of `cms/sample-data`. A dev server that was already running (with `E2E_DEV=1`) is reused as it is, so it does send analytics if `.env.local` has a key, and use the database if that has one.
 
 The visual tests are for checking that a change (like a dependency update) doesn't change how the site looks. The reference screenshots aren't committed, since they change with every update of the Repair Café data. Instead:
 
