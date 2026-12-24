@@ -1,16 +1,5 @@
 import type { Field } from "payload";
-
-const DISTRICTS = [
-  "Centrum",
-  "Diemen",
-  "Nieuw-West",
-  "Noord",
-  "Oost",
-  "Weesp",
-  "West",
-  "Zuid",
-  "Zuidoost",
-];
+import { DISTRICTS } from "@/app/constants";
 
 export const addressFields: Field[] = [
   {

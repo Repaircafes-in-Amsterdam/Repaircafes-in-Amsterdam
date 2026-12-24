@@ -139,7 +139,7 @@ export interface Festival {
    */
   address: string;
   city: string;
-  district: 'Centrum' | 'Diemen' | 'Nieuw-West' | 'Noord' | 'Oost' | 'Weesp' | 'West' | 'Zuid' | 'Zuidoost';
+  district: 'Centrum' | 'Nieuw-West' | 'Noord' | 'Oost' | 'West' | 'Zuid' | 'Zuidoost' | 'Diemen' | 'Weesp';
   description: string;
   link?: string | null;
   /**
