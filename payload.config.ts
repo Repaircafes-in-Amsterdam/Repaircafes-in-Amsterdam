@@ -4,6 +4,7 @@ import { postgresAdapter } from "@payloadcms/db-postgres";
 import { en } from "@payloadcms/translations/languages/en";
 import { nl } from "@payloadcms/translations/languages/nl";
 import { buildConfig } from "payload";
+import { Cafes } from "./cms/collections/Cafes";
 import { Festivals } from "./cms/collections/Festivals";
 import { Users } from "./cms/collections/Users";
 
@@ -20,7 +21,7 @@ export default buildConfig({
     },
     meta: { titleSuffix: " - Repair Cafés in Amsterdam" },
   },
-  collections: [Festivals, Users],
+  collections: [Cafes, Festivals, Users],
   // In development the tables follow the collections automatically ("push").
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || "" },

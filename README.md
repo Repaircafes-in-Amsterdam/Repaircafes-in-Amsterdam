@@ -135,7 +135,7 @@ The previews are stored as PNG because JPG blurs the text and lines. Next.js ser
 
 The Repair Café data is also available as a read-only API, if you'd like to build something with it yourself:
 
-- `GET /api/cafes` and `GET /api/cafes.json` — the Repair Café data as JSON.
+- `GET /api/cafes.json` — the Repair Café data as JSON.
 - `GET /api/cafes.csv` — the same data as CSV, flattened for use in spreadsheets. Accepts an optional `lang` query parameter (e.g. `/api/cafes.csv?lang=en`) to collapse multilingual fields down to a single language.
 
 ## Other scripts
@@ -146,6 +146,7 @@ The Repair Café data is also available as a read-only API, if you'd like to bui
 - `start` Start a Next.js production server, using build code.
 - `test` Execute unit tests.
 - `test:watch` Watching test files to automatically run unit tests.
+- `test:cms` Test what visitors can get from the CMS, like that private fields stay private. Needs the database (`npm run db:start`), it uses a separate `repaircafes_test` in there.
 - `test:e2e` Build the site and run the browser tests in `e2e/` against it with [Playwright](https://playwright.dev/) (pages, filters, menu, map, scroll position). Run `npx playwright install chromium` once first. Set `E2E_DEV=1` to test against the dev server instead.
 - `test:e2e:ui` Open Playwright's UI to run and debug browser tests against the dev server.
 - `test:visual:baseline` Take reference screenshots of all pages and some states (menu, selects, hovered marker), on desktop and mobile.

@@ -18,6 +18,8 @@ export const manager: Access = ({ req: { user } }) => isManager(user);
 export const managerOrPublished: Access = ({ req: { user } }) =>
   isManager(user) || { _status: { equals: "published" } };
 
+export const managerField: FieldAccess = ({ req: { user } }) => isManager(user);
+
 export const adminField: FieldAccess = ({ req: { user } }) => isAdmin(user);
 
 // Admins can access every user, others only their own account.
