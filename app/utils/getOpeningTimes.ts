@@ -11,9 +11,9 @@ export default function getOpeningTimes(
   t: OpeningDaysTranslator,
   locale: string,
 ) {
-  const rules = rc.rrule.map((rrule, index) => ({
+  const rules = rc.openingTimes.map(({ rrule, startTime, endTime }) => ({
     rrule,
-    time: `${rc.startTime[index] || rc.startTime[0]} - ${rc.endTime[index] || rc.endTime[0]}`,
+    time: `${startTime} - ${endTime}`,
   }));
   return Object.entries(groupBy(rules, "time")).map(([time, sameTime]) => ({
     days:

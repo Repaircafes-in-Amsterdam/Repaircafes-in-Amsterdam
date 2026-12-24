@@ -5,7 +5,7 @@ import type {
 } from "payload";
 
 /** What the website remembers from the database, see cached() in app/data/database.ts */
-export type CacheTag = "festivals" | "redirects";
+export type CacheTag = "cafes" | "festivals" | "redirects";
 
 /** Lets the website get the new data on the next visit, also on static pages like the sitemap. */
 export function revalidateHooks(tag: CacheTag) {

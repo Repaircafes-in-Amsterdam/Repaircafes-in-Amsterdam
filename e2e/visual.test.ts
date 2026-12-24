@@ -16,7 +16,7 @@ import {
   waitForMap,
 } from "./helpers";
 
-const cafe = "de-schinkel";
+const cafe = "bibliotheek-fictie";
 const festival = "leer-repareren";
 
 test.beforeEach(async ({ page }) => {

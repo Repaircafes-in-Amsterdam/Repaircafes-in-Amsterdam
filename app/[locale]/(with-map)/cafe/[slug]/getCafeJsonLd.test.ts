@@ -1,14 +1,14 @@
 import { expect, test } from "vitest";
-import createTestRC from "@/app/utils/createTestRC";
+import createTestCafe from "@/app/utils/createTestCafe";
 import createTestTranslator from "@/app/utils/createTestTranslator";
 import getOpeningTimesText from "@/app/utils/getOpeningTimesText";
 import getCafeJsonLd from "./getCafeJsonLd";
 
-const rc = createTestRC({
+const rc = createTestCafe({
   district: "Noord",
-  rrule: ["FREQ=WEEKLY;BYDAY=TU"],
-  startTime: ["10:00"],
-  endTime: ["12:00"],
+  openingTimes: [
+    { rrule: "FREQ=WEEKLY;BYDAY=TU", startTime: "10:00", endTime: "12:00" },
+  ],
 });
 
 test.each([

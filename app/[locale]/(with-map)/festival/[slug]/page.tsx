@@ -4,7 +4,7 @@ import ExternalLink from "@/app/icons/ExternalLink.svg?react";
 import BasePage from "@/app/components/BasePage";
 import DetailsSection from "@/app/components/DetailsSection";
 import { getFestival, getFestivals } from "@/app/data/festivals";
-import { getRedirect } from "@/app/data/redirects";
+import { getMovedSlug } from "@/app/data/redirects";
 import type { Festival } from "@/cms/payload-types";
 import JsonLd from "@/app/components/JsonLd";
 import getFestivalJsonLd from "./getFestivalJsonLd";
@@ -14,6 +14,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getAddressText, getMapsLink } from "@/app/utils/getAddress";
 import getDateString from "@/app/utils/getDateString";
+import { getPagePath } from "@/cms/pagePaths";
 import { toDay } from "@/cms/utils/today";
 import ScrollToTop from "@/app/components/ScrollToTop";
 
@@ -42,12 +43,15 @@ export default async function FestivalServer(props: {
 
   const festival = await getFestival(slug, locale);
   if (!festival) {
-    const href = await getRedirect(
+    const newSlug = await getMovedSlug(
       "festivals",
       slug,
       await getFestivals(locale),
     );
-    if (href) permanentRedirect(getPathname({ href, locale }));
+    if (newSlug)
+      permanentRedirect(
+        getPathname({ href: getPagePath("festivals", newSlug), locale }),
+      );
     notFound();
   }
 

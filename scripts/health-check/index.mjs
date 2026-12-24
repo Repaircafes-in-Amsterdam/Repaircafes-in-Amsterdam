@@ -60,6 +60,9 @@ const cafes = readData("cafes");
 const { default: getOpeningTimes } = await importFromSite(
   "app/utils/getOpeningTimes.ts",
 );
+const { default: convertSchedule } = await importFromSite(
+  "cms/import/convertSchedule.ts",
+);
 const { default: parseRRule } = await importFromSite("app/utils/parseRRule.ts");
 const t = createTranslator({
   locale: "nl",
@@ -431,22 +434,15 @@ async function checkOrgList() {
 }
 
 async function checkAgenda() {
-  const { default: getEvents } = await importFromSite(
-    "app/actions/getEvents.ts",
-  );
-  const events = await getEvents({
-    numMonths: MONTHS_AHEAD,
-    debug: true,
-    locale: "nl",
-  });
-  const bySlug = Map.groupBy(
-    events.filter((event) => !event.festival),
-    (event) => event.slug,
-  );
-  const day = (event) => event.date.slice(0, 10);
+  const { getOpenings } = await importFromSite("cms/utils/openingDays.ts");
+  const day = ({ date }) => date.toString();
 
   for (const cafe of cafes) {
-    const all = bySlug.get(cafe.slug) ?? [];
+    const all = getOpenings(
+      convertSchedule(cafe),
+      today,
+      today.add({ months: MONTHS_AHEAD }),
+    ).sort((a, b) => Temporal.PlainDate.compare(a.date, b.date));
     const open = all.filter((event) => !event.closedCause);
     if (!open.length) {
       const causes = [...new Set(all.map((event) => event.closedCause))].join(
@@ -681,7 +677,7 @@ function writeReport() {
       "",
       `## ${cafe.name}`,
       "",
-      `${cafe.address} · ${getOpeningTimes(cafe, t, "nl")
+      `${cafe.address} · ${getOpeningTimes(convertSchedule(cafe), t, "nl")
         .map(({ days, time }) => `${days} ${time}`)
         .join(" · ")}`,
       "",
