@@ -32,6 +32,7 @@
     "db:start": "docker compose up --detach --wait",
     "db:stop": "docker compose down",
     "payload": "payload",
+    "import-cafes": "payload run cms/import/cafes.ts",
     "import-festivals": "payload run cms/import/festivals.ts",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
