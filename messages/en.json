@@ -71,6 +71,9 @@
     "links": "Links",
     "social": "Social",
     "read-more-about-repair-cafes": "Read more about Repair Cafés",
+    "jsonLd": {
+      "description": "Repair Café in Amsterdam {district}, open {openingTimes}"
+    },
     "metadata": {
       "title": "{name} - Repair Cafes in Amsterdam"
     }

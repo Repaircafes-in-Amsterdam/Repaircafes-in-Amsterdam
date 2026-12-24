@@ -137,6 +137,7 @@ function CafeClient({ rc, next }: { rc: RC; next: string }) {
         jsonLd={getCafeJsonLd(
           rc,
           getOpeningTimesText(rc, openingDaysT, locale),
+          t,
         )}
       />
     </BasePage>
