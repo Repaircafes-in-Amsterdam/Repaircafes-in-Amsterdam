@@ -1,6 +1,7 @@
 import groupBy from "lodash/groupBy";
 import { OpeningTimesRC } from "@/app/types";
 import describeRRules, { OpeningDaysTranslator } from "./describeRRules";
+import getTimeRange from "./getTimeRange";
 
 /**
  * The days per time range, like { days: "Elke dinsdag", time: "10:00 - 12:00" }.
@@ -11,9 +12,9 @@ export default function getOpeningTimes(
   t: OpeningDaysTranslator,
   locale: string,
 ) {
-  const rules = rc.openingTimes.map(({ rrule, startTime, endTime }) => ({
-    rrule,
-    time: `${startTime} - ${endTime}`,
+  const rules = rc.openingTimes.map((openingTime) => ({
+    rrule: openingTime.rrule,
+    time: getTimeRange(openingTime),
   }));
   return Object.entries(groupBy(rules, "time")).map(([time, sameTime]) => ({
     days:

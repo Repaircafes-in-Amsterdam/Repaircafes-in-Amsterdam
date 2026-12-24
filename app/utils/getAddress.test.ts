@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { getAddressText, getMapsLink } from "./getAddress";
+import { getFullAddress, getMapsLink, getShortAddress } from "./getAddress";
 
 const inAmsterdam = { address: "Dorpsstraat 1", city: "Amsterdam" };
 const inDiemen = { address: "Dorpsstraat 1", city: "Diemen" };
 
-describe("getAddressText", () => {
+describe("getShortAddress", () => {
   it("only mentions the city when it isn't Amsterdam", () => {
-    expect(getAddressText(inAmsterdam)).toBe("Dorpsstraat 1");
-    expect(getAddressText(inDiemen)).toBe("Dorpsstraat 1, Diemen");
+    expect(getShortAddress(inAmsterdam)).toBe("Dorpsstraat 1");
+    expect(getShortAddress(inDiemen)).toBe("Dorpsstraat 1, Diemen");
+  });
+});
+
+describe("getFullAddress", () => {
+  it("always has the city", () => {
+    expect(getFullAddress(inAmsterdam)).toBe("Dorpsstraat 1, Amsterdam");
+    expect(getFullAddress(inDiemen)).toBe("Dorpsstraat 1, Diemen");
   });
 });
 

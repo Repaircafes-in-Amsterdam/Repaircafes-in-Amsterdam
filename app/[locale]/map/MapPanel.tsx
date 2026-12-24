@@ -2,7 +2,7 @@
 import X from "@/app/icons/X.svg?react";
 import useActive from "./useActive";
 import { MapRC } from "@/app/types";
-import { getAddressText } from "@/app/utils/getAddress";
+import { getFullAddress } from "@/app/utils/getAddress";
 import Header from "@/app/components/Header";
 import ChevronRight from "@/app/icons/ChevronRight.svg?react";
 import { Link } from "@/i18n/navigation";
@@ -29,7 +29,7 @@ export default function MapPanel({
       </div>
       {!active.verified && <Unconfirmed className="-mx-3" />}
       <DetailsSection title={t("address")}>
-        {getAddressText(active)}
+        {getFullAddress(active)}
       </DetailsSection>
       <DetailsSection title={t("open")}>
         <OpeningTimes rc={active} />

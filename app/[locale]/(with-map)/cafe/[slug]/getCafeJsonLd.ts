@@ -1,4 +1,5 @@
 import type { Cafe } from "@/cms/payload-types";
+import { getFullAddress } from "@/app/utils/getAddress";
 import lowerCaseFirst from "@/app/utils/lowerCaseFirst";
 import { Organization, WithContext } from "schema-dts";
 
@@ -21,7 +22,7 @@ export default function getCafeJsonLd(
     email: rc.email || undefined,
     address: {
       "@type": "PostalAddress",
-      streetAddress: `${rc.address}, ${rc.city}`,
+      streetAddress: getFullAddress(rc),
       addressLocality: rc.district,
       addressCountry: "NL",
     },

@@ -21,7 +21,7 @@ import LinksSection from "@/app/components/LinksSection";
 import { useLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getAddressText, getMapsLink } from "@/app/utils/getAddress";
+import { getMapsLink, getShortAddress } from "@/app/utils/getAddress";
 import ScrollToTop from "@/app/components/ScrollToTop";
 
 export async function generateMetadata(props: {
@@ -95,7 +95,7 @@ function CafeClient({ rc, next }: { rc: Cafe; next: string }) {
             data-ph-capture-attribute-link-type="map"
           >
             <ExternalLink className="shrink-0" aria-hidden />
-            {getAddressText(rc)}
+            {getShortAddress(rc)}
           </Link>
         </DetailsSection>
         {doRepair && (

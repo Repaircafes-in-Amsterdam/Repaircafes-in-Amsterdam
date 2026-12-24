@@ -1,6 +1,7 @@
 import type { FieldHook, TextareaField } from "payload";
 import { createTranslator } from "next-intl";
 import describeRRules from "@/app/utils/describeRRules";
+import getTimeRange from "@/app/utils/getTimeRange";
 import en from "@/messages/en.json";
 import nl from "@/messages/nl.json";
 import { managerField } from "../access";
@@ -29,13 +30,13 @@ export function describeOpeningTimes(
     namespace: "openingDays",
   }) as Parameters<typeof describeRRules>[1];
 
-  const lines = openingTimes.map(({ rrule, startTime, endTime }) => {
+  const lines = openingTimes.map((openingTime) => {
     const days =
-      describeRRules([rrule], t, locale) ??
+      describeRRules([openingTime.rrule], t, locale) ??
       (isDutch
         ? "(de website toont hiervan alleen de tijd)"
         : "(the website only shows the time of this one)");
-    return `${days} ${startTime ?? "?"} - ${endTime ?? "?"}`;
+    return `${days} ${getTimeRange(openingTime)}`;
   });
 
   const days = getOpeningDays(
