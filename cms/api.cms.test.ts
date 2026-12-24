@@ -3,6 +3,7 @@ import config from "@payload-config";
 import { getPayload, handleEndpoints, type Payload } from "payload";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Cafe } from "./payload-types";
+import { getToday } from "./utils/today";
 
 const SECRET = "secret-value";
 const PASSWORD = "only-for-this-test";
@@ -17,7 +18,9 @@ const get = async (path: string, token?: string) => {
   const response = await handleEndpoints({
     config,
     request: new Request(`http://localhost/api${path}`, {
-      headers: token ? { Authorization: `JWT ${token}` } : {},
+      headers: token
+        ? { Authorization: `JWT ${token}`, "Accept-Language": "en" }
+        : {},
     }),
   });
   return { status: response.status, body: await response.text() };
@@ -36,6 +39,9 @@ const createCafe = (name: string, options: Partial<Cafe> = {}) =>
       district: "Centrum",
       latitude: 52.37,
       longitude: 4.88,
+      openingTimes: [
+        { rrule: "FREQ=WEEKLY;BYDAY=TU", startTime: "10:00", endTime: "12:00" },
+      ],
       _status: "published",
       ...options,
     },
@@ -141,6 +147,34 @@ describe("visitors", () => {
         expect((await get(path + query)).body).not.toContain(
           "Unpublished edit",
         );
+  });
+});
+
+describe("a café with a start or end date", () => {
+  const day = (days: number) => `${getToday().add({ days })}T12:00:00.000Z`;
+
+  it.each([
+    ["starts today", { startDate: day(0) }, true, "Yes"],
+    ["starts tomorrow", { startDate: day(1) }, false, "No, starts on"],
+    ["stops today", { endDate: day(0) }, true, "Yes, until"],
+    ["stopped yesterday", { endDate: day(-1) }, false, "No, stopped after"],
+  ])("that %s", async (name, dates, isVisible, status) => {
+    const { id } = await createCafe(name, dates);
+    const forVisitors = await get(`/cafes/${id}`);
+    const inList = await get(`/cafes?where[id][equals]=${id}`);
+    const forManagers = await get(`/cafes/${id}`, managerToken);
+    const managerList = await get("/cafes?limit=0&draft=true", managerToken);
+    await payload.delete({ collection: "cafes", id, overrideAccess: true });
+
+    expect(forVisitors.status).toBe(isVisible ? 200 : 404);
+    expect(forVisitors.body).not.toContain("websiteStatus");
+    expect(forVisitors.body).not.toContain("openingTimesPreview");
+    expect(JSON.parse(inList.body).totalDocs).toBe(isVisible ? 1 : 0);
+    expect(JSON.parse(forManagers.body).websiteStatus).toContain(status);
+    const inManagerList = JSON.parse(managerList.body).docs.find(
+      (cafe: Cafe) => cafe.id === id,
+    );
+    expect(inManagerList.websiteStatus).toContain(status);
   });
 });
 

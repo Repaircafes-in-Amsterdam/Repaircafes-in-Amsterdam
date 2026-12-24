@@ -143,6 +143,54 @@ export interface Cafe {
   doRepair?: string | null;
   dontRepair?: string | null;
   moreInfo?: string | null;
+  openingTimes: {
+    /**
+     * Every Tuesday: FREQ=WEEKLY;BYDAY=TU. Every 1st and 3rd Tuesday and last Saturday of the month: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Every other month: add fixed months, like ;BYMONTH=1,3,5,7,9,11. Days: MO, TU, WE, TH, FR, SA, SU.
+     */
+    rrule: string;
+    startTime: string;
+    endTime: string;
+    id?: string | null;
+  }[];
+  /**
+   * This is how it gets on the website. It's updated when you save, so save a draft first to check it.
+   */
+  openingTimesPreview?: string | null;
+  /**
+   * Only the text on the website. Fill in below when they're actually closed.
+   */
+  closedText?: string | null;
+  /**
+   * They're always closed on public holidays and New Year's Eve, except on extra dates.
+   */
+  closedDuring?: {
+    autumnHolidays?: boolean | null;
+    christmasHolidays?: boolean | null;
+    springHolidays?: boolean | null;
+    mayHolidays?: boolean | null;
+    summerHolidays?: boolean | null;
+    ramadan?: boolean | null;
+  };
+  closedPeriods?:
+    | {
+        from: string;
+        /**
+         * Leave empty for a single day
+         */
+        until?: string | null;
+        yearly?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Days on which they're also open, at the times of the first opening time. These win from closures.
+   */
+  extraDates?:
+    | {
+        date: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Only visible to admins and community managers.
    */
@@ -160,6 +208,7 @@ export interface Cafe {
      */
     contact?: string | null;
   };
+  websiteStatus?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -169,6 +218,14 @@ export interface Cafe {
    * When unchecked, the website says the information isn't confirmed yet.
    */
   verified?: boolean | null;
+  /**
+   * Only for a planned start. Until then the Repair Café isn't on the website.
+   */
+  startDate?: string | null;
+  /**
+   * Only when they stop. After that the Repair Café is no longer on the website.
+   */
+  endDate?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -334,6 +391,40 @@ export interface CafesSelect<T extends boolean = true> {
   doRepair?: T;
   dontRepair?: T;
   moreInfo?: T;
+  openingTimes?:
+    | T
+    | {
+        rrule?: T;
+        startTime?: T;
+        endTime?: T;
+        id?: T;
+      };
+  openingTimesPreview?: T;
+  closedText?: T;
+  closedDuring?:
+    | T
+    | {
+        autumnHolidays?: T;
+        christmasHolidays?: T;
+        springHolidays?: T;
+        mayHolidays?: T;
+        summerHolidays?: T;
+        ramadan?: T;
+      };
+  closedPeriods?:
+    | T
+    | {
+        from?: T;
+        until?: T;
+        yearly?: T;
+        id?: T;
+      };
+  extraDates?:
+    | T
+    | {
+        date?: T;
+        id?: T;
+      };
   internal?:
     | T
     | {
@@ -341,9 +432,12 @@ export interface CafesSelect<T extends boolean = true> {
         notes?: T;
         contact?: T;
       };
+  websiteStatus?: T;
   generateSlug?: T;
   slug?: T;
   verified?: T;
+  startDate?: T;
+  endDate?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
