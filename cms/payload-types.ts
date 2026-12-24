@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     cafes: Cafe;
     festivals: Festival;
+    redirects: Redirect;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,6 +80,7 @@ export interface Config {
   collectionsSelect: {
     cafes: CafesSelect<false> | CafesSelect<true>;
     festivals: FestivalsSelect<false> | FestivalsSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -266,6 +268,30 @@ export interface Festival {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Added automatically when the slug of something on the website changes.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  /**
+   * Without a language, so not /en/cafe/oude-naam
+   */
+  from: string;
+  to:
+    | {
+        relationTo: 'cafes';
+        value: number | Cafe;
+      }
+    | {
+        relationTo: 'festivals';
+        value: number | Festival;
+      };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -324,6 +350,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'festivals';
         value: number | Festival;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
       } | null)
     | ({
         relationTo: 'users';
@@ -468,6 +498,16 @@ export interface FestivalsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
