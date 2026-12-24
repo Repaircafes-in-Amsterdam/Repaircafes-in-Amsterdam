@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Event, Festival, RC } from "@/app/types";
+import type { Event, RC } from "@/app/types";
+import type { Festival } from "@/cms/payload-types";
 import createTestRC from "@/app/utils/createTestRC";
 import { TIME_ZONE } from "../constants";
 import createTestFestival from "../utils/createTestFestival";
@@ -305,7 +306,7 @@ describe("getEvents", () => {
       festivals: [
         createTestFestival({
           slug: "winter-festival",
-          dates: ["2025-01-18"],
+          dates: [{ date: "2025-01-18T12:00:00.000Z" }],
         }),
       ],
     });
@@ -337,7 +338,7 @@ describe("getEvents", () => {
       festivals: [
         createTestFestival({
           slug: "festival-only",
-          dates: ["2025-01-18"],
+          dates: [{ date: "2025-01-18T12:00:00.000Z" }],
         }),
       ],
     });

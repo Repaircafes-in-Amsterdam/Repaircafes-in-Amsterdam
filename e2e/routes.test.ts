@@ -49,6 +49,11 @@ for (const { locale, prefix } of locales) {
       const response = await page.goto(`${prefix}/cafe/does-not-exist`);
       expect(response?.status()).toBe(404);
     });
+
+    test("unknown festival gives 404", async ({ page }) => {
+      const response = await page.goto(`${prefix}/festival/does-not-exist`);
+      expect(response?.status()).toBe(404);
+    });
   });
 }
 
@@ -84,6 +89,14 @@ test("api returns cafes as json and csv", async ({ request }) => {
   expect(csv.ok()).toBe(true);
   expect(csv.headers()["content-type"]).toContain("text/csv");
   expect(await csv.text()).toContain(cafes[0].name);
+});
+
+test("sitemap has the cafes and festivals", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const path of [`/cafe/${cafeSlug}`, `/festival/${festivalSlug}`]) {
+    expect(sitemap).toContain(`<loc>https://repaircafe.amsterdam${path}</loc>`);
+    expect(sitemap).toContain(`https://repaircafe.amsterdam/en${path}`);
+  }
 });
 
 test("switching language keeps the page", async ({ page }) => {

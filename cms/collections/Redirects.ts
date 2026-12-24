@@ -1,6 +1,7 @@
 import type { CollectionConfig } from "payload";
 import { admin, isAdmin } from "../access";
-import { collectionsWithPages } from "../hooks/slugRedirects";
+import { revalidateHooks } from "../hooks/revalidate";
+import { collectionsWithPages } from "../pagePaths";
 
 // Filled automatically when a slug changes, see slugRedirects. Payload has a plugin for this, but
 // that's little more than these fields and isn't available in Dutch.
@@ -20,6 +21,7 @@ export const Redirects: CollectionConfig = {
     },
     hidden: ({ user }) => !isAdmin(user as Parameters<typeof isAdmin>[0]),
   },
+  hooks: revalidateHooks("redirects"),
   fields: [
     {
       name: "from",

@@ -2,12 +2,26 @@
 // Skips festivals that are already in the CMS, so it never overwrites edits.
 import config from "@payload-config";
 import { getPayload } from "payload";
-import type { Festival } from "@/app/types";
-import type { Festival as PayloadFestival } from "../payload-types";
+import type { MultilingualData } from "@/app/types";
+import type { Festival } from "../payload-types";
 import data from "../../data/data/festivals.json";
 
+// What the spreadsheet has
+type SheetFestival = {
+  name: string;
+  slug: string;
+  district: string;
+  location: string;
+  address: string;
+  dates: string[];
+  startTime: string;
+  endTime: string;
+  link: string;
+  description: MultilingualData;
+};
+
 const payload = await getPayload({ config });
-const festivals = data as Festival[];
+const festivals = data as SheetFestival[];
 let created = 0;
 
 for (const { description, dates, address, district, ...rest } of festivals) {
@@ -34,7 +48,7 @@ for (const { description, dates, address, district, ...rest } of festivals) {
       // The city has its own field now
       address: address.replace(/,\s*Amsterdam$/, ""),
       city: "Amsterdam",
-      district: district as PayloadFestival["district"],
+      district: district as Festival["district"],
       description: description.nl,
       _status: "published",
     },

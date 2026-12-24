@@ -11,6 +11,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@payload-config": path.resolve(import.meta.dirname, "payload.config.ts"),
+      // Next.js handles this import itself, outside of Next.js it needs a stand-in.
+      "server-only": "next/dist/compiled/server-only/empty.js",
       "@": path.resolve(import.meta.dirname, "."),
     },
   },

@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
 import { getCafes } from "@/app/data/cafes";
+import { getFestivals } from "@/app/data/festivals";
 import { BASE_URL } from "./constants";
 import { routing } from "@/i18n/routing";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const cafes = await getCafes();
+  const festivals = await getFestivals(routing.defaultLocale);
   return (
     [
       {
@@ -18,6 +20,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: new Date(),
         changeFrequency: "monthly",
         priority: 0.9,
+      })),
+      ...festivals.map((festival) => ({
+        url: `festival/${festival.slug}`,
+        lastModified: new Date(festival.updatedAt),
+        changeFrequency: "monthly",
+        priority: 0.8,
       })),
       {
         url: "repaircafes",

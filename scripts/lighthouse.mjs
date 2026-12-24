@@ -209,6 +209,8 @@ async function startServer() {
     // No analytics for measurements. Next.js doesn't let .env.local override a variable
     // that's already set, so the empty key turns PostHog off.
     NEXT_PUBLIC_POSTHOG_KEY: "",
+    // Always measure the same made-up data (cms/sample-data), also when .env.local has a database.
+    DATABASE_URL: "",
   };
   if (!args["skip-build"]) {
     console.log("Building the site…");
