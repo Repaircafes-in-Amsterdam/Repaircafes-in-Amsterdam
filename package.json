@@ -31,6 +31,8 @@
     "update-festivals": "node data/update-festivals.mjs",
     "db:start": "docker compose up --detach --wait",
     "db:stop": "docker compose down",
+    "db:backup": "node scripts/database.mjs backup",
+    "db:restore": "node scripts/database.mjs restore",
     "payload": "payload",
     "import-cafes": "payload run cms/import/cafes.ts",
     "import-festivals": "payload run cms/import/festivals.ts",
