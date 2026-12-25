@@ -1,5 +1,6 @@
 /* THIS FILE WAS GENERATED AUTOMATICALLY BY PAYLOAD. */
 /* DO NOT MODIFY IT BECAUSE IT COULD BE REWRITTEN AT ANY TIME. */
+/* We only added cachePublicApi. */
 import config from "@payload-config";
 import "@payloadcms/next/css";
 import {
@@ -10,8 +11,9 @@ import {
   REST_POST,
   REST_PUT,
 } from "@payloadcms/next/routes";
+import { cachePublicApi } from "@/app/data/publicApi";
 
-export const GET = REST_GET(config);
+export const GET = cachePublicApi(REST_GET(config));
 export const POST = REST_POST(config);
 export const DELETE = REST_DELETE(config);
 export const PATCH = REST_PATCH(config);

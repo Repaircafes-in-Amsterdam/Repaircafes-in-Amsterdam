@@ -29,7 +29,7 @@ For moving to the CMS there's also `npm run import-cafes`, which imports the Rep
 
 To back up the local database run `npm run db:backup`, which saves it in `backups/`. `npm run db:restore` lists the backups, and `npm run db:restore -- backups/<file>` puts one back, after backing up the current data. Add `--database repaircafes_old` to restore it next to the current data instead. Backups include private details, so don't share them.
 
-The website remembers what it gets from the database, and forgets it when something is published, unpublished or deleted in the admin. So visitors don't have to wait for the database, which goes to sleep at Neon when it isn't used. Changes from outside the website, like an import while it's running, show up within an hour. `npm run dev` always shows the current data.
+The website remembers what it gets from the database, and forgets it when something is published, unpublished or deleted in the admin. So visitors don't have to wait for the database, which goes to sleep at Neon when it isn't used. That also counts for what visitors get from the API. Changes from outside the website, like an import while it's running, only show up after publishing something or a new deployment. `npm run dev` always shows the current data.
 
 The live website runs on Vercel, with a database at [Neon](https://neon.com/) (free plan, Frankfurt). Set these environment variables in Vercel, for Production only:
 
