@@ -38,12 +38,18 @@ The live website runs on Vercel, with a database at [Neon](https://neon.com/) (f
 - `DATABASE_URL`: Neon's connection string with "Connection pooling" on. Without it a production build fails.
 - `DATABASE_URL_UNPOOLED`: the same with "Connection pooling" off, for the migrations.
 - `PAYLOAD_SECRET`: a different one than on your own computer.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM`: for password reset emails, the same as for the mailing (see `.env.local.example`). On your own computer those emails are only shown in the terminal.
 
 Previews shouldn't have the ones of the live database, so they never show or change the real data. To try something with a database on a preview, use the separate Neon project `repaircafes-test`, which only has made-up data, and set the variables for just that Git branch.
 
-Before building, Vercel runs the migrations in `cms/migrations` when there's a database (`build:vercel`). Never use `npm run dev` with a database at Neon: that changes its tables without migrations, and then the migrations no longer run.
+Before building, Vercel runs the migrations in `cms/migrations` when there's a database (`build:vercel`). After changing collections or fields, add a migration with `npm run payload -- migrate:create <name>`. Only a database on your own computer follows the configuration automatically.
 
-The configuration is in `payload.config.ts` and `cms/`. While developing, the database tables follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
+To run something on the live database from your own computer, set `LIVE_DATABASE_URL` in `.env.local` to Neon's connection string with "Connection pooling" off:
+
+- `npm run db:backup-live` downloads a backup to `backups/`. The local database has to be running, and `npm run db:restore -- backups/<file> --database repaircafes_live` checks it by restoring it there. It has private details, so keep it safe.
+- `npm run live -- <command>` runs the migrations or an import, or creates an admin. See `scripts/live.mjs`.
+
+The configuration is in `payload.config.ts` and `cms/`. While developing, the tables of your local database follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
 
 ## Contributing
 

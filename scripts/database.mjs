@@ -1,7 +1,9 @@
-// Backs up and restores the local database of docker-compose.yml. It never touches another one, whatever
-// DATABASE_URL is. Backups have private details of the Repair Cafés, so they're gitignored.
+// Backs up and restores the local database of docker-compose.yml, whatever DATABASE_URL is. It can also
+// download a backup of the live database, but never changes that one. Backups have private details of the
+// Repair Cafés, so they're gitignored.
 //
 //   npm run db:backup
+//   npm run db:backup-live                     needs LIVE_DATABASE_URL, see .env.local.example
 //   npm run db:restore                         lists the backups
 //   npm run db:restore -- backups/<file>       backs up the current data first
 //   npm run db:restore -- backups/<file> --database repaircafes_old
@@ -10,16 +12,28 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import getLiveDatabase from "./getLiveDatabase.mjs";
 
 const FOLDER = "backups";
 const USER = "repaircafes";
 const DATABASE = "repaircafes";
 
-function run(command, { input = "ignore", output = "inherit" } = {}) {
+function run(
+  command,
+  { input = "ignore", output = "inherit", env = {} } = {},
+) {
   const { status, error } = spawnSync(
     "docker",
-    ["compose", "exec", "--no-TTY", "postgres", ...command],
-    { stdio: [input, output, "inherit"] },
+    [
+      ...["compose", "exec", "--no-TTY"],
+      // Only their names, so a password isn't visible in the list of processes
+      ...Object.keys(env).flatMap((name) => ["--env", name]),
+      ...["postgres", ...command],
+    ],
+    {
+      stdio: [input, output, "inherit"],
+      env: { ...process.env, ...env },
+    },
   );
   if (error) throw error;
   if (status !== 0)
@@ -40,27 +54,48 @@ const sql = (...statements) =>
     { output: "ignore" },
   );
 
-function backup() {
+function save(name, command, env) {
   fs.mkdirSync(FOLDER, { recursive: true, mode: 0o700 });
   const time = Temporal.Now.plainDateTimeISO()
     .toString({ smallestUnit: "second" })
     .replace("T", "_")
     .replaceAll(":", "-");
-  const file = path.join(FOLDER, `${DATABASE}_${time}.dump`);
+  const file = path.join(FOLDER, `${name}_${time}.dump`);
   const unfinished = `${file}.unfinished`;
 
   // Only readable by you
   const output = fs.openSync(unfinished, "wx", 0o600);
   try {
-    run(["pg_dump", "--username", USER, "--format", "custom", DATABASE], {
-      output,
-    });
+    run(command, { output, env });
     fs.renameSync(unfinished, file);
   } finally {
     fs.closeSync(output);
     fs.rmSync(unfinished, { force: true });
   }
   console.log(`Saved ${file}`);
+}
+
+const backup = () =>
+  save(DATABASE, [
+    ...["pg_dump", "--username", USER, "--format", "custom", DATABASE],
+  ]);
+
+// With the pg_dump of the local database, so that has to be running
+function backupLive() {
+  const url = getLiveDatabase();
+  save(
+    "live",
+    // Without the users of Neon, which don't exist here
+    ["pg_dump", "--format", "custom", "--no-owner", "--no-privileges"],
+    {
+      PGHOST: url.hostname,
+      PGPORT: url.port || "5432",
+      PGUSER: decodeURIComponent(url.username),
+      PGPASSWORD: decodeURIComponent(url.password),
+      PGDATABASE: url.pathname.slice(1),
+      PGSSLMODE: url.searchParams.get("sslmode") ?? "require",
+    },
+  );
 }
 
 function restore(file, database) {
@@ -120,9 +155,10 @@ try {
   });
   const [command, file] = positionals;
   if (command === "backup") backup();
+  else if (command === "backup-live") backupLive();
   else if (command === "restore" && file) restore(file, values.database);
   else if (command === "restore") list();
-  else throw new Error("Use npm run db:backup or npm run db:restore");
+  else throw new Error("Use npm run db:backup, db:backup-live or db:restore");
 } catch (error) {
   console.error(error.message);
   process.exit(1);
