@@ -8,27 +8,42 @@ import { url } from "../fields/validators";
 import { websiteStatus } from "../fields/websiteStatus";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
+import { lookupEndpoints } from "../lookup/endpoints";
 
 const revalidate = revalidatePublishedHooks("cafes");
 
-const publicFields: Field[] = [
-  ...addressFields,
-  ...coordinateFields,
-  {
-    name: "email",
-    type: "email",
-    label: { nl: "Publiek e-mailadres", en: "Public email address" },
+// A button without data of its own
+const button = (name: string): Field => ({
+  name,
+  type: "ui",
+  admin: {
+    components: { Field: `/cms/components/${name}` },
+    disableBulkEdit: true,
+    disableListColumn: true,
   },
+});
+
+const publicFields: Field[] = [
+  // First, since it can fill in most of the others
+  {
+    name: "orgPage",
+    type: "text",
+    label: { nl: "Pagina op repaircafe.org", en: "Repaircafe.org page" },
+    validate: url,
+  },
+  button("OrgPageLookup"),
+  ...addressFields,
+  button("AddressLookup"),
+  ...coordinateFields,
   {
     type: "row",
     fields: [
-      { name: "website", type: "text", label: "Website", validate: url },
       {
-        name: "orgPage",
-        type: "text",
-        label: { nl: "Pagina op repaircafe.org", en: "Repaircafe.org page" },
-        validate: url,
+        name: "email",
+        type: "email",
+        label: { nl: "Publiek e-mailadres", en: "Public email address" },
       },
+      { name: "website", type: "text", label: "Website", validate: url },
     ],
   },
   {
@@ -144,6 +159,7 @@ export const Cafes: CollectionConfig = {
     pagination: { defaultLimit: 100 },
   },
   defaultSort: "name",
+  endpoints: lookupEndpoints,
   versions: { drafts: true, maxPerDoc: 50 },
   hooks: {
     ...slugRedirectHooks,
