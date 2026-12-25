@@ -6,10 +6,10 @@ import { activePeriodFields, openingTimesFields } from "../fields/openingTimes";
 import { slug } from "../fields/slug";
 import { url } from "../fields/validators";
 import { websiteStatus } from "../fields/websiteStatus";
-import { revalidateHooks } from "../hooks/revalidate";
+import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 
-const revalidate = revalidateHooks("cafes");
+const revalidate = revalidatePublishedHooks("cafes");
 
 const publicFields: Field[] = [
   ...addressFields,
@@ -148,6 +148,10 @@ export const Cafes: CollectionConfig = {
   hooks: {
     ...slugRedirectHooks,
     ...revalidate,
+    beforeChange: [
+      ...slugRedirectHooks.beforeChange,
+      ...revalidate.beforeChange,
+    ],
     afterChange: [...slugRedirectHooks.afterChange, ...revalidate.afterChange],
   },
   fields: [

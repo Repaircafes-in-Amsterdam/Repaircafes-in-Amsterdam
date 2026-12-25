@@ -20,6 +20,9 @@ import type { LabeledBucket, Stats } from "./types";
 import GroupCard from "./GroupCard";
 import StatCard from "./StatCard";
 
+// Cafés can start or stop on a date, so make this page again every hour
+export const revalidate = 3600;
+
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {

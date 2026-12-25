@@ -25,9 +25,10 @@ export const getCmsLocale = (locale: string) =>
     : routing.defaultLocale) as Config["locale"];
 
 /**
- * Remembers what comes from the database, so not every visit has to wait for it. Edits in the admin
- * clear it, see cms/hooks/revalidate.ts. Changes from outside the website, like an import, show up
- * within an hour.
+ * Remembers what comes from the database, so not every visit has to wait for it. The one at Neon goes
+ * to sleep when it isn't used. Changes in the admin that visitors can see clear it, see
+ * cms/hooks/revalidate.ts. Changes from outside the website, like an import, only show up after
+ * publishing something or a new deployment.
  */
 export function cached<Args extends unknown[], Result>(
   tag: CacheTag,
@@ -39,6 +40,6 @@ export function cached<Args extends unknown[], Result>(
     getData,
     // The cache outlives a deployment, but the new code can expect other fields
     [tag, process.env.VERCEL_DEPLOYMENT_ID ?? ""],
-    { tags: [tag], revalidate: 3600 },
+    { tags: [tag], revalidate: false },
   );
 }

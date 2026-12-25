@@ -9,6 +9,9 @@ import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
 
+// Cafés can start or stop on a date, so make this page again every hour
+export const revalidate = 3600;
+
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {

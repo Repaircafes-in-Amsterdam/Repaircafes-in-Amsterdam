@@ -3,10 +3,10 @@ import { manager, managerOrPublished } from "../access";
 import { addressFields } from "../fields/address";
 import { slug } from "../fields/slug";
 import { endTime, time, url } from "../fields/validators";
-import { revalidateHooks } from "../hooks/revalidate";
+import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 
-const revalidate = revalidateHooks("festivals");
+const revalidate = revalidatePublishedHooks("festivals");
 
 export const Festivals: CollectionConfig = {
   slug: "festivals",
@@ -30,6 +30,10 @@ export const Festivals: CollectionConfig = {
   hooks: {
     ...slugRedirectHooks,
     ...revalidate,
+    beforeChange: [
+      ...slugRedirectHooks.beforeChange,
+      ...revalidate.beforeChange,
+    ],
     afterChange: [...slugRedirectHooks.afterChange, ...revalidate.afterChange],
   },
   fields: [

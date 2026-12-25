@@ -1,20 +1,24 @@
 import "server-only";
 import getNow from "@/app/utils/getNow";
+import { ANY_DATE } from "@/cms/access";
 import type { Cafe, Config } from "@/cms/payload-types";
 import { getSampleCafes } from "@/cms/sample-data/cafes";
+import isActive from "@/cms/utils/isActive";
 import { cached, getCms, getCmsLocale, hasDatabase } from "./database";
 
 const findCafes = cached(
   "cafes",
-  // Cafés can start or stop on a date. The day is only here to look them up again every day.
-  async (locale: Config["locale"], _day: string): Promise<Cafe[]> => {
+  // Also the ones that didn't start yet or already stopped. Otherwise the database is needed again
+  // every day.
+  async (locale: Config["locale"]): Promise<Cafe[]> => {
     const cms = await getCms();
     const { docs } = await cms.find({
       collection: "cafes",
+      context: { ...ANY_DATE },
       depth: 0,
       draft: false,
       locale,
-      // Get what visitors can see: no hidden cafés and no internal fields
+      // Get what visitors can see, so no drafts and no internal fields
       overrideAccess: false,
       pagination: false,
     });
@@ -26,9 +30,9 @@ const findCafes = cached(
 /** The Repair Cafés on the website, with their texts in the given language. */
 export async function getCafes(locale: string): Promise<Cafe[]> {
   const cmsLocale = getCmsLocale(locale);
-  return hasDatabase()
-    ? findCafes(cmsLocale, getNow().toPlainDate().toString())
-    : getSampleCafes(cmsLocale);
+  if (!hasDatabase()) return getSampleCafes(cmsLocale);
+  const today = getNow().toPlainDate();
+  return (await findCafes(cmsLocale)).filter((cafe) => isActive(cafe, today));
 }
 
 export async function getCafe(

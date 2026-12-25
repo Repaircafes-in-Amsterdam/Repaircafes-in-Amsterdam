@@ -131,7 +131,7 @@ it("doesn't redirect to a slug that isn't published yet", async () => {
   expect(await redirect("one")).toBe("two");
 });
 
-it("lets the website refresh after every change", async () => {
+it("lets the website refresh after a change visitors can see", async () => {
   vi.stubEnv("NEXT_RUNTIME", "nodejs");
   const getTags = () => {
     const tags = vi.mocked(revalidateTag).mock.calls.map(([tag]) => tag);
@@ -142,10 +142,27 @@ it("lets the website refresh after every change", async () => {
   expect(getTags()).toEqual(["festivals"]);
   await update(id, { slug: "two" });
   expect(getTags()).toEqual(["festivals", "redirects"]);
+  await update(id, { name: "Edit", _status: "draft" }, { draft: true });
+  expect(getTags()).toEqual([]);
+  // Also when there's a draft
   await update(id, { _status: "draft" });
+  expect(getTags()).toEqual(["festivals"]);
+  await update(id, { name: "Edit 2", _status: "draft" }, { draft: true });
+  expect(getTags()).toEqual([]);
+  await update(id, {});
   expect(getTags()).toEqual(["festivals"]);
   await payload.delete({ collection: "festivals", id, overrideAccess: true });
   expect(getTags()).toEqual(["festivals", "redirects"]);
+});
+
+it("doesn't refresh the website for something that was never published", async () => {
+  vi.stubEnv("NEXT_RUNTIME", "nodejs");
+  const { id } = await createFestival("one", { _status: "draft" });
+  await update(id, { name: "Edit", _status: "draft" }, { draft: true });
+  await update(id, { name: "Edit 2", _status: "draft" });
+  await payload.delete({ collection: "festivals", id, overrideAccess: true });
+  // Deleting always removes redirects to it, but there are none
+  expect(revalidateTag).not.toHaveBeenCalled();
 });
 
 describe("Repair Cafés", () => {
@@ -199,6 +216,14 @@ describe("Repair Cafés", () => {
     const names = (await getCafes("nl")).map(({ name }) => name);
     expect(names).toEqual(["Apple", "starts-today", "stops-today", "zebra"]);
     expect(await getCafe("draft", "nl")).toBeUndefined();
+  });
+
+  it("doesn't need the database again when one starts or stops", async () => {
+    await createCafe("starts-tomorrow", { startDate: day(1) });
+    await createCafe("stops-today", { endDate: day(0) });
+    expect(await getSlugs()).toEqual(["stops-today"]);
+    vi.stubEnv("E2E_NOW", day(1));
+    expect(await getSlugs()).toEqual(["starts-tomorrow"]);
   });
 
   it("never has internal fields", async () => {

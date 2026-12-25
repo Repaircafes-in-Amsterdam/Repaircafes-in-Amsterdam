@@ -4,6 +4,9 @@ import { getFestivals } from "@/app/data/festivals";
 import { BASE_URL } from "./constants";
 import { routing } from "@/i18n/routing";
 
+// Cafés can start or stop on a date, so make the sitemap again every hour
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const cafes = await getCafes(routing.defaultLocale);
   const festivals = await getFestivals(routing.defaultLocale);

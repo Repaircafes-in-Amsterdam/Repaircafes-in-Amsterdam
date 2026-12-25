@@ -19,9 +19,14 @@ export const manager: Access = ({ req: { user } }) => isManager(user);
 export const managerOrPublished: Access = ({ req: { user } }) =>
   isManager(user) || { _status: { equals: "published" } };
 
+// Lets our own code also get the published ones outside their start and end date. Requests from
+// outside can't set this.
+export const ANY_DATE = { anyDate: true };
+
 // Like managerOrPublished, but also only between the start and end date
-export const managerOrOnWebsite: Access = ({ req: { user } }) => {
-  if (isManager(user)) return true;
+export const managerOrOnWebsite: Access = ({ req }) => {
+  if (isManager(req.user)) return true;
+  if (req.context?.anyDate) return managerOrPublished({ req });
   const today = getToday().toString();
   const isOnWebsite: Where = {
     and: [
