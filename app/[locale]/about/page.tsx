@@ -33,7 +33,7 @@ export default async function Page(props: {
   const { locale } = params;
 
   const t = await getTranslations({ locale, namespace: "about" });
-  const numRepairCafes = (await getCafes()).length;
+  const numRepairCafes = (await getCafes(locale)).length;
   let Content;
   try {
     Content = (await import(`./${locale}.mdx`)).default;

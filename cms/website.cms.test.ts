@@ -2,10 +2,20 @@
 import config from "@payload-config";
 import { revalidateTag } from "next/cache";
 import { getPayload, type Payload } from "payload";
-import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { getCafe, getCafes } from "@/app/data/cafes";
 import { getFestival, getFestivals } from "@/app/data/festivals";
-import { getRedirect } from "@/app/data/redirects";
-import type { Festival } from "./payload-types";
+import { getMovedSlug } from "@/app/data/redirects";
+import type { Cafe, Festival } from "./payload-types";
+import { getToday } from "./utils/today";
 
 // The cache only works within Next.js
 vi.mock("next/cache", () => ({
@@ -52,14 +62,14 @@ const update = (
 const getSlugs = async () => (await getFestivals("nl")).map(({ slug }) => slug);
 
 const redirect = async (slug: string) =>
-  getRedirect("festivals", slug, await getFestivals("nl"));
+  getMovedSlug("festivals", slug, await getFestivals("nl"));
 
 beforeAll(async () => {
   payload = await getPayload({ config });
 }, 60_000);
 
 beforeEach(async () => {
-  for (const collection of ["redirects", "festivals"] as const)
+  for (const collection of ["redirects", "cafes", "festivals"] as const)
     await payload.delete({ collection, overrideAccess: true, where: {} });
   vi.mocked(revalidateTag).mockClear();
 });
@@ -102,8 +112,8 @@ it("redirects older slugs to the current one", async () => {
   const { id } = await createFestival("one");
   await update(id, { slug: "two" });
   await update(id, { slug: "three" });
-  expect(await redirect("one")).toBe("/festival/three");
-  expect(await redirect("two")).toBe("/festival/three");
+  expect(await redirect("one")).toBe("three");
+  expect(await redirect("two")).toBe("three");
   expect(await redirect("unknown")).toBeUndefined();
 });
 
@@ -118,7 +128,7 @@ it("doesn't redirect to a slug that isn't published yet", async () => {
   const { id } = await createFestival("one");
   await update(id, { slug: "two" });
   await update(id, { slug: "secret", _status: "draft" }, { draft: true });
-  expect(await redirect("one")).toBe("/festival/two");
+  expect(await redirect("one")).toBe("two");
 });
 
 it("lets the website refresh after every change", async () => {
@@ -136,4 +146,99 @@ it("lets the website refresh after every change", async () => {
   expect(getTags()).toEqual(["festivals"]);
   await payload.delete({ collection: "festivals", id, overrideAccess: true });
   expect(getTags()).toEqual(["festivals", "redirects"]);
+});
+
+describe("Repair Cafés", () => {
+  const SECRET = "secret-value";
+
+  const createCafe = (slug: string, data: Partial<Cafe> = {}) =>
+    payload.create({
+      collection: "cafes",
+      locale: "nl",
+      overrideAccess: true,
+      data: {
+        name: slug,
+        slug,
+        address: "Main street 1",
+        city: "Amsterdam",
+        district: "Centrum",
+        latitude: 52.37,
+        longitude: 4.88,
+        openingTimes: [
+          {
+            rrule: "FREQ=WEEKLY;BYDAY=TU",
+            startTime: "10:00",
+            endTime: "12:00",
+          },
+        ],
+        closedText: "Nederlands",
+        internal: { requests: SECRET, notes: SECRET, contact: SECRET },
+        _status: "published",
+        ...data,
+      },
+    });
+  const updateCafe = (id: number, data: Partial<Cafe>, locale?: "en") =>
+    payload.update({
+      collection: "cafes",
+      id,
+      locale,
+      overrideAccess: true,
+      data: { _status: "published", ...data },
+    });
+  const getSlugs = async () => (await getCafes("nl")).map(({ slug }) => slug);
+  const day = (days: number) => `${getToday().add({ days })}T12:00:00.000Z`;
+
+  it("only shows the ones that are on the website, sorted by name", async () => {
+    await createCafe("zebra");
+    await createCafe("draft", { _status: "draft" });
+    await createCafe("Apple");
+    await createCafe("starts-today", { startDate: day(0) });
+    await createCafe("starts-tomorrow", { startDate: day(1) });
+    await createCafe("stops-today", { endDate: day(0) });
+    await createCafe("stopped-yesterday", { endDate: day(-1) });
+    const names = (await getCafes("nl")).map(({ name }) => name);
+    expect(names).toEqual(["Apple", "starts-today", "stops-today", "zebra"]);
+    expect(await getCafe("draft", "nl")).toBeUndefined();
+  });
+
+  it("never has internal fields", async () => {
+    await createCafe("one");
+    const cafes = [...(await getCafes("nl")), ...(await getCafes("en"))];
+    expect(cafes).toHaveLength(2);
+    expect(JSON.stringify(cafes)).not.toContain(SECRET);
+    for (const cafe of cafes) expect(cafe.internal ?? {}).toEqual({});
+  });
+
+  it("has texts in the requested language, or else in Dutch", async () => {
+    const { id } = await createCafe("one");
+    await createCafe("two");
+    await updateCafe(id, { closedText: "English" }, "en");
+    expect((await getCafe("one", "en"))?.closedText).toBe("English");
+    expect((await getCafe("one", "nl"))?.closedText).toBe("Nederlands");
+    expect((await getCafe("two", "en"))?.closedText).toBe("Nederlands");
+  });
+
+  it("redirects older slugs, unless it's no longer on the website", async () => {
+    const { id } = await createCafe("one");
+    await updateCafe(id, { slug: "two" });
+    const getNewSlug = async () =>
+      getMovedSlug("cafes", "one", await getCafes("nl"));
+    expect(await getNewSlug()).toBe("two");
+    // A festival with the same id is something else
+    expect(await getMovedSlug("festivals", "one", [{ id, slug: "x" }])).toBe(
+      undefined,
+    );
+    await updateCafe(id, { endDate: day(-1) });
+    expect(await getSlugs()).toEqual([]);
+    expect(await getNewSlug()).toBeUndefined();
+  });
+
+  it("lets the website refresh after a change", async () => {
+    vi.stubEnv("NEXT_RUNTIME", "nodejs");
+    const { id } = await createCafe("one");
+    expect(revalidateTag).toHaveBeenCalledWith("cafes", { expire: 0 });
+    vi.mocked(revalidateTag).mockClear();
+    await payload.delete({ collection: "cafes", id, overrideAccess: true });
+    expect(revalidateTag).toHaveBeenCalledWith("cafes", { expire: 0 });
+  });
 });

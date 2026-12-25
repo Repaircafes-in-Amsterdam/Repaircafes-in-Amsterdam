@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import createTestRC from "@/app/utils/createTestRC";
+import createTestCafe from "@/app/utils/createTestCafe";
 import countBuckets, { countDynamicBuckets } from "./countBuckets";
 import { DAY_BUCKET_IDS } from "./classifyDay";
 import { DAY_TYPE_BUCKET_IDS } from "./classifyDayType";
@@ -10,32 +10,54 @@ import getCafeStats, { getCafesStats } from "./getCafeStats";
 describe("getCafeStats", () => {
   it("classifies day, day type, office hours, district, and frequency", () => {
     const cafes = [
-      createTestRC({
+      createTestCafe({
         slug: "monday-office",
         district: "Centrum",
-        rrule: ["FREQ=WEEKLY;BYDAY=MO;INTERVAL=1"],
-        endTime: ["17:00"],
+        openingTimes: [
+          {
+            rrule: "FREQ=WEEKLY;BYDAY=MO;INTERVAL=1",
+            startTime: "10:00",
+            endTime: "17:00",
+          },
+        ],
       }),
-      createTestRC({
+      createTestCafe({
         slug: "weekend-only",
         district: "West",
-        rrule: ["FREQ=WEEKLY;BYDAY=SA;INTERVAL=1"],
-        endTime: ["12:00"],
+        openingTimes: [
+          {
+            rrule: "FREQ=WEEKLY;BYDAY=SA;INTERVAL=1",
+            startTime: "10:00",
+            endTime: "12:00",
+          },
+        ],
       }),
-      createTestRC({
+      createTestCafe({
         slug: "mixed-days",
         district: "West",
-        rrule: [
-          "FREQ=WEEKLY;BYDAY=WE;INTERVAL=1",
-          "FREQ=WEEKLY;BYDAY=SA;INTERVAL=1",
+        openingTimes: [
+          {
+            rrule: "FREQ=WEEKLY;BYDAY=WE;INTERVAL=1",
+            startTime: "10:00",
+            endTime: "17:00",
+          },
+          {
+            rrule: "FREQ=WEEKLY;BYDAY=SA;INTERVAL=1",
+            startTime: "10:00",
+            endTime: "12:00",
+          },
         ],
-        endTime: ["17:00", "12:00"],
       }),
-      createTestRC({
+      createTestCafe({
         slug: "weekday-evening",
         district: "Oost",
-        rrule: ["FREQ=WEEKLY;BYDAY=TH;INTERVAL=1"],
-        endTime: ["19:00"],
+        openingTimes: [
+          {
+            rrule: "FREQ=WEEKLY;BYDAY=TH;INTERVAL=1",
+            startTime: "10:00",
+            endTime: "19:00",
+          },
+        ],
       }),
     ];
 
@@ -85,28 +107,43 @@ describe("getCafeStats", () => {
   });
 
   it("returns null when a cafe has no occurrences in the sample period", () => {
-    const cafe = createTestRC({
+    const cafe = createTestCafe({
       slug: "inactive",
       district: "Noord",
-      rrule: ["UNTIL=20200101T000000Z;FREQ=WEEKLY;BYDAY=MO;INTERVAL=1"],
-      endTime: ["17:00"],
+      openingTimes: [
+        {
+          rrule: "UNTIL=20200101T000000Z;FREQ=WEEKLY;BYDAY=MO;INTERVAL=1",
+          startTime: "10:00",
+          endTime: "17:00",
+        },
+      ],
     });
 
     expect(getCafeStats(cafe)).toBeNull();
   });
 
   it("filters out cafes without occurrences", () => {
-    const activeCafe = createTestRC({
+    const activeCafe = createTestCafe({
       slug: "active",
       district: "Centrum",
-      rrule: ["FREQ=WEEKLY;BYDAY=MO;INTERVAL=1"],
-      endTime: ["17:00"],
+      openingTimes: [
+        {
+          rrule: "FREQ=WEEKLY;BYDAY=MO;INTERVAL=1",
+          startTime: "10:00",
+          endTime: "17:00",
+        },
+      ],
     });
-    const inactiveCafe = createTestRC({
+    const inactiveCafe = createTestCafe({
       slug: "inactive",
       district: "Noord",
-      rrule: ["UNTIL=20200101T000000Z;FREQ=WEEKLY;BYDAY=MO;INTERVAL=1"],
-      endTime: ["17:00"],
+      openingTimes: [
+        {
+          rrule: "UNTIL=20200101T000000Z;FREQ=WEEKLY;BYDAY=MO;INTERVAL=1",
+          startTime: "10:00",
+          endTime: "17:00",
+        },
+      ],
     });
 
     expect(getCafesStats([activeCafe, inactiveCafe])).toEqual([

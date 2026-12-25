@@ -8,7 +8,7 @@ const findRedirects = cached("redirects", async () => {
     collection: "redirects",
     depth: 0,
     // Only admins can see the redirects. Visitors only get the ones to something on the website,
-    // see getRedirect.
+    // see getMovedSlug.
     overrideAccess: true,
     pagination: false,
     select: { from: true, to: true },
@@ -21,12 +21,12 @@ const findRedirects = cached("redirects", async () => {
 });
 
 /**
- * Where something moved to when its slug changed, without the language.
+ * The current slug of something that used to have another one.
  *
  * @param visible What's on the website of this collection. So a redirect never gives away the slug of
  * something that's hidden.
  */
-export async function getRedirect(
+export async function getMovedSlug(
   collection: CollectionWithPages,
   slug: string,
   visible: { id: number; slug: string }[],
@@ -36,6 +36,5 @@ export async function getRedirect(
   const redirects = await findRedirects();
   const redirect = redirects.find((redirect) => redirect.from === from);
   if (redirect?.collection !== collection) return;
-  const target = visible.find(({ id }) => id === redirect.id);
-  return target && getPagePath(collection, target.slug);
+  return visible.find(({ id }) => id === redirect.id)?.slug;
 }

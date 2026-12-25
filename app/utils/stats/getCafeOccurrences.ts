@@ -1,4 +1,4 @@
-import type { RC } from "@/app/types";
+import type { OpeningTimesRC } from "@/app/types";
 import isEvening from "../isEvening";
 import { getOccurrences } from "../recurrence";
 
@@ -32,15 +32,15 @@ export function getOccurrenceDates(rrules: string[]): Temporal.PlainDate[] {
   ).map((occurrence) => occurrence.date);
 }
 
-export default function getCafeOccurrences(cafe: RC): CafeOccurrence[] {
+export default function getCafeOccurrences(
+  cafe: OpeningTimesRC,
+): CafeOccurrence[] {
   return dedupeOccurrences(
-    cafe.rrule.flatMap((rrule, index) => {
-      const endTime = cafe.endTime[index] || cafe.endTime[0];
-
-      return getOccurrences(rrule, SAMPLE_START, SAMPLE_END).map((date) => ({
+    cafe.openingTimes.flatMap(({ rrule, endTime }) =>
+      getOccurrences(rrule, SAMPLE_START, SAMPLE_END).map((date) => ({
         date,
         duringOfficeHours: isDateDuringOfficeHours(date, endTime),
-      }));
-    }),
+      })),
+    ),
   );
 }
