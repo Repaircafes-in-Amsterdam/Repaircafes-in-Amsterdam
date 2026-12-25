@@ -31,7 +31,15 @@ To back up the local database run `npm run db:backup`, which saves it in `backup
 
 The website remembers what it gets from the database, and forgets it when something changes in the admin. Changes from outside the website, like an import while it's running, show up within an hour. `npm run dev` always shows the current data.
 
-A production deployment on Vercel needs `DATABASE_URL`, also while building, otherwise the build fails. Previews shouldn't have it, so they never show or change the real data.
+The live website runs on Vercel, with a database at [Neon](https://neon.com/) (free plan, Frankfurt). Set these environment variables in Vercel, for Production only:
+
+- `DATABASE_URL`: Neon's connection string with "Connection pooling" on. Without it a production build fails.
+- `DATABASE_URL_UNPOOLED`: the same with "Connection pooling" off, for the migrations.
+- `PAYLOAD_SECRET`: a different one than on your own computer.
+
+Previews shouldn't have the ones of the live database, so they never show or change the real data. To try something with a database on a preview, use the separate Neon project `repaircafes-test`, which only has made-up data, and set the variables for just that Git branch.
+
+Before building, Vercel runs the migrations in `cms/migrations` when there's a database (`build:vercel`). Never use `npm run dev` with a database at Neon: that changes its tables without migrations, and then the migrations no longer run.
 
 The configuration is in `payload.config.ts` and `cms/`. While developing, the database tables follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
 

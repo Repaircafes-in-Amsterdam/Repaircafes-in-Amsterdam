@@ -23,9 +23,15 @@ export default buildConfig({
     meta: { titleSuffix: " - Repair Cafés in Amsterdam" },
   },
   collections: [Cafes, Festivals, Redirects, Users],
-  // In development the tables follow the collections automatically ("push").
+  // In development the tables follow the collections automatically ("push"),
+  // on Vercel the build runs the migrations (see build:vercel in package.json).
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URL || "" },
+    pool: {
+      connectionString: process.env.DATABASE_URL || "",
+      // Per server, and Vercel can run several at once.
+      max: 5,
+    },
+    migrationDir: path.resolve(dirname, "cms/migrations"),
   }),
   // Nothing uses GraphQL, so don't offer it as another way in.
   graphQL: { disable: true },
