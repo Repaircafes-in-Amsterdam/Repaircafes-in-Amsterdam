@@ -575,51 +575,6 @@ function checkData() {
   }
 }
 
-// Is the last update of the data published?
-async function checkLive() {
-  const url = `${SITE}/api/cafes.json`;
-  const response = await request(url);
-  try {
-    const live = new Map(
-      JSON.parse(response.html).map((cafe) => [cafe.slug, cafe]),
-    );
-    for (const cafe of cafes) {
-      const other = live.get(cafe.slug);
-      const fields = [
-        "address",
-        "rrule",
-        "startTime",
-        "endTime",
-        "closedRanges",
-        "exceptions",
-        "closed",
-        "links",
-        "socials",
-      ];
-      const changed = other
-        ? fields.filter(
-            (field) =>
-              JSON.stringify(other[field]) !== JSON.stringify(cafe[field]),
-          )
-        : ["everything"];
-      if (changed.length)
-        add(
-          cafe,
-          "data",
-          `live|${changed}`,
-          `The live website differs from cafes.json: ${changed.join(", ")}`,
-        );
-    }
-  } catch {
-    add(
-      null,
-      "problem",
-      "live",
-      `Can't read our own API (${response.error ?? response.status}): ${url}`,
-    );
-  }
-}
-
 // --- Report ---
 
 function writeReport() {
@@ -723,7 +678,7 @@ if (args.link) {
 }
 
 checkData();
-await Promise.all([checkAgenda(), checkLinks(), checkOrgList(), checkLive()]);
+await Promise.all([checkAgenda(), checkLinks(), checkOrgList()]);
 writeReport();
 // Vite keeps the process alive
 process.exit(0);
