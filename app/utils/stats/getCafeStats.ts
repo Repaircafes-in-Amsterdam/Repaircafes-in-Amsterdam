@@ -1,4 +1,4 @@
-import type { RC } from "@/app/types";
+import type { Cafe } from "@/cms/payload-types";
 import classifyDay, { type DayBucket } from "./classifyDay";
 import classifyDayType, { type DayTypeBucket } from "./classifyDayType";
 import { classifyFrequency, type FrequencyBucket } from "./classifyFrequency";
@@ -15,7 +15,7 @@ export type CafeStats = {
   district: string;
 };
 
-export default function getCafeStats(cafe: RC): CafeStats | null {
+export default function getCafeStats(cafe: Cafe): CafeStats | null {
   const occurrences = getCafeOccurrences(cafe);
 
   if (occurrences.length === 0) {
@@ -33,7 +33,7 @@ export default function getCafeStats(cafe: RC): CafeStats | null {
   };
 }
 
-export function getCafesStats(cafes: RC[]): CafeStats[] {
+export function getCafesStats(cafes: Cafe[]): CafeStats[] {
   return cafes
     .map((cafe) => getCafeStats(cafe))
     .filter((stats): stats is CafeStats => stats !== null);

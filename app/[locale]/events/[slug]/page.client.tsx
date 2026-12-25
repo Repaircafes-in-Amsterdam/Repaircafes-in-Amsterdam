@@ -1,5 +1,6 @@
 "use client";
-import { RC, Event } from "@/app/types";
+import { Event } from "@/app/types";
+import type { Cafe } from "@/cms/payload-types";
 import BasePage from "@/app/components/BasePage";
 import getEvents from "@/app/actions/getEvents";
 import DetailsSection from "@/app/components/DetailsSection";
@@ -8,7 +9,6 @@ import classes from "@/app/utils/classes";
 import LoadMore from "@/app/components/LoadMore";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import useMultilingual from "@/app/utils/useMultilingual";
 
 export default function EventsClient({
   rc,
@@ -16,7 +16,7 @@ export default function EventsClient({
   numMonths,
   locale,
 }: {
-  rc: RC;
+  rc: Cafe;
   initialEvents: Event[];
   numMonths: number;
   locale: string;
@@ -24,9 +24,8 @@ export default function EventsClient({
   const [offset, setOffset] = useState(numMonths);
   const [events, setEvents] = useState<Event[]>(initialEvents);
   const t = useTranslations("cafe-events");
-  const multilingual = useMultilingual();
-
-  const closed = multilingual(rc.closed);
+  const { closedText } = rc;
+  const rrules = rc.openingTimes.map(({ rrule }) => rrule);
 
   const loadMore = async () => {
     const additionalEvents = await getEvents({
@@ -46,25 +45,25 @@ export default function EventsClient({
         <DetailsSection title={t("open")}>
           <OpeningTimes rc={rc} />
         </DetailsSection>
-        {rc.rrule && (
+        {rrules.length > 0 && (
           <DetailsSection
             title={t("rrule")}
             infoLink="https://medium.com/@edouard.courty/the-best-way-to-programmatically-handle-recurrence-11e9b489b27d"
             className="break-all"
           >
-            {rc.rrule.length < 2 ? (
-              rc.rrule
+            {rrules.length < 2 ? (
+              rrules
             ) : (
               <ul className="list-outside list-disc space-y-1 pl-4">
-                {rc.rrule.map((rrule) => (
+                {rrules.map((rrule) => (
                   <li key={rrule}>{rrule}</li>
                 ))}
               </ul>
             )}
           </DetailsSection>
         )}
-        {closed && (
-          <DetailsSection title={t("closed")}>{closed}</DetailsSection>
+        {closedText && (
+          <DetailsSection title={t("closed")}>{closedText}</DetailsSection>
         )}
         <DetailsSection title={t("next")}>
           <ul className="list-outside space-y-1 pl-4">

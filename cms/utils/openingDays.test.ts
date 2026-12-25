@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getOpeningDays } from "./openingDays";
+import { getOpeningDays, getOpenings } from "./openingDays";
 
 const day = (value: string) => `${value}T12:00:00.000Z`;
 
@@ -100,5 +100,94 @@ describe("getOpeningDays", () => {
         "2027-01-13",
       ),
     ).toEqual(["2027-01-05", "2027-01-07", "2027-01-12"]);
+  });
+});
+
+describe("getOpenings", () => {
+  const tuesdays = {
+    rrule: "FREQ=WEEKLY;BYDAY=TU",
+    startTime: "10:00",
+    endTime: "12:00",
+  };
+  const saturdays = {
+    rrule: "FREQ=WEEKLY;BYDAY=SA",
+    startTime: "14:00",
+    endTime: "16:00",
+  };
+  const get = (
+    cafe: Partial<Parameters<typeof getOpenings>[0]>,
+    from: string,
+    until: string,
+  ) =>
+    getOpenings(
+      { openingTimes: [tuesdays, saturdays], ...cafe },
+      Temporal.PlainDate.from(from),
+      Temporal.PlainDate.from(until),
+    ).map(({ date, ...opening }) => ({ date: date.toString(), ...opening }));
+
+  it("has the times of each opening time", () => {
+    expect(get({}, "2027-01-05", "2027-01-09")).toMatchObject([
+      { date: "2027-01-05", startTime: "10:00", endTime: "12:00" },
+      { date: "2027-01-09", startTime: "14:00", endTime: "16:00" },
+    ]);
+  });
+
+  it.each([
+    ["2026-12-31", "FR", {}, undefined],
+    ["2026-12-31", "TH", {}, "gesloten op: 12-31"],
+    ["2027-04-27", "TU", {}, "tijdens vakantie: Koningsdag"],
+    [
+      "2027-02-23",
+      "TU",
+      { closedDuring: { springHolidays: true } },
+      "tijdens schoolvakantie: Voorjaarsvakantie",
+    ],
+    [
+      "2027-02-16",
+      "TU",
+      { closedDuring: { ramadan: true } },
+      "tijdens Ramadan",
+    ],
+    [
+      "2027-01-05",
+      "TU",
+      { closedPeriods: [{ from: day("2027-01-05") }] },
+      "gesloten op: 2027-01-05",
+    ],
+    [
+      "2027-08-03",
+      "TU",
+      {
+        closedPeriods: [
+          { from: day("2026-07-01"), until: day("2026-08-31"), yearly: true },
+        ],
+      },
+      "gesloten op: 07-01 t/m 08-31 (elk jaar)",
+    ],
+  ])("says why it's closed on %s (%s)", (date, weekday, closed, cause) => {
+    const openingTimes = [
+      { ...tuesdays, rrule: `FREQ=WEEKLY;BYDAY=${weekday}` },
+    ];
+    const [opening] = get({ openingTimes, ...closed }, date, date);
+    expect(opening?.closedCause).toBe(cause);
+  });
+
+  it("gives extra dates the times of the first opening time", () => {
+    const extraDates = [{ date: day("2027-01-07") }];
+    expect(get({ extraDates }, "2027-01-06", "2027-01-08")).toEqual([
+      {
+        date: "2027-01-07",
+        startTime: "10:00",
+        endTime: "12:00",
+        isExtra: true,
+      },
+    ]);
+  });
+
+  it("doesn't list an extra date twice when it's already open", () => {
+    const extraDates = [{ date: day("2027-01-05") }];
+    expect(get({ extraDates }, "2027-01-05", "2027-01-05")).toMatchObject([
+      { date: "2027-01-05", isExtra: false },
+    ]);
   });
 });

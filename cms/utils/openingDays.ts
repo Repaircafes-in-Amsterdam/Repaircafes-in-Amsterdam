@@ -57,28 +57,59 @@ function isInPeriod(
     : afterStart && beforeEnd;
 }
 
-export function isClosedOn(
-  date: Temporal.PlainDate,
-  { closedDuring, closedPeriods }: Schedule,
-): boolean {
-  // Always closed on these, like it says in the admin
-  if (monthAndDay(date.toString()) === NEW_YEARS_EVE) return true;
-  if (findHoliday(date, holidays)) return true;
-
-  if (closedPeriods?.some((period) => isInPeriod(date, period))) return true;
-  return Object.entries(CLOSED_DURING).some(
-    ([name, periods]) =>
-      closedDuring?.[name as keyof typeof CLOSED_DURING] &&
-      findHoliday(date, periods),
-  );
+function describePeriod({ from, until, yearly }: ClosedPeriod): string {
+  const format = (value: string) => {
+    const day = toDay(value).toString();
+    return yearly ? monthAndDay(day) : day;
+  };
+  const days = until ? `${format(from)} t/m ${format(until)}` : format(from);
+  return yearly ? `${days} (elk jaar)` : days;
 }
 
-/** The days a Repair Café is open, from the first up to and including the last day. */
-export function getOpeningDays(
+/** Why it's closed that day, only shown on the pages for coordinators. Undefined when it's open. */
+function getClosedCause(
+  date: Temporal.PlainDate,
+  { closedDuring, closedPeriods }: Schedule,
+): string | undefined {
+  // Always closed on New Year's Eve and public holidays, like it says in the admin
+  if (monthAndDay(date.toString()) === NEW_YEARS_EVE)
+    return `gesloten op: ${NEW_YEARS_EVE}`;
+
+  const period = closedPeriods?.find((period) => isInPeriod(date, period));
+  if (period) return `gesloten op: ${describePeriod(period)}`;
+
+  const holiday = findHoliday(date, holidays);
+  if (holiday) return `tijdens vakantie: ${holiday.name}`;
+
+  for (const [name, periods] of Object.entries(CLOSED_DURING)) {
+    if (!closedDuring?.[name as keyof typeof CLOSED_DURING]) continue;
+    const found = findHoliday(date, periods);
+    if (!found) continue;
+    return name === "ramadan"
+      ? "tijdens Ramadan"
+      : `tijdens schoolvakantie: ${found.name}`;
+  }
+}
+
+export type Opening = {
+  date: Temporal.PlainDate;
+  startTime: string;
+  endTime: string;
+  /** It would be open, but isn't because of this */
+  closedCause?: string;
+  /** One of the extra dates */
+  isExtra: boolean;
+};
+
+/**
+ * When a Repair Café is open, from the first up to and including the last day. Also has the times when
+ * it's closed because of for example a holiday, those have a closedCause.
+ */
+export function getOpenings(
   cafe: Schedule,
   firstDay: Temporal.PlainDate,
   lastDay: Temporal.PlainDate,
-): Temporal.PlainDate[] {
+): Opening[] {
   const isInRange = (date: Temporal.PlainDate) =>
     Temporal.PlainDate.compare(date, firstDay) >= 0 &&
     Temporal.PlainDate.compare(date, lastDay) <= 0;
@@ -88,15 +119,48 @@ export function getOpeningDays(
     (!cafe.endDate ||
       Temporal.PlainDate.compare(date, toDay(cafe.endDate)) <= 0);
 
-  const regular = (cafe.openingTimes ?? [])
-    .flatMap(({ rrule }) => getOccurrences(rrule, firstDay, lastDay))
-    .filter((date) => !isClosedOn(date, cafe));
-  // Extra dates win from closures
-  const extra = (cafe.extraDates ?? [])
-    .filter(({ date }) => date)
-    .map(({ date }) => toDay(date))
-    .filter(isInRange);
+  const openingTimes = cafe.openingTimes ?? [];
+  const regular = openingTimes.flatMap(({ rrule, startTime, endTime }) =>
+    getOccurrences(rrule, firstDay, lastDay).map((date) => ({
+      date,
+      startTime,
+      endTime,
+      closedCause: getClosedCause(date, cafe),
+      isExtra: false,
+    })),
+  );
 
-  const days = [...regular, ...extra].filter(isActive).map(String);
+  // Extra dates win from closures. They have the times of the first opening time.
+  const [first] = openingTimes;
+  const extra = (first ? (cafe.extraDates ?? []) : [])
+    .filter(({ date }) => date)
+    .map(({ date }) => ({
+      date: toDay(date),
+      startTime: first.startTime,
+      endTime: first.endTime,
+      isExtra: true,
+    }))
+    .filter(
+      ({ date, startTime }) =>
+        isInRange(date) &&
+        // Already open then
+        !regular.some(
+          (opening) =>
+            !opening.closedCause &&
+            opening.startTime === startTime &&
+            opening.date.equals(date),
+        ),
+    );
+
+  return [...regular, ...extra].filter(({ date }) => isActive(date));
+}
+
+/** The days a Repair Café is open, from the first up to and including the last day. */
+export function getOpeningDays(
+  ...args: Parameters<typeof getOpenings>
+): Temporal.PlainDate[] {
+  const days = getOpenings(...args)
+    .filter(({ closedCause }) => !closedCause)
+    .map(({ date }) => date.toString());
   return [...new Set(days)].sort().map((day) => Temporal.PlainDate.from(day));
 }

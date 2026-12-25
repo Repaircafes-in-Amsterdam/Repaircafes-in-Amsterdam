@@ -30,7 +30,7 @@ export default async function Page(props: {
   const { locale } = params;
 
   const t = await getTranslations({ locale, namespace: "events" });
-  const cafes = await getCafes();
+  const cafes = await getCafes(locale);
   const rcs: EventRC[] = cafes.map((rc) => ({
     name: rc.name,
     slug: rc.slug,

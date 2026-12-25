@@ -1,6 +1,6 @@
-import type { RC } from "@/app/types";
-import parseDateRangePart from "@/app/utils/parseDateRangePart";
 import type { Cafe } from "../payload-types";
+import parseDateRangePart from "./parseDateRangePart";
+import type { SheetCafe } from "./types";
 
 type ClosedPeriod = NonNullable<Cafe["closedPeriods"]>[number];
 
@@ -42,7 +42,7 @@ export default function convertSchedule({
   closedRanges,
   exceptions,
 }: Pick<
-  RC,
+  SheetCafe,
   "rrule" | "startTime" | "endTime" | "closed" | "closedRanges" | "exceptions"
 >): Pick<
   Cafe,
