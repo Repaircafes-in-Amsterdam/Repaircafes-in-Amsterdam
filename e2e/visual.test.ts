@@ -16,8 +16,8 @@ import {
   waitForMap,
 } from "./helpers";
 
-const cafe = "de-schinkel";
-const festival = "hallo-naaimachine";
+const cafe = "bibliotheek-fictie";
+const festival = "leer-repareren";
 
 test.beforeEach(async ({ page }) => {
   // The server side date is fixed with E2E_NOW (see playwright.config.ts), this fixes it in the browser.

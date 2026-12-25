@@ -16,6 +16,41 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### CMS (optional)
+
+We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcms.com/), step by step (see [#96](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/96)). The website gets its Repair Cafés and festivals from it. Without a database the website works too, with the made-up ones of `cms/sample-data`. That's also what the browser tests and preview deployments use, so you only need this to work on the CMS itself. It requires [Docker](https://docs.docker.com/get-started/get-docker/) for the database.
+
+1. Copy `DATABASE_URL` and `PAYLOAD_SECRET` from `.env.local.example` to `.env.local` and fill in the secret.
+2. Start the database with `npm run db:start` (and stop it with `npm run db:stop`, that keeps the data).
+3. Run `npm run dev`, open [http://localhost:3000/admin](http://localhost:3000/admin) and create the first user, who becomes an admin.
+4. Optionally fill it with the festivals of `data/data/festivals.json`, with `npm run import-festivals`. It skips the ones that already exist.
+
+For moving to the CMS there's also `npm run import-cafes`, which imports the Repair Cafés from the spreadsheet. That includes private contact details, so only use it for the real database or on your own computer, and never share that database.
+
+To back up the local database run `npm run db:backup`, which saves it in `backups/`. `npm run db:restore` lists the backups, and `npm run db:restore -- backups/<file>` puts one back, after backing up the current data. Add `--database repaircafes_old` to restore it next to the current data instead. Backups include private details, so don't share them.
+
+The website remembers what it gets from the database, and forgets it when something is published, unpublished or deleted in the admin. So visitors don't have to wait for the database, which goes to sleep at Neon when it isn't used. That also counts for what visitors get from the API. Changes from outside the website, like an import while it's running, only show up after publishing something or a new deployment. `npm run dev` always shows the current data.
+
+When editing a Repair Café, a button looks up the postcode, district and coordinates of its address with [PDOK](https://www.pdok.nl/), the address service of the Dutch government. Another one fills in the empty fields with what [repaircafe.org](https://www.repaircafe.org/) knows. Both can be corrected by hand. See `cms/lookup`.
+
+The live website runs on Vercel, with a database at [Neon](https://neon.com/) (free plan, Frankfurt). Set these environment variables in Vercel, for Production only:
+
+- `DATABASE_URL`: Neon's connection string with "Connection pooling" on. Without it a production build fails.
+- `DATABASE_URL_UNPOOLED`: the same with "Connection pooling" off, for the migrations.
+- `PAYLOAD_SECRET`: a different one than on your own computer.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM`: for password reset emails, the same as for the mailing (see `.env.local.example`). On your own computer those emails are only shown in the terminal.
+
+Previews shouldn't have the ones of the live database, so they never show or change the real data. To try something with a database on a preview, use the separate Neon project `repaircafes-test`, which only has made-up data, and set the variables for just that Git branch.
+
+Before building, Vercel runs the migrations in `cms/migrations` when there's a database (`build:vercel`). After changing collections or fields, add a migration with `npm run payload -- migrate:create <name>`. Only a database on your own computer follows the configuration automatically.
+
+To run something on the live database from your own computer, set `LIVE_DATABASE_URL` in `.env.local` to Neon's connection string with "Connection pooling" off:
+
+- `npm run db:backup-live` downloads a backup to `backups/`. The local database has to be running, and `npm run db:restore -- backups/<file> --database repaircafes_live` checks it by restoring it there. It has private details, so keep it safe.
+- `npm run live -- <command>` runs the migrations or an import, or creates an admin. See `scripts/live.mjs`.
+
+The configuration is in `payload.config.ts` and `cms/`. While developing, the tables of your local database follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
+
 ## Contributing
 
 We welcome contributions of all kinds. A few valuable ways to help:
@@ -44,7 +79,7 @@ Suggested workflow:
 
 We have a Google Spreadsheet that stores the Repair Cafés data. In the future we hope to move this into a database and make it editable by the Repair Café organizers using their own logins.
 [Example spreadsheet](https://docs.google.com/spreadsheets/d/1Jm1jFasNHkmciVD3OYLXgb0SqZuI_2GF7tIlcbyOQKw/edit?gid=0#gid=0).
-It contains the columns mentioned in the `RC` type (see [Types](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/blob/main/app/types.ts)) + the ones that are put nested under links see LINK_COLUMNS in [update-data](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/blob/main/data/update-data.mjs). The `slug` is automatically generated. The `MultilingualData` columns are prefixed by locales like `en:` and `nl:`.
+It contains the columns mentioned in the `SheetCafe` type (see [the import](cms/import/types.ts)) + the ones that are put nested under links see LINK_COLUMNS in [update-data](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/blob/main/data/update-data.mjs). The `slug` is automatically generated. The `MultilingualData` columns are prefixed by locales like `en:` and `nl:`.
 A Repair Café with multiple opening times has one line per opening time in `rrule`, `startTime` and `endTime`, in the same order.
 The description of the days, like "Elke 1e en 3e dinsdag van de maand", is generated from the `rrule` in every language (see [describeRRules](app/utils/describeRRules.ts)). Rules with the same time are combined. `update-cafes` warns about rules we can't describe yet: the website only shows the times for those, until [parseRRule](app/utils/parseRRule.ts) supports them.
 We export it's data, combine it with the sources below and save it into a json file by running:
@@ -68,8 +103,8 @@ npm run health-check
 
 Similar to Repair Cafés data we have a sheet in our Google Spreadsheet with Festivals data. These are events that happen only once.
 [Example spreadsheet](https://docs.google.com/spreadsheets/d/1Jm1jFasNHkmciVD3OYLXgb0SqZuI_2GF7tIlcbyOQKw/edit?gid=22042023#gid=22042023).
-It contains the columns mentioned in the `Festival` type (see [Types](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/blob/main/app/types.ts)).
-We export it's data and save it into a json file by running:
+It contains the columns mentioned in the `SheetFestival` type (see [the import](cms/import/types.ts)).
+We export its data and save it into a json file, which `npm run import-festivals` puts in the CMS, by running:
 
 ```bash
 npm run update-festivals
@@ -124,8 +159,8 @@ The previews are stored as PNG because JPG blurs the text and lines. Next.js ser
 
 The Repair Café data is also available as a read-only API, if you'd like to build something with it yourself:
 
-- `GET /api/cafes` and `GET /api/cafes.json` — the Repair Café data as JSON.
-- `GET /api/cafes.csv` — the same data as CSV, flattened for use in spreadsheets. Accepts an optional `lang` query parameter (e.g. `/api/cafes.csv?lang=en`) to collapse multilingual fields down to a single language.
+- `GET /api/cafes` — the Repair Café data as JSON, from the [REST API of Payload](https://payloadcms.com/docs/rest-api/overview). It's in pages of 10 by default, use for example `/api/cafes?limit=100&locale=en` to get everything in English.
+- `GET /api/cafes.csv` — the same data as CSV, for use in spreadsheets. Has a column per language for the translated texts, or only one language with the optional `lang` query parameter (e.g. `/api/cafes.csv?lang=en`).
 
 ## Other scripts
 
@@ -135,6 +170,7 @@ The Repair Café data is also available as a read-only API, if you'd like to bui
 - `start` Start a Next.js production server, using build code.
 - `test` Execute unit tests.
 - `test:watch` Watching test files to automatically run unit tests.
+- `test:cms` Test what visitors can get from the CMS, like that private fields stay private. Needs the database (`npm run db:start`), it uses a separate `repaircafes_test` in there.
 - `test:e2e` Build the site and run the browser tests in `e2e/` against it with [Playwright](https://playwright.dev/) (pages, filters, menu, map, scroll position). Run `npx playwright install chromium` once first. Set `E2E_DEV=1` to test against the dev server instead.
 - `test:e2e:ui` Open Playwright's UI to run and debug browser tests against the dev server.
 - `test:visual:baseline` Take reference screenshots of all pages and some states (menu, selects, hovered marker), on desktop and mobile.
@@ -147,9 +183,9 @@ The Repair Café data is also available as a read-only API, if you'd like to bui
 
 ### Browser tests
 
-The browser tests build the site into `.next-e2e` (so a running `npm run dev` isn't disturbed) and pretend it's the date in `e2e/constants.ts` (via `E2E_NOW`), so the agenda is the same on every run. PostHog is turned off in that build (an empty `NEXT_PUBLIC_POSTHOG_KEY`), so test runs don't end up in the analytics. A dev server that was already running (with `E2E_DEV=1`) is reused as it is, so it does send analytics if `.env.local` has a key.
+The browser tests build the site into `.next-e2e` (so a running `npm run dev` isn't disturbed) and pretend it's the date in `e2e/constants.ts` (via `E2E_NOW`), so the agenda is the same on every run. PostHog is turned off in that build (an empty `NEXT_PUBLIC_POSTHOG_KEY`), so test runs don't end up in the analytics. They never use a database, so the Repair Cafés and festivals are the made-up ones of `cms/sample-data`. A dev server that was already running (with `E2E_DEV=1`) is reused as it is, so it does send analytics if `.env.local` has a key, and use the database if that has one.
 
-The visual tests are for checking that a change (like a dependency update) doesn't change how the site looks. The reference screenshots aren't committed, since they change with every update of the Repair Café data. Instead:
+The visual tests are for checking that a change (like a dependency update) doesn't change how the site looks. The reference screenshots aren't committed. Instead:
 
 1. Before the change (for example on `main`): `npm run test:visual:baseline`.
 2. After the change: `npm run test:visual`. When screenshots differ, `npm run test:visual:report` shows them side by side, with the differences in red.

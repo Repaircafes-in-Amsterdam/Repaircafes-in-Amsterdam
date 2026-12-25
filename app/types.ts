@@ -1,54 +1,6 @@
-export type MultilingualData = {
-  [key: string]: string;
-};
+import type { Cafe } from "@/cms/payload-types";
 
-export type Links = {
-  [key: string]: string;
-};
-
-export type RC = {
-  name: string;
-  slug: string;
-  rrule: string[];
-  startTime: string[];
-  endTime: string[];
-  closed: MultilingualData;
-  closedRanges: string[];
-  exceptions: string[];
-  address: string;
-  district: string;
-  doRepair: MultilingualData;
-  dontRepair: MultilingualData;
-  moreInfo: MultilingualData;
-  coordinate: number[];
-  email: string;
-  links?: Links;
-  socials?: Links;
-  verified: boolean;
-};
-
-// What the public API returns
-export type ApiCafe = RC & { open: MultilingualData };
-
-export type Festival = {
-  name: string;
-  slug: string;
-  district: string;
-  location: string;
-  address: string;
-  dates: string[];
-  startTime: string;
-  endTime: string;
-  link: string;
-  description: MultilingualData;
-};
-
-export type EventRC = {
-  name: string;
-  slug: string;
-  district: string;
-  verified: boolean;
-};
+export type EventRC = Pick<Cafe, "name" | "slug" | "district" | "verified">;
 
 export type Event = {
   name: string;
@@ -70,21 +22,21 @@ export type EventGroup = {
   events: Event[];
 };
 
-export type MapRC = {
-  slug: string;
-  coordinate: number[];
-  name: string;
-  rrule: string[];
-  startTime: string[];
-  endTime: string[];
-  address: string;
-  verified: boolean;
-  district: string;
-  someOutOfOfficeHours: boolean;
-};
+export type MapRC = Pick<
+  Cafe,
+  | "slug"
+  | "name"
+  | "latitude"
+  | "longitude"
+  | "openingTimes"
+  | "address"
+  | "city"
+  | "verified"
+  | "district"
+> & { someOutOfOfficeHours: boolean };
 
-// The part of a cafe needed to describe its opening times, both RC and MapRC have it
-export type OpeningTimesRC = Pick<RC, "rrule" | "startTime" | "endTime">;
+// The part of a cafe needed to describe its opening times, both Cafe and MapRC have it
+export type OpeningTimesRC = Pick<Cafe, "openingTimes">;
 
 export type Holiday = {
   name?: string;

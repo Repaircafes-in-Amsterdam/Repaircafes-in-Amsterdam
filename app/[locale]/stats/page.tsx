@@ -20,6 +20,9 @@ import type { LabeledBucket, Stats } from "./types";
 import GroupCard from "./GroupCard";
 import StatCard from "./StatCard";
 
+// Cafés can start or stop on a date, so make this page again every hour
+export const revalidate = 3600;
+
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
@@ -52,10 +55,9 @@ export default async function Page(props: {
     numMonths: periodMonths,
     locale,
   });
-  const districtsT = await getTranslations({ locale, namespace: "districts" });
   const eventsByDate = groupBy(events, (event: Event) => event.dateString);
   const numDaysWithEvents = Object.keys(eventsByDate).length;
-  const cafes = await getCafes();
+  const cafes = await getCafes(locale);
   const cafeStats = getCafesStats(cafes);
   const createBuckets = (
     buckets: BucketCount<string>[],
@@ -94,7 +96,7 @@ export default async function Page(props: {
     ),
     districtBuckets: createBuckets(
       countDynamicBuckets(cafeStats, (cafe) => cafe.district),
-      (id) => districtsT(id),
+      (id) => id,
     ),
   };
   const dailyCoverage = numDaysWithEvents / periodDays;

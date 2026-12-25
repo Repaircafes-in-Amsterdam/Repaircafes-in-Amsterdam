@@ -1,0 +1,231 @@
+import type { DateFieldValidation, Field } from "payload";
+import { date as validateDate } from "payload/shared";
+import { openingTimesPreview } from "./openingTimesPreview";
+import { rrule } from "./rrule";
+import { endTime, time } from "./validators";
+
+const dayOnly = {
+  date: { pickerAppearance: "dayOnly", displayFormat: "d MMM yyyy" },
+} as const;
+
+/** For a last day, which can't be before the first day in the field with this name. */
+export const notBefore =
+  (firstDayField: string): DateFieldValidation =>
+  (value, options) => {
+    const result = validateDate(value, options);
+    if (result !== true || !value) return result;
+
+    const first = (options.siblingData as Record<string, unknown>)[
+      firstDayField
+    ];
+    if (!first || new Date(value) >= new Date(String(first))) return true;
+    return options.req.i18n.language === "nl"
+      ? "De laatste dag kan niet voor de eerste dag zijn"
+      : "The last day can't be before the first day";
+  };
+
+const checkbox = (name: string, nl: string, en: string): Field => ({
+  name,
+  type: "checkbox",
+  label: { nl, en },
+  defaultValue: false,
+  admin: { width: "33%" },
+});
+
+export const openingTimesFields: Field[] = [
+  {
+    name: "openingTimes",
+    type: "array",
+    label: { nl: "Openingstijden", en: "Opening times" },
+    labels: {
+      singular: { nl: "Openingstijd", en: "Opening time" },
+      plural: { nl: "Openingstijden", en: "Opening times" },
+    },
+    required: true,
+    minRows: 1,
+    fields: [
+      {
+        type: "row",
+        fields: [
+          {
+            name: "rrule",
+            type: "text",
+            label: { nl: "Dagen (RRule)", en: "Days (RRule)" },
+            required: true,
+            validate: rrule,
+            hooks: {
+              beforeChange: [
+                ({ value }) =>
+                  typeof value === "string"
+                    ? value.trim().toUpperCase()
+                    : value,
+              ],
+            },
+            admin: {
+              width: "60%",
+              placeholder: "FREQ=WEEKLY;BYDAY=TU",
+              description: {
+                nl: "Elke dinsdag: FREQ=WEEKLY;BYDAY=TU. Elke 1e en 3e dinsdag en laatste zaterdag van de maand: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Om de maand: voeg vaste maanden toe, zoals ;BYMONTH=1,3,5,7,9,11. Dagen: MO, TU, WE, TH, FR, SA, SU.",
+                en: "Every Tuesday: FREQ=WEEKLY;BYDAY=TU. Every 1st and 3rd Tuesday and last Saturday of the month: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Every other month: add fixed months, like ;BYMONTH=1,3,5,7,9,11. Days: MO, TU, WE, TH, FR, SA, SU.",
+              },
+            },
+          },
+          {
+            name: "startTime",
+            type: "text",
+            label: { nl: "Begintijd", en: "Start time" },
+            required: true,
+            validate: time,
+            admin: { width: "20%", placeholder: "10:00" },
+          },
+          {
+            name: "endTime",
+            type: "text",
+            label: { nl: "Eindtijd", en: "End time" },
+            required: true,
+            validate: endTime,
+            admin: { width: "20%", placeholder: "16:00" },
+          },
+        ],
+      },
+    ],
+  },
+  openingTimesPreview,
+  {
+    name: "closedText",
+    type: "textarea",
+    label: { nl: "Wanneer gesloten", en: "When closed" },
+    localized: true,
+    admin: {
+      description: {
+        nl: "Alleen de tekst op de website. Vul hieronder in wanneer ze echt gesloten zijn.",
+        en: "Only the text on the website. Fill in below when they're actually closed.",
+      },
+    },
+  },
+  {
+    name: "closedDuring",
+    type: "group",
+    label: { nl: "Gesloten tijdens", en: "Closed during" },
+    admin: {
+      description: {
+        nl: "Op officiële feestdagen en oudejaarsdag zijn ze altijd gesloten, behalve op extra data.",
+        en: "They're always closed on public holidays and New Year's Eve, except on extra dates.",
+      },
+    },
+    fields: [
+      {
+        type: "row",
+        fields: [
+          checkbox("autumnHolidays", "Herfstvakantie", "Autumn holidays"),
+          checkbox("christmasHolidays", "Kerstvakantie", "Christmas holidays"),
+          checkbox("springHolidays", "Voorjaarsvakantie", "Spring holidays"),
+        ],
+      },
+      {
+        type: "row",
+        fields: [
+          checkbox("mayHolidays", "Meivakantie", "May holidays"),
+          checkbox("summerHolidays", "Zomervakantie", "Summer holidays"),
+          checkbox("ramadan", "Ramadan", "Ramadan"),
+        ],
+      },
+    ],
+  },
+  {
+    name: "closedPeriods",
+    type: "array",
+    label: { nl: "Andere gesloten periodes", en: "Other closed periods" },
+    labels: {
+      singular: { nl: "Periode", en: "Period" },
+      plural: { nl: "Periodes", en: "Periods" },
+    },
+    fields: [
+      {
+        type: "row",
+        fields: [
+          {
+            name: "from",
+            type: "date",
+            label: { nl: "Eerste dag", en: "First day" },
+            required: true,
+            admin: dayOnly,
+          },
+          {
+            name: "until",
+            type: "date",
+            label: { nl: "Laatste dag", en: "Last day" },
+            validate: notBefore("from"),
+            admin: {
+              ...dayOnly,
+              description: {
+                nl: "Leeg laten voor één dag",
+                en: "Leave empty for a single day",
+              },
+            },
+          },
+        ],
+      },
+      {
+        name: "yearly",
+        type: "checkbox",
+        label: { nl: "Elk jaar", en: "Every year" },
+        defaultValue: false,
+      },
+    ],
+  },
+  {
+    name: "extraDates",
+    type: "array",
+    label: { nl: "Extra data", en: "Extra dates" },
+    labels: {
+      singular: { nl: "Extra datum", en: "Extra date" },
+      plural: { nl: "Extra data", en: "Extra dates" },
+    },
+    admin: {
+      description: {
+        nl: "Dagen waarop ze ook open zijn, met de tijden van de eerste openingstijd. Gaan voor op sluitingen.",
+        en: "Days on which they're also open, at the times of the first opening time. These win from closures.",
+      },
+    },
+    fields: [
+      {
+        name: "date",
+        type: "date",
+        label: { nl: "Datum", en: "Date" },
+        required: true,
+        admin: dayOnly,
+      },
+    ],
+  },
+];
+
+export const activePeriodFields: Field[] = [
+  {
+    name: "startDate",
+    type: "date",
+    label: { nl: "Start op", en: "Starts on" },
+    admin: {
+      ...dayOnly,
+      position: "sidebar",
+      description: {
+        nl: "Alleen voor een geplande start. Tot dan staat het Repair Café niet op de website.",
+        en: "Only for a planned start. Until then the Repair Café isn't on the website.",
+      },
+    },
+  },
+  {
+    name: "endDate",
+    type: "date",
+    label: { nl: "Laatste dag", en: "Last day" },
+    validate: notBefore("startDate"),
+    admin: {
+      ...dayOnly,
+      position: "sidebar",
+      description: {
+        nl: "Alleen als ze stoppen. Daarna staat het Repair Café niet meer op de website.",
+        en: "Only when they stop. After that the Repair Café is no longer on the website.",
+      },
+    },
+  },
+];

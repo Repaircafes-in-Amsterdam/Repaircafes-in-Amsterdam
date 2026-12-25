@@ -1,4 +1,5 @@
-import { RC } from "@/app/types";
+import type { Cafe } from "@/cms/payload-types";
+import { getFullAddress } from "@/app/utils/getAddress";
 import lowerCaseFirst from "@/app/utils/lowerCaseFirst";
 import { Organization, WithContext } from "schema-dts";
 
@@ -6,7 +7,7 @@ import { Organization, WithContext } from "schema-dts";
 type CafeTranslator = (key: string, values?: Record<string, string>) => string;
 
 export default function getCafeJsonLd(
-  rc: RC,
+  rc: Cafe,
   openingTimes: string,
   t: CafeTranslator,
 ): WithContext<Organization> {
@@ -18,13 +19,13 @@ export default function getCafeJsonLd(
       district: rc.district,
       openingTimes: lowerCaseFirst(openingTimes),
     }),
-    email: rc.email,
+    email: rc.email || undefined,
     address: {
       "@type": "PostalAddress",
-      streetAddress: rc.address + ", Amsterdam",
+      streetAddress: getFullAddress(rc),
       addressLocality: rc.district,
       addressCountry: "NL",
     },
-    ...(rc.links?.orgPage ? { url: rc.links?.orgPage } : {}),
+    ...(rc.orgPage ? { url: rc.orgPage } : {}),
   };
 }

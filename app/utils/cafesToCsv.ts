@@ -1,115 +1,65 @@
 import { stringify } from "csv-stringify/sync";
-import { ApiCafe } from "@/app/types";
 import { LOCALES } from "@/app/constants";
+import type { Cafe } from "@/cms/payload-types";
 
-type FieldInfo =
-  | { kind: "scalar" | "coordinate" | "array" }
-  | { kind: "multilingual" }
-  | { kind: "object"; keys: string[] };
+/** A Repair Café in one language, with its opening times as text. */
+export type CsvCafe = Cafe & { open: string };
 
-// classify a field purely by its runtime shape, so new RC fields need no code changes here
-function classifyValue(field: string, value: unknown): FieldInfo {
-  if (Array.isArray(value)) {
-    return { kind: field === "coordinate" ? "coordinate" : "array" };
-  }
-  if (value !== null && typeof value === "object") {
-    const keys = Object.keys(value as Record<string, unknown>);
-    const isMultilingual =
-      keys.length > 0 &&
-      keys.every((key) => (LOCALES as readonly string[]).includes(key));
-    return isMultilingual
-      ? { kind: "multilingual" }
-      : { kind: "object", keys: [...keys].sort() };
-  }
-  return { kind: "scalar" };
-}
+type Column = [name: string, getValue: (cafe: CsvCafe) => unknown];
 
-// scan every cafe to determine, per field, its shape and (for object fields) the union of keys seen
-function collectFields(cafes: ApiCafe[]) {
-  const fieldOrder: string[] = [];
-  const fields = new Map<string, FieldInfo>();
+const lines = (cafe: Cafe, field: "rrule" | "startTime" | "endTime") =>
+  cafe.openingTimes.map((openingTime) => openingTime[field]).join("\n");
 
-  for (const cafe of cafes) {
-    for (const [field, value] of Object.entries(cafe)) {
-      if (value === undefined) continue;
+// A fixed list, so a new field in the CMS never ends up in public by accident
+const COLUMNS: Column[] = [
+  ["name", ({ name }) => name],
+  ["slug", ({ slug }) => slug],
+  ["address", ({ address }) => address],
+  ["postcode", ({ postcode }) => postcode],
+  ["city", ({ city }) => city],
+  ["district", ({ district }) => district],
+  ["latitude", ({ latitude }) => latitude],
+  ["longitude", ({ longitude }) => longitude],
+  // One line per opening time, in the same order
+  ["rrule", (cafe) => lines(cafe, "rrule")],
+  ["startTime", (cafe) => lines(cafe, "startTime")],
+  ["endTime", (cafe) => lines(cafe, "endTime")],
+  ["email", ({ email }) => email],
+  ["website", ({ website }) => website],
+  ["orgPage", ({ orgPage }) => orgPage],
+  ["instagram", ({ instagram }) => instagram],
+  ["facebook", ({ facebook }) => facebook],
+  ["verified", ({ verified }) => String(!!verified)],
+];
 
-      if (!fields.has(field)) fieldOrder.push(field);
+const TRANSLATED_COLUMNS: Column[] = [
+  ["open", ({ open }) => open],
+  ["closed", ({ closedText }) => closedText],
+  ["doRepair", ({ doRepair }) => doRepair],
+  ["dontRepair", ({ dontRepair }) => dontRepair],
+  ["moreInfo", ({ moreInfo }) => moreInfo],
+];
 
-      const info = classifyValue(field, value);
-      const existing = fields.get(field);
-
-      if (existing?.kind === "object" && info.kind === "object") {
-        // merge the keys of two object fields, so we can derive a superset of columns for CSV export
-        fields.set(field, {
-          kind: "object",
-          keys: [...new Set([...existing.keys, ...info.keys])].sort(),
-        });
-      } else if (!existing) {
-        fields.set(field, info);
-      }
-    }
-  }
-
-  return { fieldOrder, fields };
-}
-
+/**
+ * @param cafes The same Repair Cafés in every language
+ * @param lang Only this language, otherwise there's a column per language, like open_nl and open_en
+ */
 export function cafesToCsv(
-  cafes: ApiCafe[],
-  options?: { lang?: string | null },
-) {
-  // only use the requested language if it's one we actually support
-  const lang =
-    options?.lang && (LOCALES as readonly string[]).includes(options.lang)
-      ? options.lang
-      : undefined;
-
-  const { fieldOrder, fields } = collectFields(cafes);
-
-  const columns = fieldOrder.flatMap((field) => {
-    const info = fields.get(field)!;
-    if (info.kind === "multilingual") {
-      // if a specific language was requested, only include that column; otherwise include all locales with the field name suffixed by the locale code
-      return lang ? [field] : LOCALES.map((locale) => `${field}_${locale}`);
-    }
-    if (info.kind === "object") {
-      return info.keys.map((key) => `${field}_${key}`);
-    }
-    return [field];
+  cafes: Record<string, CsvCafe[]>,
+  lang?: string | null,
+): string {
+  const locales = lang && LOCALES.includes(lang) ? [lang] : LOCALES;
+  const rows = cafes[locales[0]].map((cafe) => {
+    const translations = locales.map((locale) => ({
+      suffix: locales.length > 1 ? `_${locale}` : "",
+      cafe: cafes[locale].find(({ id }) => id === cafe.id) ?? cafe,
+    }));
+    return Object.fromEntries([
+      ...COLUMNS.map(([name, getValue]) => [name, getValue(cafe)]),
+      ...TRANSLATED_COLUMNS.flatMap(([name, getValue]) =>
+        translations.map(({ suffix, cafe }) => [name + suffix, getValue(cafe)]),
+      ),
+    ]);
   });
-
-  const rows = cafes.map((cafe) => {
-    const row: Record<string, string> = {};
-    const cafeRecord = cafe as unknown as Record<string, unknown>;
-
-    for (const field of fieldOrder) {
-      const info = fields.get(field)!;
-      const value = cafeRecord[field];
-
-      if (info.kind === "coordinate") {
-        row[field] = Array.isArray(value) ? value.join(",") : "";
-      } else if (info.kind === "array") {
-        row[field] = Array.isArray(value) ? value.join("\n") : "";
-      } else if (info.kind === "multilingual") {
-        const dict = (value as Record<string, string>) ?? {};
-        if (lang) {
-          row[field] = dict[lang] ?? "";
-        } else {
-          for (const locale of LOCALES) {
-            row[`${field}_${locale}`] = dict[locale] ?? "";
-          }
-        }
-      } else if (info.kind === "object") {
-        const dict = (value as Record<string, string>) ?? {};
-        for (const key of info.keys) {
-          row[`${field}_${key}`] = dict[key] ?? "";
-        }
-      } else {
-        row[field] = value === undefined || value === null ? "" : String(value);
-      }
-    }
-
-    return row;
-  });
-
-  return stringify(rows, { header: true, columns });
+  return stringify(rows, { header: true });
 }

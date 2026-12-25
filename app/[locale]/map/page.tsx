@@ -5,6 +5,9 @@ import getMapData from "@/app/utils/getMapData";
 import ClientPage from "./page.client";
 import { getTranslations } from "next-intl/server";
 
+// Cafés can start or stop on a date, so make this page again every hour
+export const revalidate = 3600;
+
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
@@ -28,7 +31,7 @@ export default async function Page(props: {
 
   const { locale } = params;
 
-  const mapData = await getMapData();
+  const mapData = await getMapData(locale);
   return (
     <>
       <Suspense>

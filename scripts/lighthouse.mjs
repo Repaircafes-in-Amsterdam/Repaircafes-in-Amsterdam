@@ -68,10 +68,13 @@ if (!local) {
     .replace(/^-|-$/g, "");
 }
 
-const cafes = JSON.parse(fs.readFileSync("data/data/cafes.json", "utf8"));
+// The local build has the made-up cafés of cms/sample-data
+const cafe = local
+  ? "bibliotheek-fictie"
+  : JSON.parse(fs.readFileSync("data/data/cafes.json", "utf8"))[0].slug;
 const pages = args.pages
   ? args.pages.split(",")
-  : ["/", "/map", "/events", "/repaircafes", `/cafe/${cafes[0].slug}`];
+  : ["/", "/map", "/events", "/repaircafes", `/cafe/${cafe}`];
 
 // The numbers PageSpeed Insights shows at the top, lower is better except for the score.
 const METRICS = [
@@ -209,6 +212,8 @@ async function startServer() {
     // No analytics for measurements. Next.js doesn't let .env.local override a variable
     // that's already set, so the empty key turns PostHog off.
     NEXT_PUBLIC_POSTHOG_KEY: "",
+    // Always measure the same made-up data (cms/sample-data), also when .env.local has a database.
+    DATABASE_URL: "",
   };
   if (!args["skip-build"]) {
     console.log("Building the site…");

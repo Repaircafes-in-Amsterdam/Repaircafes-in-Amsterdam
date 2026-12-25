@@ -60,6 +60,9 @@ const cafes = readData("cafes");
 const { default: getOpeningTimes } = await importFromSite(
   "app/utils/getOpeningTimes.ts",
 );
+const { default: convertSchedule } = await importFromSite(
+  "cms/import/convertSchedule.ts",
+);
 const { default: parseRRule } = await importFromSite("app/utils/parseRRule.ts");
 const t = createTranslator({
   locale: "nl",
@@ -431,22 +434,15 @@ async function checkOrgList() {
 }
 
 async function checkAgenda() {
-  const { default: getEvents } = await importFromSite(
-    "app/actions/getEvents.ts",
-  );
-  const events = await getEvents({
-    numMonths: MONTHS_AHEAD,
-    debug: true,
-    locale: "nl",
-  });
-  const bySlug = Map.groupBy(
-    events.filter((event) => !event.festival),
-    (event) => event.slug,
-  );
-  const day = (event) => event.date.slice(0, 10);
+  const { getOpenings } = await importFromSite("cms/utils/openingDays.ts");
+  const day = ({ date }) => date.toString();
 
   for (const cafe of cafes) {
-    const all = bySlug.get(cafe.slug) ?? [];
+    const all = getOpenings(
+      convertSchedule(cafe),
+      today,
+      today.add({ months: MONTHS_AHEAD }),
+    ).sort((a, b) => Temporal.PlainDate.compare(a.date, b.date));
     const open = all.filter((event) => !event.closedCause);
     if (!open.length) {
       const causes = [...new Set(all.map((event) => event.closedCause))].join(
@@ -579,51 +575,6 @@ function checkData() {
   }
 }
 
-// Is the last update of the data published?
-async function checkLive() {
-  const url = `${SITE}/api/cafes.json`;
-  const response = await request(url);
-  try {
-    const live = new Map(
-      JSON.parse(response.html).map((cafe) => [cafe.slug, cafe]),
-    );
-    for (const cafe of cafes) {
-      const other = live.get(cafe.slug);
-      const fields = [
-        "address",
-        "rrule",
-        "startTime",
-        "endTime",
-        "closedRanges",
-        "exceptions",
-        "closed",
-        "links",
-        "socials",
-      ];
-      const changed = other
-        ? fields.filter(
-            (field) =>
-              JSON.stringify(other[field]) !== JSON.stringify(cafe[field]),
-          )
-        : ["everything"];
-      if (changed.length)
-        add(
-          cafe,
-          "data",
-          `live|${changed}`,
-          `The live website differs from cafes.json: ${changed.join(", ")}`,
-        );
-    }
-  } catch {
-    add(
-      null,
-      "problem",
-      "live",
-      `Can't read our own API (${response.error ?? response.status}): ${url}`,
-    );
-  }
-}
-
 // --- Report ---
 
 function writeReport() {
@@ -681,7 +632,7 @@ function writeReport() {
       "",
       `## ${cafe.name}`,
       "",
-      `${cafe.address} · ${getOpeningTimes(cafe, t, "nl")
+      `${cafe.address} · ${getOpeningTimes(convertSchedule(cafe), t, "nl")
         .map(({ days, time }) => `${days} ${time}`)
         .join(" · ")}`,
       "",
@@ -727,7 +678,7 @@ if (args.link) {
 }
 
 checkData();
-await Promise.all([checkAgenda(), checkLinks(), checkOrgList(), checkLive()]);
+await Promise.all([checkAgenda(), checkLinks(), checkOrgList()]);
 writeReport();
 // Vite keeps the process alive
 process.exit(0);
