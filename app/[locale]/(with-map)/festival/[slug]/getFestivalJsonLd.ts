@@ -1,7 +1,7 @@
 import type { Festival } from "@/cms/payload-types";
 import getDateTime from "@/app/utils/getDateTime";
 import { toDay } from "@/cms/utils/today";
-import { getAddressText } from "@/app/utils/getAddress";
+import { getFullAddress } from "@/app/utils/getAddress";
 import { Event, WithContext } from "schema-dts";
 
 function getTime(partialTime: string): string {
@@ -40,7 +40,7 @@ export default function getFestivalJsonLd(
       name: festival.location,
       address: {
         "@type": "PostalAddress",
-        streetAddress: getAddressText(festival),
+        streetAddress: getFullAddress(festival),
         addressLocality: festival.district,
         addressCountry: "NL",
       },

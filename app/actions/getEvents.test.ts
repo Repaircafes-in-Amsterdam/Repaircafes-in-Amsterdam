@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Event, RC } from "@/app/types";
-import type { Festival } from "@/cms/payload-types";
-import createTestRC from "@/app/utils/createTestRC";
+import type { Cafe, Festival } from "@/cms/payload-types";
+import createTestCafe from "@/app/utils/createTestCafe";
 import { TIME_ZONE } from "../constants";
 import createTestFestival from "../utils/createTestFestival";
 
@@ -28,21 +27,11 @@ function restoreProcessTimeZone() {
 async function loadGetEvents({
   cafes,
   festivals = [],
-  closedCauseBySlug = {},
 }: {
-  cafes: RC[];
+  cafes: Cafe[];
   festivals?: Festival[];
-  closedCauseBySlug?: Record<string, string>;
 }) {
   vi.resetModules();
-
-  const isClosed = vi.fn((event: Event, rc?: RC) => {
-    if (!rc) {
-      throw new Error("Expected getEvents to forward rc to isClosed");
-    }
-
-    return closedCauseBySlug[event.slug] ?? "";
-  });
 
   vi.doMock("@/app/data/cafes", () => ({
     getCafes: async () => cafes,
@@ -51,16 +40,10 @@ async function loadGetEvents({
   vi.doMock("@/app/data/festivals", () => ({
     getFestivals: async () => festivals,
   }));
-  vi.doMock("@/app/utils/isClosed", () => ({
-    default: isClosed,
-  }));
 
   const getEventsModule: GetEventsModule = await import("./getEvents");
 
-  return {
-    getEvents: getEventsModule.default,
-    isClosed,
-  };
+  return { getEvents: getEventsModule.default };
 }
 
 afterEach(() => {
@@ -70,20 +53,19 @@ afterEach(() => {
   vi.resetModules();
   vi.doUnmock("@/app/data/cafes");
   vi.doUnmock("@/app/data/festivals");
-  vi.doUnmock("@/app/utils/isClosed");
 });
 
 describe("getEvents", () => {
   it("gets events based on their recurrence rules,", async () => {
     setAmsterdamTime("2025-01-29 11:00");
 
-    const recurringCafe = createTestRC({
+    const recurringCafe = createTestCafe({
       name: "Monday Cafe",
       slug: "monday-cafe",
       district: "Centrum",
-      rrule: ["FREQ=WEEKLY;BYDAY=MO"],
-      startTime: ["13:30"],
-      endTime: ["15:00"],
+      openingTimes: [
+        { rrule: "FREQ=WEEKLY;BYDAY=MO", startTime: "13:30", endTime: "15:00" },
+      ],
     });
 
     const { getEvents } = await loadGetEvents({
@@ -113,13 +95,17 @@ describe("getEvents", () => {
   it("includes the current occurrence when an event has already started but not finished", async () => {
     setAmsterdamTime("2025-02-03 14:30");
 
-    const recurringCafe = createTestRC({
+    const recurringCafe = createTestCafe({
       name: "Monday Cafe",
       slug: "monday-cafe",
       district: "Centrum",
-      rrule: ["FREQ=MONTHLY;BYDAY=1MO;INTERVAL=1"],
-      startTime: ["13:00"],
-      endTime: ["15:00"],
+      openingTimes: [
+        {
+          rrule: "FREQ=MONTHLY;BYDAY=1MO;INTERVAL=1",
+          startTime: "13:00",
+          endTime: "15:00",
+        },
+      ],
     });
 
     const { getEvents } = await loadGetEvents({
@@ -146,13 +132,17 @@ describe("getEvents", () => {
   it("excludes the occurrence that just finished", async () => {
     setAmsterdamTime("2025-02-03 15:00");
 
-    const recurringCafe = createTestRC({
+    const recurringCafe = createTestCafe({
       name: "Monday Cafe",
       slug: "monday-cafe",
       district: "Centrum",
-      rrule: ["FREQ=MONTHLY;BYDAY=1MO;INTERVAL=1"],
-      startTime: ["13:00"],
-      endTime: ["15:00"],
+      openingTimes: [
+        {
+          rrule: "FREQ=MONTHLY;BYDAY=1MO;INTERVAL=1",
+          startTime: "13:00",
+          endTime: "15:00",
+        },
+      ],
     });
 
     const { getEvents } = await loadGetEvents({
@@ -175,13 +165,13 @@ describe("getEvents", () => {
   it("keeps the same Amsterdam start time across the daylight saving transition", async () => {
     setAmsterdamTime("2025-03-28 12:00");
 
-    const recurringCafe = createTestRC({
+    const recurringCafe = createTestCafe({
       name: "Saturday Cafe",
       slug: "saturday-cafe",
       district: "Centrum",
-      rrule: ["FREQ=WEEKLY;BYDAY=SA"],
-      startTime: ["13:00"],
-      endTime: ["15:00"],
+      openingTimes: [
+        { rrule: "FREQ=WEEKLY;BYDAY=SA", startTime: "13:00", endTime: "15:00" },
+      ],
     });
 
     const { getEvents } = await loadGetEvents({
@@ -217,13 +207,13 @@ describe("getEvents", () => {
     process.env.TZ = "UTC";
     setAmsterdamTime("2025-03-28 12:00");
 
-    const recurringCafe = createTestRC({
+    const recurringCafe = createTestCafe({
       name: "Saturday Cafe",
       slug: "saturday-cafe",
       district: "Centrum",
-      rrule: ["FREQ=WEEKLY;BYDAY=SA"],
-      startTime: ["13:00"],
-      endTime: ["15:00"],
+      openingTimes: [
+        { rrule: "FREQ=WEEKLY;BYDAY=SA", startTime: "13:00", endTime: "15:00" },
+      ],
     });
 
     const { getEvents } = await loadGetEvents({
@@ -244,13 +234,17 @@ describe("getEvents", () => {
   });
 
   it("handles near-closing monthly events correctly both outside and during daylight saving time", async () => {
-    const recurringCafe = createTestRC({
+    const recurringCafe = createTestCafe({
       name: "First Monday Cafe",
       slug: "first-monday-cafe",
       district: "Centrum",
-      rrule: ["FREQ=MONTHLY;BYDAY=1MO;INTERVAL=1"],
-      startTime: ["13:00"],
-      endTime: ["15:00"],
+      openingTimes: [
+        {
+          rrule: "FREQ=MONTHLY;BYDAY=1MO;INTERVAL=1",
+          startTime: "13:00",
+          endTime: "15:00",
+        },
+      ],
     });
 
     setAmsterdamTime("2025-02-03 14:30");
@@ -283,22 +277,22 @@ describe("getEvents", () => {
   it("filters by slug, keeps exception dates, and excludes festivals", async () => {
     setAmsterdamTime("2025-01-01 10:00");
 
-    const selectedCafe = createTestRC({
+    const selectedCafe = createTestCafe({
       name: "Selected",
       slug: "selected-cafe",
       district: "West",
-      rrule: ["FREQ=WEEKLY;BYDAY=WE"],
-      startTime: ["18:00"],
-      endTime: ["20:00"],
-      exceptions: ["2025-01-09"],
+      openingTimes: [
+        { rrule: "FREQ=WEEKLY;BYDAY=WE", startTime: "18:00", endTime: "20:00" },
+      ],
+      extraDates: [{ date: "2025-01-09T12:00:00.000Z" }],
     });
-    const otherCafe = createTestRC({
+    const otherCafe = createTestCafe({
       name: "Other",
       slug: "other-cafe",
       district: "Noord",
-      rrule: ["FREQ=WEEKLY;BYDAY=FR"],
-      startTime: ["19:00"],
-      endTime: ["21:00"],
+      openingTimes: [
+        { rrule: "FREQ=WEEKLY;BYDAY=FR", startTime: "19:00", endTime: "21:00" },
+      ],
     });
 
     const { getEvents } = await loadGetEvents({
@@ -328,11 +322,15 @@ describe("getEvents", () => {
 
     const { getEvents } = await loadGetEvents({
       cafes: [
-        createTestRC({
+        createTestCafe({
           slug: "cafe",
-          rrule: ["FREQ=WEEKLY;BYDAY=WE"],
-          startTime: ["18:00"],
-          endTime: ["20:00"],
+          openingTimes: [
+            {
+              rrule: "FREQ=WEEKLY;BYDAY=WE",
+              startTime: "18:00",
+              endTime: "20:00",
+            },
+          ],
         }),
       ],
       festivals: [
@@ -357,24 +355,24 @@ describe("getEvents", () => {
   it("omits closed events unless debug is enabled", async () => {
     setAmsterdamTime("2025-01-01 10:00");
 
-    const openCafe = createTestRC({
+    const openCafe = createTestCafe({
       slug: "open-cafe",
-      rrule: ["FREQ=WEEKLY;BYDAY=WE"],
-      startTime: ["18:00"],
-      endTime: ["20:00"],
+      openingTimes: [
+        { rrule: "FREQ=WEEKLY;BYDAY=WE", startTime: "18:00", endTime: "20:00" },
+      ],
     });
-    const closedCafe = createTestRC({
+    const closedCafe = createTestCafe({
       slug: "closed-cafe",
-      rrule: ["FREQ=WEEKLY;BYDAY=WE"],
-      startTime: ["18:00"],
-      endTime: ["20:00"],
+      closedPeriods: [
+        { from: "2025-01-01T12:00:00.000Z", until: "2025-02-28T12:00:00.000Z" },
+      ],
+      openingTimes: [
+        { rrule: "FREQ=WEEKLY;BYDAY=WE", startTime: "18:00", endTime: "20:00" },
+      ],
     });
 
-    const { getEvents, isClosed } = await loadGetEvents({
+    const { getEvents } = await loadGetEvents({
       cafes: [openCafe, closedCafe],
-      closedCauseBySlug: {
-        "closed-cafe": "Closed for maintenance",
-      },
     });
 
     const visibleEvents = await getEvents({ locale: "en" });
@@ -385,7 +383,6 @@ describe("getEvents", () => {
     );
     expect(
       debugEvents.find((event) => event.slug === "closed-cafe")?.closedCause,
-    ).toBe("Closed for maintenance");
-    expect(isClosed).toHaveBeenCalled();
+    ).toBe("gesloten op: 2025-01-01 t/m 2025-02-28");
   });
 });

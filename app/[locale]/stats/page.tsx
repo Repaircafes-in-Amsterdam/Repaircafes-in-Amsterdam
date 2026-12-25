@@ -54,7 +54,7 @@ export default async function Page(props: {
   });
   const eventsByDate = groupBy(events, (event: Event) => event.dateString);
   const numDaysWithEvents = Object.keys(eventsByDate).length;
-  const cafes = await getCafes();
+  const cafes = await getCafes(locale);
   const cafeStats = getCafesStats(cafes);
   const createBuckets = (
     buckets: BucketCount<string>[],

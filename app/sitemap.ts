@@ -5,7 +5,7 @@ import { BASE_URL } from "./constants";
 import { routing } from "@/i18n/routing";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const cafes = await getCafes();
+  const cafes = await getCafes(routing.defaultLocale);
   const festivals = await getFestivals(routing.defaultLocale);
   return (
     [
@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
       ...cafes.map((rc) => ({
         url: `cafe/${rc.slug}`,
-        lastModified: new Date(),
+        lastModified: new Date(rc.updatedAt),
         changeFrequency: "monthly",
         priority: 0.9,
       })),

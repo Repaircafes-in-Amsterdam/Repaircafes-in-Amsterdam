@@ -6,13 +6,13 @@ import config from "@payload-config";
 import { GoogleSpreadsheet } from "google-spreadsheet";
 import { getPayload } from "payload";
 import slugify from "slugify";
-import type { RC } from "@/app/types";
 import cafesData from "../../data/data/cafes.json";
 import manualMapData from "../../data/data/manual-map-data.json";
 import mapData from "../../data/data/map-data.json";
 import getAuth from "../../data/getAuth.mjs";
 import convertCafe, { type CafeRow } from "./convertCafe";
 import convertSchedule from "./convertSchedule";
+import type { SheetCafe } from "./types";
 
 const SPREADSHEET = "1LYn_GX0iwo5IaJCk8wada3FjbwI_gpUprs9prWp0pIQ";
 const DATA_SHEET_ID = 0;
@@ -20,7 +20,7 @@ const DATA_SHEET_ID = 0;
 type ConvertedCafe = ReturnType<typeof convertCafe>;
 
 const currentCafes = new Map(
-  (cafesData as RC[]).map((cafe) => [cafe.name, cafe]),
+  (cafesData as SheetCafe[]).map((cafe) => [cafe.name, cafe]),
 );
 
 function getCoordinate({ address, orgPage }: ConvertedCafe["data"]) {
@@ -34,7 +34,7 @@ function getCoordinate({ address, orgPage }: ConvertedCafe["data"]) {
 }
 
 /** The public fields that differ from what's on the website now. */
-function findDifferences({ data, texts }: ConvertedCafe, current: RC) {
+function findDifferences({ data, texts }: ConvertedCafe, current: SheetCafe) {
   const { openingTimes, closedDuring, closedPeriods, extraDates } = data;
   const padded = (times: string[]) =>
     times.map((time) => time.padStart(5, "0"));

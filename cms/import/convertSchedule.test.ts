@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { Event, RC } from "@/app/types";
-import isClosed from "@/app/utils/isClosed";
 import { getOccurrences } from "@/app/utils/recurrenceRules";
 import cafes from "@/data/data/cafes.json";
 import { getOpeningDays } from "../utils/openingDays";
 import convertSchedule, { convertClosedRange } from "./convertSchedule";
+import isClosed from "./isClosed";
+import type { SheetCafe } from "./types";
 
 const range = (from: string, until: string | null, yearly: boolean) => ({
   from: `${from}T12:00:00.000Z`,
@@ -34,15 +34,15 @@ describe("convertClosedRange", () => {
   );
 });
 
-// How the website does it now, see getEvents
+// How the website did it with the spreadsheet
 function getCurrentOpeningDays(
-  cafe: RC,
+  cafe: SheetCafe,
   firstDay: Temporal.PlainDate,
   lastDay: Temporal.PlainDate,
 ) {
   const regular = cafe.rrule
     .flatMap((rule) => getOccurrences(rule, firstDay, lastDay))
-    .filter((date) => !isClosed({ date: date.toString() } as Event, cafe));
+    .filter((date) => !isClosed(date, cafe));
   const extra = cafe.exceptions
     .map((day) => Temporal.PlainDate.from(day))
     .filter(
@@ -54,7 +54,7 @@ function getCurrentOpeningDays(
 }
 
 describe("the converted Repair Cafés", () => {
-  it.each((cafes as RC[]).map((cafe) => [cafe.name, cafe] as const))(
+  it.each((cafes as SheetCafe[]).map((cafe) => [cafe.name, cafe] as const))(
     "%s keeps its opening days",
     (_name, cafe) => {
       const firstDay = Temporal.PlainDate.from("2024-01-01");

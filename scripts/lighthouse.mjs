@@ -68,10 +68,13 @@ if (!local) {
     .replace(/^-|-$/g, "");
 }
 
-const cafes = JSON.parse(fs.readFileSync("data/data/cafes.json", "utf8"));
+// The local build has the made-up cafés of cms/sample-data
+const cafe = local
+  ? "bibliotheek-fictie"
+  : JSON.parse(fs.readFileSync("data/data/cafes.json", "utf8"))[0].slug;
 const pages = args.pages
   ? args.pages.split(",")
-  : ["/", "/map", "/events", "/repaircafes", `/cafe/${cafes[0].slug}`];
+  : ["/", "/map", "/events", "/repaircafes", `/cafe/${cafe}`];
 
 // The numbers PageSpeed Insights shows at the top, lower is better except for the score.
 const METRICS = [

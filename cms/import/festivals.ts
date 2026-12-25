@@ -2,23 +2,9 @@
 // Skips festivals that are already in the CMS, so it never overwrites edits.
 import config from "@payload-config";
 import { getPayload } from "payload";
-import type { MultilingualData } from "@/app/types";
 import type { Festival } from "../payload-types";
 import data from "../../data/data/festivals.json";
-
-// What the spreadsheet has
-type SheetFestival = {
-  name: string;
-  slug: string;
-  district: string;
-  location: string;
-  address: string;
-  dates: string[];
-  startTime: string;
-  endTime: string;
-  link: string;
-  description: MultilingualData;
-};
+import type { SheetFestival } from "./types";
 
 const payload = await getPayload({ config });
 const festivals = data as SheetFestival[];
