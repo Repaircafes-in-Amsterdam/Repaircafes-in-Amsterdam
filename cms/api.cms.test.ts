@@ -1,7 +1,7 @@
 // Checks what visitors can get from the API, against a real database. Run with `npm run test:cms`.
 import config from "@payload-config";
 import { getPayload, handleEndpoints, type Payload } from "payload";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Cafe } from "./payload-types";
 import { getToday } from "./utils/today";
 
@@ -197,5 +197,43 @@ describe("community managers", () => {
     const { docs } = JSON.parse(body);
     expect(docs).toHaveLength(3);
     for (const cafe of docs) expect(cafe.internal.notes).toContain(SECRET);
+  });
+});
+
+describe("looking up an address", () => {
+  const paths = [
+    "/cafes/lookup-address?address=Balistraat+48",
+    "/cafes/lookup-org-page?link=https://www.repaircafe.org/cafe/diemen",
+  ];
+
+  it.each(paths)("isn't possible for visitors: %s", async (path) => {
+    const fetch = vi.spyOn(globalThis, "fetch");
+    expect((await get(path)).status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
+    fetch.mockRestore();
+  });
+
+  it("works for community managers", async () => {
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (url) =>
+        // No results, from either of them
+        Response.json(
+          String(url).includes("pdok") ? { response: { docs: [] } } : [],
+        ),
+      );
+    const [address, orgPage] = await Promise.all(
+      paths.map((path) => get(path, managerToken)),
+    );
+    const invalid = await get("/cafes/lookup-org-page?link=x", managerToken);
+    fetch.mockRejectedValue(new Error("Offline"));
+    const failed = await get(paths[0], managerToken);
+    fetch.mockRestore();
+
+    expect(address.status).toBe(200);
+    expect(JSON.parse(address.body)).toEqual({ isExact: false, addresses: [] });
+    expect(orgPage.status).toBe(404);
+    expect(invalid.status).toBe(400);
+    expect(failed.status).toBe(502);
   });
 });

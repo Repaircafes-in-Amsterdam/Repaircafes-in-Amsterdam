@@ -128,6 +128,7 @@ export interface UserAuthOperations {
 export interface Cafe {
   id: number;
   name: string;
+  orgPage?: string | null;
   /**
    * Street and house number
    */
@@ -139,7 +140,6 @@ export interface Cafe {
   longitude: number;
   email?: string | null;
   website?: string | null;
-  orgPage?: string | null;
   instagram?: string | null;
   facebook?: string | null;
   doRepair?: string | null;
@@ -407,6 +407,7 @@ export interface PayloadMigration {
  */
 export interface CafesSelect<T extends boolean = true> {
   name?: T;
+  orgPage?: T;
   address?: T;
   postcode?: T;
   city?: T;
@@ -415,7 +416,6 @@ export interface CafesSelect<T extends boolean = true> {
   longitude?: T;
   email?: T;
   website?: T;
-  orgPage?: T;
   instagram?: T;
   facebook?: T;
   doRepair?: T;
