@@ -1,6 +1,6 @@
 type Address = { address: string; city: string };
 
-/** For the pages of a Repair Café or festival: most are in Amsterdam, so it only mentions other cities. */
+/** What visitors see: most are in Amsterdam, so it only mentions other cities. */
 export function getShortAddress({ address, city }: Address) {
   return city === "Amsterdam" ? address : `${address}, ${city}`;
 }
