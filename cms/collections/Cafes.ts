@@ -180,13 +180,7 @@ export const Cafes: CollectionConfig = {
   },
   admin: {
     useAsTitle: "name",
-    defaultColumns: [
-      "name",
-      "district",
-      "websiteStatus",
-      "verified",
-      "updatedAt",
-    ],
+    defaultColumns: ["name", "district", "websiteStatus", "updatedAt"],
     pagination: { defaultLimit: 100 },
   },
   defaultSort: "name",
