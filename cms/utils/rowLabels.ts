@@ -9,10 +9,7 @@ import nl from "@/messages/nl.json";
 type Value = string | null | undefined;
 
 /** Like "Elke 1e dinsdag van de maand". Undefined when it's a rule we can't describe, see parseRRule. */
-export function describeDays(
-  rrule: string,
-  language: string,
-): string | undefined {
+function describeDays(rrule: string, language: string): string | undefined {
   const locale = language === "nl" ? "nl" : "en";
   const t = createTranslator({
     locale,

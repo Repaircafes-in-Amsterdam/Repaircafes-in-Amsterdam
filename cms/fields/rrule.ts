@@ -1,7 +1,8 @@
 import type { TextFieldSingleValidation } from "payload";
+import parseRRule from "@/app/utils/parseRRule";
 import { getOccurrences, parseRule } from "@/app/utils/recurrenceRules";
 
-const FREQUENCIES = ["WEEKLY", "MONTHLY", "YEARLY"];
+const FREQUENCIES = ["WEEKLY", "MONTHLY"];
 
 // Reasons to refuse a rule, in the languages of the admin. Short, since it cuts off long ones.
 const MESSAGES = {
@@ -10,8 +11,8 @@ const MESSAGES = {
     en: "This isn't a valid RRule",
   },
   frequency: {
-    nl: "FREQ moet WEEKLY, MONTHLY of YEARLY zijn",
-    en: "FREQ must be WEEKLY, MONTHLY or YEARLY",
+    nl: "FREQ moet WEEKLY of MONTHLY zijn",
+    en: "FREQ must be WEEKLY or MONTHLY",
   },
   days: {
     nl: "Geef een dag aan, zoals BYDAY=TU",
@@ -25,6 +26,11 @@ const MESSAGES = {
   never: {
     nl: "Deze regel komt nooit voor",
     en: "This rule never happens",
+  },
+  // Valid, but visitors would only see the time, see parseRRule
+  indescribable: {
+    nl: "De website kan deze regel niet omschrijven",
+    en: "The website can't describe this rule",
   },
 };
 
@@ -41,12 +47,22 @@ export function findRRuleProblem(
     const firstDay = Temporal.PlainDate.from("2027-01-01");
     // A leap year, for the 29th of February
     const lastDay = Temporal.PlainDate.from("2028-12-31");
-    return getOccurrences(value, firstDay, lastDay).length
-      ? undefined
-      : "never";
+    if (!getOccurrences(value, firstDay, lastDay).length) return "never";
+
+    // It becomes upper case when it's saved
+    return parseRRule(value.trim().toUpperCase()) ? undefined : "indescribable";
   } catch {
     return "invalid";
   }
+}
+
+/** What's wrong with a rule, in the language of the admin. Undefined when it's right. */
+export function describeRRuleProblem(
+  value: string,
+  language: string,
+): string | undefined {
+  const problem = findRRuleProblem(value);
+  return problem && MESSAGES[problem][language === "nl" ? "nl" : "en"];
 }
 
 export const rrule: TextFieldSingleValidation = (
@@ -54,7 +70,5 @@ export const rrule: TextFieldSingleValidation = (
   { required, req: { i18n, t } },
 ) => {
   if (!value) return required ? t("validation:required") : true;
-  const problem = findRRuleProblem(value);
-  if (!problem) return true;
-  return MESSAGES[problem][i18n.language === "nl" ? "nl" : "en"];
+  return describeRRuleProblem(value, i18n.language) ?? true;
 };
