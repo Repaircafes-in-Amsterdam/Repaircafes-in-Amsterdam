@@ -2,7 +2,10 @@ import type { TextFieldSingleValidation } from "payload";
 import { describe, expect, it } from "vitest";
 import {
   endTime,
+  facebook,
   formatPostcode,
+  instagram,
+  orgPage,
   postcode,
   time,
   url,
@@ -77,9 +80,82 @@ describe("postcode", () => {
 });
 
 describe("url", () => {
-  it("only accepts web links", () => {
-    expect(url("https://example.com/a?b=c", options())).toBe(true);
-    expect(url("example.com", options())).toMatch(/https/);
-    expect(url("javascript:alert(1)", options())).toMatch(/https/);
+  it.each([
+    "https://example.com/a?b=c",
+    "http://example.com",
+    "https://www.facebook.com/profile.php?id=1",
+  ])("accepts %s", (value) => {
+    expect(url(value, options())).toBe(true);
+  });
+
+  it.each([
+    "example.com",
+    "@example",
+    "javascript:alert(1)",
+    "https://",
+    "https://example",
+    "https://example.com https://example.org",
+  ])("refuses %s", (value) => {
+    expect(url(value, options())).toMatch(/like https/);
+  });
+
+  it("can only be empty when it isn't required", () => {
+    expect(url("", options({ required: false }))).toBe(true);
+    expect(url("", options())).toBe("validation:required");
+  });
+});
+
+describe("instagram and facebook", () => {
+  it("accept pages on their own site", () => {
+    expect(instagram("https://instagram.com/example", options())).toBe(true);
+    expect(instagram("https://www.instagram.com/a.b/", options())).toBe(true);
+    expect(
+      facebook("https://www.facebook.com/profile.php?id=1", options()),
+    ).toBe(true);
+    expect(facebook("https://m.facebook.com/groups/1/", options())).toBe(true);
+  });
+
+  it.each([
+    "https://example.com/instagram.com",
+    "https://notinstagram.com/example",
+    "https://instagram.com.example.org/example",
+    "https://www.facebook.com/example",
+    "https://www.instagram.com/",
+    "instagram.com/example",
+    "@example",
+  ])("instagram refuses %s", (value) => {
+    expect(instagram(value, options())).toBe("Enter a link to Instagram");
+  });
+
+  it("facebook refuses other sites", () => {
+    expect(facebook("https://www.instagram.com/example", options())).toBe(
+      "Enter a link to Facebook",
+    );
+  });
+
+  it("can be empty", () => {
+    expect(instagram("", options({ required: false }))).toBe(true);
+  });
+});
+
+describe("orgPage", () => {
+  it.each([
+    "https://www.repaircafe.org/cafe/repair-cafe-diemen",
+    "https://www.repaircafe.org/en/cafe/repair-cafe-diemen/",
+  ])("accepts %s", (value) => {
+    expect(orgPage(value, options())).toBe(true);
+  });
+
+  it.each([
+    "https://www.repaircafe.org/",
+    "https://www.repaircafe.org/cafe/",
+    "https://example.com/cafe/repair-cafe-diemen",
+    "www.repaircafe.org/cafe/repair-cafe-diemen",
+  ])("refuses %s", (value) => {
+    expect(orgPage(value, options())).toMatch(/café's page/);
+  });
+
+  it("can be empty", () => {
+    expect(orgPage(null, options({ required: false }))).toBe(true);
   });
 });

@@ -5,6 +5,7 @@ import { slug } from "../fields/slug";
 import { endTime, time, url } from "../fields/validators";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
+import { validateDrafts } from "../hooks/validateDrafts";
 
 const revalidate = revalidatePublishedHooks("festivals");
 
@@ -30,6 +31,7 @@ export const Festivals: CollectionConfig = {
   hooks: {
     ...slugRedirectHooks,
     ...revalidate,
+    beforeValidate: [validateDrafts],
     beforeChange: [
       ...slugRedirectHooks.beforeChange,
       ...revalidate.beforeChange,
