@@ -4,6 +4,7 @@ import { button } from "./button";
 import { type ClosedDuring, getNextClosedDuring } from "../utils/openingDays";
 import { describePeriod } from "../utils/rowLabels";
 import { getToday } from "../utils/today";
+import { localizedTextarea } from "./localizedTextarea";
 import { rrule } from "./rrule";
 import { timeFields } from "./times";
 
@@ -94,18 +95,16 @@ export const openingTimesFields: Field[] = [
       },
     ],
   },
-  {
+  localizedTextarea({
     name: "closedText",
-    type: "textarea",
     label: { nl: "Wanneer gesloten", en: "When closed" },
-    localized: true,
     admin: {
       description: {
         nl: "Een simpele omschrijving voor bezoekers, bijvoorbeeld: Juli en augustus. De agenda gebruikt deze tekst niet, maar de gegevens hieronder.",
         en: "A simple description for visitors, for example: July and August. The calendar doesn't use this text, but the details below.",
       },
     },
-  },
+  }),
   {
     name: "closedDuring",
     type: "group",

@@ -25,10 +25,13 @@ vi.mock("next/cache", () => ({
 
 let payload: Payload;
 
-const createFestival = (slug: string, data: Partial<Festival> = {}) =>
-  payload.create({
+// Publishing needs both languages, so that's a second step
+const createFestival = async (slug: string, data: Partial<Festival> = {}) => {
+  const { _status = "published", ...rest } = data;
+  const { id } = await payload.create({
     collection: "festivals",
     locale: "nl",
+    draft: true,
     overrideAccess: true,
     data: {
       name: "Festival",
@@ -41,15 +44,36 @@ const createFestival = (slug: string, data: Partial<Festival> = {}) =>
       city: "Amsterdam",
       district: "Centrum",
       description: "Nederlands",
-      _status: "published",
-      ...data,
+      ...rest,
+      _status: "draft",
     },
+  });
+  return payload.update({
+    collection: "festivals",
+    id,
+    locale: "en",
+    draft: _status === "draft",
+    overrideAccess: true,
+    data: { description: "English", _status },
+  });
+};
+
+/** Straight into the database, like from before translations were required. */
+const removeTranslation = (
+  collection: "cafes" | "festivals",
+  id: number,
+  field: string,
+) =>
+  payload.db.updateOne({
+    collection,
+    id,
+    data: { [field]: { nl: "Nederlands", en: null } },
   });
 
 const update = (
   id: number,
   data: Partial<Festival>,
-  options: { locale?: "nl" | "en"; draft?: boolean } = {},
+  options: { draft?: boolean } = {},
 ) =>
   payload.update({
     collection: "festivals",
@@ -96,9 +120,9 @@ it("hides a festival that's unpublished", async () => {
 });
 
 it("shows texts in the requested language, or else in Dutch", async () => {
-  const { id } = await createFestival("one");
-  await createFestival("two");
-  await update(id, { description: "English" }, { locale: "en" });
+  await createFestival("one");
+  const { id } = await createFestival("two");
+  await removeTranslation("festivals", id, "description");
   const getText = async (slug: string, locale: string) =>
     (await getFestival(slug, locale))?.description;
   expect(await getText("one", "en")).toBe("English");
@@ -168,10 +192,12 @@ it("doesn't refresh the website for something that was never published", async (
 describe("Repair Cafés", () => {
   const SECRET = "secret-value";
 
-  const createCafe = (slug: string, data: Partial<Cafe> = {}) =>
-    payload.create({
+  const createCafe = async (slug: string, data: Partial<Cafe> = {}) => {
+    const { _status = "published", ...rest } = data;
+    const { id } = await payload.create({
       collection: "cafes",
       locale: "nl",
+      draft: true,
       overrideAccess: true,
       data: {
         name: slug,
@@ -190,15 +216,23 @@ describe("Repair Cafés", () => {
         ],
         closedText: "Nederlands",
         internal: { requests: SECRET, notes: SECRET, contact: SECRET },
-        _status: "published",
-        ...data,
+        ...rest,
+        _status: "draft",
       },
     });
-  const updateCafe = (id: number, data: Partial<Cafe>, locale?: "en") =>
+    return payload.update({
+      collection: "cafes",
+      id,
+      locale: "en",
+      draft: _status === "draft",
+      overrideAccess: true,
+      data: { closedText: "English", _status },
+    });
+  };
+  const updateCafe = (id: number, data: Partial<Cafe>) =>
     payload.update({
       collection: "cafes",
       id,
-      locale,
       overrideAccess: true,
       data: { _status: "published", ...data },
     });
@@ -235,9 +269,9 @@ describe("Repair Cafés", () => {
   });
 
   it("has texts in the requested language, or else in Dutch", async () => {
-    const { id } = await createCafe("one");
-    await createCafe("two");
-    await updateCafe(id, { closedText: "English" }, "en");
+    await createCafe("one");
+    const { id } = await createCafe("two");
+    await removeTranslation("cafes", id, "closedText");
     expect((await getCafe("one", "en"))?.closedText).toBe("English");
     expect((await getCafe("one", "nl"))?.closedText).toBe("Nederlands");
     expect((await getCafe("two", "en"))?.closedText).toBe("Nederlands");

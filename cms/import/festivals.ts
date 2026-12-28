@@ -25,6 +25,8 @@ for (const { description, dates, address, district, ...rest } of festivals) {
   const { id } = await payload.create({
     collection: "festivals",
     locale: "nl",
+    // Publishing also needs the translation below
+    draft: true,
     overrideAccess: true,
     data: {
       ...rest,
@@ -36,7 +38,7 @@ for (const { description, dates, address, district, ...rest } of festivals) {
       city: "Amsterdam",
       district: district as Festival["district"],
       description: description.nl,
-      _status: "published",
+      _status: "draft",
     },
   });
   await payload.update({

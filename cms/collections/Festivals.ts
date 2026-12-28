@@ -1,8 +1,10 @@
 import type { CollectionConfig } from "payload";
 import { manager, managerOrPublished } from "../access";
 import { addressFields } from "../fields/address";
+import { localizedTextarea } from "../fields/localizedTextarea";
 import { slug } from "../fields/slug";
 import { timeFields } from "../fields/times";
+import { translations } from "../fields/translations";
 import { url } from "../fields/validators";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
@@ -95,14 +97,12 @@ export const Festivals: CollectionConfig = {
       },
     },
     ...addressFields,
-    {
+    localizedTextarea({
       name: "description",
-      type: "textarea",
       label: { nl: "Beschrijving", en: "Description" },
-      localized: true,
       required: true,
       admin: { rows: 10 },
-    },
+    }),
     {
       name: "link",
       type: "text",
@@ -110,6 +110,7 @@ export const Festivals: CollectionConfig = {
       validate: url,
       admin: { placeholder: "https://www.voorbeeld.nl/festival" },
     },
+    translations,
     slug,
   ],
 };

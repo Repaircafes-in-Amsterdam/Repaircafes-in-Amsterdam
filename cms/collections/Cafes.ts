@@ -3,9 +3,11 @@ import { manager, managerField, managerOrOnWebsite } from "../access";
 import { addressFields } from "../fields/address";
 import { button } from "../fields/button";
 import { coordinateFields } from "../fields/coordinates";
+import { localizedTextarea } from "../fields/localizedTextarea";
 import { activePeriodFields, openingTimesFields } from "../fields/openingTimes";
 import { slug } from "../fields/slug";
 import { facebook, instagram, orgPage, url } from "../fields/validators";
+import { translations } from "../fields/translations";
 import { websiteStatus } from "../fields/websiteStatus";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
@@ -66,45 +68,39 @@ const publicFields: Field[] = [
       },
     ],
   },
-  {
+  localizedTextarea({
     name: "doRepair",
-    type: "textarea",
     label: { nl: "Wat repareren jullie?", en: "What do you repair?" },
-    localized: true,
     admin: {
       description: {
         nl: "Bijvoorbeeld: Elektronica, kleding, fietsen, meubels, messen (slijpen)",
         en: "For example: Electronics, clothing, bicycles, furniture, knives (sharpening)",
       },
     },
-  },
-  {
+  }),
+  localizedTextarea({
     name: "dontRepair",
-    type: "textarea",
     label: {
       nl: "Wat repareren jullie niet?",
       en: "What don't you repair?",
     },
-    localized: true,
     admin: {
       description: {
         nl: "Bijvoorbeeld: Telefoons, Nespresso, tv's, grote apparaten zoals ovens",
         en: "For example: Phones, Nespresso, TVs, large appliances like ovens",
       },
     },
-  },
-  {
+  }),
+  localizedTextarea({
     name: "moreInfo",
-    type: "textarea",
     label: { nl: "Meer informatie", en: "More information" },
-    localized: true,
     admin: {
       description: {
         nl: "Andere dingen die bezoekers moeten weten",
         en: "Other things visitors should know",
       },
     },
-  },
+  }),
 ];
 
 const internalFields: Field[] = [
@@ -221,6 +217,7 @@ export const Cafes: CollectionConfig = {
       ],
     },
     websiteStatus,
+    translations,
     slug,
     {
       name: "verified",

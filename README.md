@@ -33,6 +33,8 @@ The website remembers what it gets from the database, and forgets it when someth
 
 When editing a Repair Café, a button looks up the postcode, district and coordinates of its address with [PDOK](https://www.pdok.nl/), the address service of the Dutch government. Another one fills in the empty fields with what [repaircafe.org](https://www.repaircafe.org/) knows. Festivals have the first button too, for the postcode and district. Everything can be corrected by hand. See `cms/lookup`.
 
+Texts that differ per language can only be published in both languages, or empty in both. Below a text without a translation there's a link to the same field in the other language, which saves a draft first. See `cms/fields/translations.ts`.
+
 The live website runs on Vercel, with a database at [Neon](https://neon.com/) (free plan, Frankfurt). Set these environment variables in Vercel, for Production only:
 
 - `DATABASE_URL`: Neon's connection string with "Connection pooling" on. Without it a production build fails.
