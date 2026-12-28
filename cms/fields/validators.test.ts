@@ -1,6 +1,13 @@
 import type { TextFieldSingleValidation } from "payload";
 import { describe, expect, it } from "vitest";
-import { endTime, formatPostcode, postcode, time, url } from "./validators";
+import {
+  endTime,
+  formatPostcode,
+  postcode,
+  time,
+  url,
+  withSibling,
+} from "./validators";
 
 type Options = Parameters<TextFieldSingleValidation>[1];
 
@@ -34,6 +41,21 @@ describe("endTime", () => {
     expect(endTime("12:00", options())).toBe(true);
     expect(endTime("10:00", options())).toMatch(/after the start/);
     expect(endTime("09:00", options())).toMatch(/after the start/);
+  });
+});
+
+describe("withSibling", () => {
+  const validate = withSibling("startTime", endTime);
+
+  it("needs both times or neither", () => {
+    const optional = { required: false };
+    expect(validate("", options(optional))).toMatch(/both/);
+    expect(validate("", options({ ...optional, startTime: "" }))).toBe(true);
+    expect(validate("12:00", options(optional))).toBe(true);
+  });
+
+  it("still checks the time itself", () => {
+    expect(validate("09:00", options())).toMatch(/after the start/);
   });
 });
 

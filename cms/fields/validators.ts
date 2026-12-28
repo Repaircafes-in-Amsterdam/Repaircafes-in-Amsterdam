@@ -39,6 +39,23 @@ export const endTime: TextFieldSingleValidation = (value, options) => {
   );
 };
 
+/** For optional times that belong together: either both are filled in or neither. */
+export const withSibling =
+  (
+    sibling: string,
+    validate: TextFieldSingleValidation,
+  ): TextFieldSingleValidation =>
+  (value, options) => {
+    const other = (options.siblingData as Record<string, unknown>)[sibling];
+    if (isEmpty(value) && !isEmpty(other))
+      return message(
+        options.req.i18n.language,
+        "Vul beide tijden in of geen van beide",
+        "Enter both times or neither",
+      );
+    return validate(value, options);
+  };
+
 const POSTCODE = /^\s*(\d{4})\s*([a-z]{2})\s*$/i;
 
 export const postcode: TextFieldSingleValidation = (

@@ -24,6 +24,9 @@ it("describes opening times in English", () => {
 
 it("describes dates", () => {
   expect(describeDate({ date: from }, "nl")).toBe("donderdag 1 juli 2027");
+  expect(describeDate({ date: from, ...times }, "nl")).toBe(
+    "donderdag 1 juli 2027 9:30 - 12:00",
+  );
   expect(describeDate({}, "nl")).toBeUndefined();
 });
 

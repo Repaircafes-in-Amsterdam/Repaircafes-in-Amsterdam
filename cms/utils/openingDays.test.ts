@@ -184,6 +184,32 @@ describe("getOpenings", () => {
     ]);
   });
 
+  it("gives extra dates their own times", () => {
+    const extraDates = [
+      { date: day("2027-01-07"), startTime: "18:00", endTime: "20:00" },
+    ];
+    expect(get({ extraDates }, "2027-01-06", "2027-01-08")).toMatchObject([
+      { date: "2027-01-07", startTime: "18:00", endTime: "20:00" },
+    ]);
+  });
+
+  it.each([
+    ["18:00", "20:00", ["10:00 - 12:00", "18:00 - 20:00"]],
+    ["12:00", "14:00", ["10:00 - 12:00", "12:00 - 14:00"]],
+    ["10:00", "16:00", ["10:00 - 16:00"]],
+    ["09:00", "11:00", ["09:00 - 11:00"]],
+  ])(
+    "adds an extra date from %s until %s to a regular day, or replaces the times it overlaps",
+    (startTime, endTime, expected) => {
+      const extraDates = [{ date: day("2027-01-05"), startTime, endTime }];
+      expect(
+        get({ extraDates }, "2027-01-05", "2027-01-05").map(
+          (opening) => `${opening.startTime} - ${opening.endTime}`,
+        ),
+      ).toEqual(expected);
+    },
+  );
+
   it("doesn't list an extra date twice when it's already open", () => {
     const extraDates = [{ date: day("2027-01-05") }];
     expect(get({ extraDates }, "2027-01-05", "2027-01-05")).toMatchObject([

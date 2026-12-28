@@ -57,14 +57,21 @@ function formatDate(
       });
 }
 
-/** Like "dinsdag 5 januari 2027" */
-export const describeDate = (
-  { date }: { date?: Value },
+/** Like "dinsdag 5 januari 2027", with the times if it has those */
+export function describeDate(
+  {
+    date,
+    startTime,
+    endTime,
+  }: { date?: Value; startTime?: Value; endTime?: Value },
   language: string,
-): string | undefined =>
-  date
-    ? formatDate(date, language, { weekday: "long", year: "numeric" })
-    : undefined;
+): string | undefined {
+  if (!date) return;
+  const day = formatDate(date, language, { weekday: "long", year: "numeric" });
+  return startTime || endTime
+    ? `${day} ${getTimeRange({ startTime, endTime })}`
+    : day;
+}
 
 /** Like "1 juli t/m 31 augustus (elk jaar)" */
 export function describePeriod(

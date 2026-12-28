@@ -6,6 +6,7 @@ import getEvents from "@/app/actions/getEvents";
 import DetailsSection from "@/app/components/DetailsSection";
 import OpeningTimes from "@/app/components/OpeningTimes";
 import classes from "@/app/utils/classes";
+import getTimeRange from "@/app/utils/getTimeRange";
 import LoadMore from "@/app/components/LoadMore";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -67,29 +68,28 @@ export default function EventsClient({
         )}
         <DetailsSection title={t("next")}>
           <ul className="list-outside space-y-1 pl-4">
-            {events.map(({ dateString, date, closedCause, exceptionCause }) => (
-              <li
-                key={
-                  dateString +
-                  date.slice(0, 4) +
-                  (exceptionCause ? "-exception" : "")
-                }
-                className="list-disc"
-              >
-                <strong
-                  className={classes(
-                    "font-medium",
-                    closedCause && "line-through",
-                  )}
+            {events.map((event) => {
+              const { dateString, date, closedCause, exceptionCause } = event;
+              return (
+                <li
+                  key={date + (exceptionCause ? "-exception" : "")}
+                  className="list-disc"
                 >
-                  {dateString} {date.slice(0, 4)}
-                </strong>
-                {closedCause && <p>{t("closedCause", { closedCause })}</p>}
-                {exceptionCause && (
-                  <p>{t("exceptionCause", { exceptionCause })}</p>
-                )}
-              </li>
-            ))}
+                  <strong
+                    className={classes(
+                      "font-medium",
+                      closedCause && "line-through",
+                    )}
+                  >
+                    {dateString} {date.slice(0, 4)} {getTimeRange(event)}
+                  </strong>
+                  {closedCause && <p>{t("closedCause", { closedCause })}</p>}
+                  {exceptionCause && (
+                    <p>{t("exceptionCause", { exceptionCause })}</p>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           <LoadMore loadMore={loadMore} />
         </DetailsSection>

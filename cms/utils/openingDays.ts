@@ -120,39 +120,60 @@ export function getOpenings(
       Temporal.PlainDate.compare(date, toDay(cafe.endDate)) <= 0);
 
   const openingTimes = cafe.openingTimes ?? [];
-  const regular = openingTimes.flatMap(({ rrule, startTime, endTime }) =>
-    getOccurrences(rrule, firstDay, lastDay).map((date) => ({
-      date,
-      startTime,
-      endTime,
-      closedCause: getClosedCause(date, cafe),
-      isExtra: false,
-    })),
+  const regular: Opening[] = openingTimes.flatMap(
+    ({ rrule, startTime, endTime }) =>
+      getOccurrences(rrule, firstDay, lastDay).map((date) => ({
+        date,
+        startTime,
+        endTime,
+        closedCause: getClosedCause(date, cafe),
+        isExtra: false,
+      })),
   );
 
-  // Extra dates win from closures. They have the times of the first opening time.
+  // Extra dates win from closures. Without their own times they have those of the first opening time.
   const [first] = openingTimes;
-  const extra = (first ? (cafe.extraDates ?? []) : [])
-    .filter(({ date }) => date)
-    .map(({ date }) => ({
-      date: toDay(date),
-      startTime: first.startTime,
-      endTime: first.endTime,
-      isExtra: true,
-    }))
+  const extra = (cafe.extraDates ?? [])
+    .flatMap(({ date, startTime, endTime }): Opening[] => {
+      const times = startTime && endTime ? { startTime, endTime } : first;
+      // Drafts can have rows that aren't filled in yet
+      if (!date || !times) return [];
+      return [
+        {
+          date: toDay(date),
+          startTime: times.startTime,
+          endTime: times.endTime,
+          isExtra: true,
+        },
+      ];
+    })
     .filter(
-      ({ date, startTime }) =>
+      ({ date, startTime, endTime }) =>
         isInRange(date) &&
         // Already open then
         !regular.some(
           (opening) =>
             !opening.closedCause &&
             opening.startTime === startTime &&
+            opening.endTime === endTime &&
             opening.date.equals(date),
         ),
     );
 
-  return [...regular, ...extra].filter(({ date }) => isActive(date));
+  // An extra date with other times, like when it's open longer, replaces the regular times it overlaps
+  const isReplaced = (opening: Opening) =>
+    !opening.closedCause &&
+    extra.some(
+      ({ date, startTime, endTime }) =>
+        date.equals(opening.date) &&
+        startTime < opening.endTime &&
+        endTime > opening.startTime,
+    );
+
+  return [
+    ...regular.filter((opening) => !isReplaced(opening)),
+    ...extra,
+  ].filter(({ date }) => isActive(date));
 }
 
 /** The days a Repair Café is open, from the first up to and including the last day. */

@@ -2,6 +2,7 @@ import { default as default_9f6d41b0c46fa1e626ff5d88e92eeb7a } from '../../../cm
 import { default as default_b0b54aa27af39963c654009162f746fb } from '../../../cms/components/AddressLookup'
 import { OpeningTimeLabel as OpeningTimeLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { PeriodLabel as PeriodLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
+import { default as default_437a70067ad8839c7d748f2863d46fed } from '../../../cms/components/ExtraDateTimes'
 import { DateLabel as DateLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { BoolCell as BoolCell_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
@@ -23,6 +24,7 @@ export const importMap = {
   "/cms/components/AddressLookup#default": default_b0b54aa27af39963c654009162f746fb,
   "/cms/components/RowLabels#OpeningTimeLabel": OpeningTimeLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/RowLabels#PeriodLabel": PeriodLabel_57387859062ec255e6e97149380ddb35,
+  "/cms/components/ExtraDateTimes#default": default_437a70067ad8839c7d748f2863d46fed,
   "/cms/components/RowLabels#DateLabel": DateLabel_57387859062ec255e6e97149380ddb35,
   "payload-theme/client#BoolCell": BoolCell_f436cf2a4719114d9e44505773a04007,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,

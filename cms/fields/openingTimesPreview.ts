@@ -2,16 +2,16 @@ import type { FieldHook, TextareaField } from "payload";
 import getTimeRange from "@/app/utils/getTimeRange";
 import { managerField } from "../access";
 import type { Cafe } from "../payload-types";
-import { getOpeningDays } from "../utils/openingDays";
+import { getOpenings } from "../utils/openingDays";
 import { describeDays } from "../utils/rowLabels";
 import { formatDay, getToday } from "../utils/today";
 import { findRRuleProblem } from "./rrule";
 
 const MONTHS_AHEAD = 12;
-const NUM_DAYS = 6;
+const NUM_TIMES = 6;
 
 export function describeOpeningTimes(
-  cafe: Parameters<typeof getOpeningDays>[0],
+  cafe: Parameters<typeof getOpenings>[0],
   language: string,
   today: Temporal.PlainDate,
 ): string {
@@ -30,16 +30,25 @@ export function describeOpeningTimes(
     return `${days} ${getTimeRange(openingTime)}`;
   });
 
-  const days = getOpeningDays(
+  const days = getOpenings(
     { ...cafe, openingTimes },
     today,
     today.add({ months: MONTHS_AHEAD }),
   )
-    .slice(0, NUM_DAYS)
-    .map(
-      (day) =>
-        `- ${formatDay(day, isDutch ? "nl" : "en-GB", { weekday: "long" })}`,
-    );
+    .filter(({ closedCause }) => !closedCause)
+    .sort(
+      (a, b) =>
+        Temporal.PlainDate.compare(a.date, b.date) ||
+        // Drafts can miss a time
+        (a.startTime ?? "").localeCompare(b.startTime ?? ""),
+    )
+    .slice(0, NUM_TIMES)
+    .map(({ date, ...times }) => {
+      const day = formatDay(date, isDutch ? "nl" : "en-GB", {
+        weekday: "long",
+      });
+      return `- ${day} ${getTimeRange(times)}`;
+    });
 
   return [
     ...lines,
