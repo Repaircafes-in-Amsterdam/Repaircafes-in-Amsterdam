@@ -100,7 +100,7 @@ export const inviteEndpoint: Endpoint = {
     if (process.env.VERCEL_ENV && !getEmail(process.env))
       return refuse(t.noEmail, 503);
 
-    let token: string | null;
+    const token = randomBytes(20).toString("hex");
     try {
       const { docs } = await payload.find({
         collection: "users",
@@ -110,25 +110,11 @@ export const inviteEndpoint: Endpoint = {
         req,
         where: { email: { equals: email } },
       });
-      const existing = docs.at(0);
-      if (existing && !existing.invitedUntil)
-        return refuse(t.alreadyActive, 409);
-
-      const expiration = EXPIRATION_DAYS * 24 * 60 * 60 * 1000;
-      const data = {
-        name,
-        role: role.value as Role,
-        invitedUntil: new Date(Date.now() + expiration).toISOString(),
-      };
-      if (existing)
-        await payload.update({
-          collection: "users",
-          id: existing.id,
-          data,
-          overrideAccess: true,
-          req,
-        });
-      else
+      const invitedUntil = new Date(
+        Date.now() + EXPIRATION_DAYS * 24 * 60 * 60 * 1000,
+      ).toISOString();
+      const data = { name, role: role.value as Role, invitedUntil };
+      if (!docs.length)
         await payload.create({
           collection: "users",
           data: {
@@ -139,14 +125,26 @@ export const inviteEndpoint: Endpoint = {
           overrideAccess: true,
           req,
         });
-      token = await payload.forgotPassword({
+      // At once, and only while they're still invited. They might accept an earlier invitation right
+      // now, or be invited by someone else with another role. The link that works should always be the
+      // one of the email with the right role. The token is what Payload's forgotPassword would set.
+      const invited = await payload.db.updateOne({
         collection: "users",
-        data: { email },
-        disableEmail: true,
-        expiration,
+        data: {
+          ...data,
+          resetPasswordToken: token,
+          resetPasswordExpiration: invitedUntil,
+        },
+        options: { atomic: true },
         req,
+        where: {
+          and: [
+            { email: { equals: email } },
+            { invitedUntil: { exists: true } },
+          ],
+        },
       });
-      if (!token) throw new Error("No token to choose a password with");
+      if (!invited) return refuse(t.alreadyActive, 409);
     } catch (err) {
       payload.logger.error({ err, msg: "Couldn't invite a user" });
       return refuse(t.failed, 500);

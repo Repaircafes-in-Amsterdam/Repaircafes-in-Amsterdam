@@ -162,6 +162,55 @@ it("doesn't invite someone who already uses their account", async () => {
   expect(sendEmail).not.toHaveBeenCalled();
 });
 
+it("doesn't change someone who accepts while being invited again", async () => {
+  await invite();
+  const oldToken = getResetToken();
+  sendEmail.mockClear();
+  const find = payload.find.bind(payload);
+  const spy = vi.spyOn(payload, "find").mockImplementationOnce((async (
+    options: Parameters<typeof find>[0],
+  ) => {
+    const result = await find(options);
+    await request("/users/reset-password", undefined, {
+      token: oldToken,
+      password: "chosen-by-invitee",
+    });
+    return result;
+  }) as typeof payload.find);
+  const { status } = await invite({ ...INVITEE, role: "admin" });
+  spy.mockRestore();
+
+  expect(status).toBe(409);
+  expect(sendEmail).not.toHaveBeenCalled();
+  expect(await getInvitee()).toMatchObject({
+    role: "community-manager",
+    status: "active",
+  });
+});
+
+it("only has a working link in the email with the right role", async () => {
+  await invite();
+  sendEmail.mockClear();
+  await Promise.all([invite(), invite({ ...INVITEE, role: "admin" })]);
+  const user = await payload.db.findOne<{
+    id: number;
+    role: string;
+    resetPasswordToken: string;
+  }>({
+    collection: "users",
+    where: { email: { equals: INVITEE.email } },
+  });
+  const texts = sendEmail.mock.calls.map(([{ text }]) => text as string);
+  expect(texts).toHaveLength(2);
+  const working = texts.filter((text) =>
+    text.includes(user!.resetPasswordToken),
+  );
+  expect(working).toHaveLength(1);
+  expect(working[0]).toContain(
+    user!.role === "admin" ? "als beheerder" : "als communitymanager",
+  );
+});
+
 it("can be tried again when the email couldn't be sent", async () => {
   sendEmail.mockRejectedValueOnce(new Error("No connection"));
   expect((await invite()).status).toBe(502);
