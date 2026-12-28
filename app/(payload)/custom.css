@@ -89,3 +89,14 @@
     }
   }
 }
+
+@layer payload {
+  /* payload-theme cuts off what sticks out of a card to round its corners, which also cut off the
+   * calendar of a date in a list of rows. Don't while a calendar is open. Can go once payload-theme
+   * does this itself. */
+  .collapsible:has(.react-datepicker-popper),
+  .array-field__draggable-rows:has(.react-datepicker-popper),
+  .blocks-field__rows:has(.react-datepicker-popper) {
+    overflow: visible;
+  }
+}
