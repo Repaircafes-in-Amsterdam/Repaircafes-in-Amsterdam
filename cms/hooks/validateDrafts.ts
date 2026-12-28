@@ -27,7 +27,7 @@ const VALIDATED = ["text", "email", "number", "date"];
 /**
  * Payload doesn't validate drafts at all, so half of a Repair Café can be saved. That should stay
  * possible, but what is filled in should be right, otherwise a mistake goes unnoticed. Older mistakes
- * are left alone, so they don't get in the way of other edits or of unpublishing.
+ * are left alone, so they don't get in the way of other edits.
  */
 export const validateDrafts: CollectionBeforeValidateHook = async ({
   collection,

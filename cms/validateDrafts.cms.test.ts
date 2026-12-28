@@ -131,30 +131,64 @@ describe("a draft", () => {
     ).toEqual(["endDate"]);
   });
 
-  it("can keep an older mistake", async () => {
-    const { id } = await create({});
+  describe("with an older mistake", () => {
     // Straight into the database, like from before this was checked
-    await payload.db.updateOne({
-      collection: "cafes",
-      id,
-      data: { website: "example" },
+    const saveMistake = async (
+      id: number,
+      change: (cafe: Cafe) => Partial<Cafe>,
+    ) => {
+      const cafe = await payload.db.findOne<Cafe>({
+        collection: "cafes",
+        where: { id: { equals: id } },
+      });
+      await payload.db.updateOne({
+        collection: "cafes",
+        id,
+        data: change(cafe!),
+      });
+      const { docs } = await payload.db.findVersions<Cafe>({
+        collection: "cafes",
+        where: { parent: { equals: id }, latest: { equals: true } },
+      });
+      const [version] = docs;
+      await payload.db.updateVersion({
+        collection: "cafes",
+        id: version.id,
+        versionData: {
+          ...version,
+          version: { ...version.version, ...change(version.version) },
+        },
+      });
+    };
+
+    it("can still be saved, unless it's another mistake", async () => {
+      const { id } = await create({});
+      await saveMistake(id, () => ({ website: "example" }));
+      const saved = await update(id, { address: "Main street 1" });
+      expect(saved.website).toBe("example");
+      expect(await getInvalidFields(update(id, { website: "other" }))).toEqual([
+        "website",
+      ]);
     });
-    const { docs } = await payload.db.findVersions({
-      collection: "cafes",
-      where: { parent: { equals: id } },
+
+    it("can have its rows in another order", async () => {
+      const { id } = await save([{ startTime: "10:00" }, {}]);
+      await saveMistake(id, ({ openingTimes }) => ({
+        openingTimes: openingTimes.map((row) =>
+          row.startTime ? { ...row, startTime: "late" } : row,
+        ),
+      }));
+      const { openingTimes } = await payload.findByID({
+        collection: "cafes",
+        id,
+        draft: true,
+        overrideAccess: true,
+      });
+      expect(openingTimes[0].startTime).toBe("late");
+      const saved = await update(id, {
+        openingTimes: openingTimes.toReversed(),
+      });
+      expect(saved.openingTimes[1].startTime).toBe("late");
     });
-    await payload.db.updateVersion({
-      collection: "cafes",
-      id: docs[0].id,
-      versionData: {
-        ...docs[0],
-        version: { ...docs[0].version, website: "example" },
-      },
-    });
-    const saved = await update(id, { address: "Main street 1" });
-    expect(saved.website).toBe("example");
-    expect(await getInvalidFields(update(id, { website: "other" }))).toEqual([
-      "website",
-    ]);
   });
 });
