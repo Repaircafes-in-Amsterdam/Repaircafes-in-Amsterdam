@@ -1,0 +1,45 @@
+@layer payload {
+  /* Below a text in more languages, see cms/components/Translations.tsx */
+  .translation-notice,
+  .translation-source {
+    margin: calc(var(--base) * 0.4) 0 0;
+    padding: calc(var(--base) * 0.3) calc(var(--base) * 0.5);
+    border-inline-start: 3px solid var(--theme-elevation-200);
+  }
+  .translation-notice {
+    border-color: var(--theme-warning-500);
+    background: var(--theme-warning-50);
+  }
+  .translation-notice[data-error] {
+    border-color: var(--theme-error-500);
+    background: var(--theme-error-50);
+  }
+  .translation-notice button,
+  .translation-source button,
+  .translation-link button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .translation-link button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-align: start;
+  }
+  .translation-link svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 15px;
+    /* Otherwise the white of the Dutch flag has no edge */
+    outline: 1px solid var(--theme-elevation-200);
+  }
+  .translation-source p {
+    margin: 0;
+    white-space: pre-wrap;
+  }
+}
