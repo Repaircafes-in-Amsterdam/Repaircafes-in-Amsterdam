@@ -3,7 +3,10 @@
 import config from "@payload-config";
 import "@payloadcms/next/css";
 import "payload-theme/styles.css";
-import "./custom.css";
+import "./styles/payload-fixes.css";
+import "./styles/components.css";
+import "./styles/opening-times.css";
+import "./styles/translations.css";
 import type { ServerFunctionClient } from "payload";
 import { handleServerFunctions, RootLayout } from "@payloadcms/next/layouts";
 import { Inter } from "next/font/google";

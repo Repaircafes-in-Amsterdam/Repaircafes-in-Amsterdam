@@ -1,0 +1,40 @@
+@layer payload {
+  /* The invitation button and form, see cms/components/InviteUser.tsx */
+  .invite-user,
+  .invite-user__form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--base) * 0.6);
+  }
+  .invite-user p {
+    margin: 0;
+  }
+  .invite-user__form {
+    gap: var(--base);
+    max-width: 30rem;
+  }
+  .invite-user__form .field-type {
+    width: 100%;
+    margin: 0;
+  }
+  .invite-user__form .invite-user__error {
+    color: var(--theme-error-500);
+  }
+
+  /* payload-theme already makes the statuses "active" and "expired" green and red */
+  .table td .selected--invited {
+    --pt-tone-bg: color-mix(in srgb, var(--pt-info) 12%, transparent);
+    --pt-tone-text: var(--pt-info-text);
+  }
+
+  /* Whether a Repair Café is on the website, see cms/components/WebsiteStatusCell.tsx */
+  .website-status-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .website-status-cell .pt-bool {
+    flex-shrink: 0;
+  }
+}

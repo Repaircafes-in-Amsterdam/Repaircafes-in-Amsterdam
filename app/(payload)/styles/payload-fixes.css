@@ -1,0 +1,87 @@
+@layer payload {
+  /* Below 1025px Payload stacks the fields of a row without any space in between, so toggles
+   * touched each other. A grid stacks them too, but keeps the space other fields have. */
+  @media (max-width: 1024px) {
+    .field-type.row .row__fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--base);
+    }
+  }
+
+  /* Payload cuts off the save buttons and the actions above a list of rows on phones. Wrap them
+   * instead. Can go once payload-theme does this itself. */
+  @media (max-width: 1024px) {
+    .doc-controls__controls-wrapper {
+      height: auto;
+      min-height: var(--doc-controls-height);
+      padding-block: 5px;
+      padding-inline-end: 0;
+    }
+    .doc-controls__controls {
+      flex: 1 1 0;
+      flex-wrap: wrap;
+      min-width: 0;
+      padding-inline: 0;
+      overflow: visible;
+    }
+    .doc-controls__controls::after {
+      display: none;
+    }
+  }
+  .array-field__header-wrap,
+  .blocks-field__header-wrap {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 4px;
+  }
+  /* The heading's larger line would push its small label off center */
+  .array-field__title,
+  .blocks-field__heading-with-error h3 {
+    display: flex;
+  }
+  .array-field__header-actions,
+  .blocks-field__header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-inline-start: auto;
+  }
+  button.array-field__header-action,
+  button.blocks-field__header-action {
+    white-space: nowrap;
+  }
+  @media (max-width: 768px) {
+    button.array-field__header-action,
+    button.blocks-field__header-action {
+      margin-inline-start: 0;
+      padding-inline: 6px;
+    }
+    .array-field__header-actions li > button::before,
+    .blocks-field__header-actions li > button::before {
+      display: none;
+    }
+  }
+
+  /* payload-theme cuts off what sticks out of a card to round its corners, which also cut off the
+   * calendar of a date in a list of rows. Don't while a calendar is open. Can go once payload-theme
+   * does this itself. */
+  .collapsible:has(.react-datepicker-popper),
+  .array-field__draggable-rows:has(.react-datepicker-popper),
+  .blocks-field__rows:has(.react-datepicker-popper) {
+    overflow: visible;
+  }
+
+  /* payload-theme cut off the focus ring of the tabs and of the header of a row, so with a keyboard
+   * you could hardly see where you were. Give the tabs some room, without moving them, and draw the
+   * ring of a row inside its header. Can go once payload-theme does this itself. */
+  .tabs-field__tabs-wrap {
+    padding: 4px;
+    margin: -4px -4px calc(var(--base) - 4px);
+  }
+  .collapsible__toggle {
+    border-radius: inherit;
+  }
+  .collapsible__toggle:focus-visible {
+    outline-offset: -2px;
+  }
+}
