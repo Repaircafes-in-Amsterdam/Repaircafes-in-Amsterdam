@@ -76,13 +76,18 @@ const describe: FieldHook<Cafe> = async ({ data, findMany, req }) => {
   );
 };
 
-// Calculated, not stored. A field like this needs no admin component of our own.
+// Calculated, not stored. The list shows it as an icon with a note, the form as text.
 export const websiteStatus: TextField = {
   name: "websiteStatus",
   type: "text",
   virtual: true,
   label: { nl: "Op de website", en: "On the website" },
   access: { read: managerField },
-  admin: { position: "sidebar", readOnly: true, disableListFilter: true },
+  admin: {
+    position: "sidebar",
+    readOnly: true,
+    disableListFilter: true,
+    components: { Cell: "/cms/components/WebsiteStatusCell" },
+  },
   hooks: { afterRead: [describe] },
 };
