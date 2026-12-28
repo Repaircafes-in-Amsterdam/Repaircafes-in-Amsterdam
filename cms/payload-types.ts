@@ -220,12 +220,12 @@ export interface Cafe {
      */
     contact?: string | null;
   };
-  websiteStatus?: string | null;
   translations?: {
     [k: string]: {
       [k: string]: string | null;
     };
   };
+  websiteStatus?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -491,8 +491,8 @@ export interface CafesSelect<T extends boolean = true> {
         notes?: T;
         contact?: T;
       };
-  websiteStatus?: T;
   translations?: T;
+  websiteStatus?: T;
   generateSlug?: T;
   slug?: T;
   verified?: T;

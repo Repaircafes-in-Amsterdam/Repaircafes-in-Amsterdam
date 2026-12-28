@@ -29,6 +29,8 @@ export const dutchCorrections = {
     true: "Ja",
     item: "Item",
     items: "items",
+    // Was "Taal", which could also be the language of the admin itself
+    locale: "Taal van de teksten",
     // Was "Slot", the button of a slug next to "Ontgrendelen"
     lock: "Vergrendelen",
     moving: "Verplaatsen",

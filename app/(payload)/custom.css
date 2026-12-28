@@ -176,7 +176,9 @@
     border-color: var(--theme-error-500);
     background: var(--theme-error-50);
   }
-  .translation-notice button {
+  .translation-notice button,
+  .translation-source button,
+  .translation-link button {
     padding: 0;
     border: 0;
     background: none;
@@ -184,6 +186,19 @@
     font: inherit;
     text-decoration: underline;
     cursor: pointer;
+  }
+  .translation-link button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-align: start;
+  }
+  .translation-link svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 15px;
+    /* Otherwise the white of the Dutch flag has no edge */
+    outline: 1px solid var(--theme-elevation-200);
   }
   .translation-source p {
     margin: 0;

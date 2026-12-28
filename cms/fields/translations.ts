@@ -134,7 +134,7 @@ const findTexts: FieldHook = async ({
 
 /**
  * Requires translations when publishing, and has the texts in all languages for the notices of
- * localizedTextarea. Not stored, and not visible itself.
+ * localizedTextarea. Not stored. The form shows a link to the other language instead.
  */
 export const translations: JSONField = {
   name: "translations",
@@ -157,7 +157,7 @@ export const translations: JSONField = {
     disableBulkEdit: true,
     disableListColumn: true,
     disableListFilter: true,
-    components: { Field: "/cms/components/Translations#TranslationFocus" },
+    components: { Field: "/cms/components/Translations#TranslationLink" },
   },
   hooks: { beforeChange: [requireTranslations], afterRead: [findTexts] },
 };

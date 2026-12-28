@@ -33,6 +33,11 @@ const TEXTS = {
       en: "De Engelse vertaling ontbreekt.",
     },
     add: { nl: "Nederlands invullen", en: "Engels invullen" },
+    change: { nl: "Nederlands aanpassen", en: "Engels aanpassen" },
+    editVersion: {
+      nl: "Bewerk de Nederlandse versie",
+      en: "Bewerk de Engelse versie",
+    },
   },
   en: {
     language: { nl: "Dutch", en: "English" },
@@ -41,6 +46,11 @@ const TEXTS = {
       en: "The English translation is missing.",
     },
     add: { nl: "Add Dutch", en: "Add English" },
+    change: { nl: "Change Dutch", en: "Change English" },
+    editVersion: {
+      nl: "Edit the Dutch version",
+      en: "Edit the English version",
+    },
   },
 };
 
@@ -50,10 +60,21 @@ const TEXTS = {
  */
 let afterCreating: string | undefined;
 
-/** Compares what's filled in now, also when it isn't saved yet, with the saved text in the other language. */
-function useTranslations(path: string) {
+/** The language that's being edited, and the other one. */
+function useLocales() {
   const locale = useLocale().code === "en" ? "en" : "nl";
   const other = locale === "en" ? "nl" : "en";
+  return { locale, other } as const;
+}
+
+function useTexts() {
+  const { i18n } = useTranslation();
+  return TEXTS[i18n.language === "nl" ? "nl" : "en"];
+}
+
+/** Compares what's filled in now, also when it isn't saved yet, with the saved text in the other language. */
+function useTranslations(path: string) {
+  const { locale, other } = useLocales();
   const { showError, value } = useField<string>({ path });
   const saved = useFormFields(
     ([fields]) =>
@@ -75,23 +96,21 @@ function useTranslations(path: string) {
   } as const;
 }
 
-/** Below a text: whether its translation is missing, and the text to translate. */
-export function TranslationNotice({ path }: { path: string }) {
+/** Opens the document in the other language, at the text with this path if there is one. Saves a draft first. */
+function useOpenOther(path?: string) {
   const { config } = useConfig();
   const { collectionSlug, id } = useDocumentInfo();
-  const { i18n } = useTranslation();
   const { submit } = useForm();
   const isModified = useFormModified();
   const isRefused = useFormSubmitted();
   const router = useRouter();
   const { startRouteTransition } = useRouteTransition();
-  const { locale, missing, other, showError, source } = useTranslations(path);
-  const texts = TEXTS[i18n.language === "nl" ? "nl" : "en"];
+  const { locale, other } = useLocales();
 
-  const openOther = async () => {
-    const url = `?locale=${other}#${getInputId(path)}`;
+  return async () => {
+    const url = `?locale=${other}${path ? `#${getInputId(path)}` : ""}`;
     // After a refused publication Payload no longer knows whether something was changed
-    if (!id || isModified || isRefused) {
+    if (isModified || isRefused) {
       const params = new URLSearchParams({
         locale,
         depth: "0",
@@ -117,6 +136,13 @@ export function TranslationNotice({ path }: { path: string }) {
     }
     startRouteTransition(() => router.push(url, { scroll: false }));
   };
+}
+
+/** Below a text: whether its translation is missing, and the text to translate. */
+export function TranslationNotice({ path }: { path: string }) {
+  const { missing, other, showError, source } = useTranslations(path);
+  const openOther = useOpenOther(path);
+  const texts = useTexts();
 
   return (
     <>
@@ -134,6 +160,9 @@ export function TranslationNotice({ path }: { path: string }) {
         <div className="translation-source">
           <strong>{texts.language[other]}</strong>
           <p lang={other}>{source}</p>
+          <button type="button" onClick={openOther}>
+            {texts.change[other]}
+          </button>
         </div>
       )}
     </>
@@ -146,11 +175,50 @@ export function TranslationError({ path }: { path: string }) {
   return missing ? null : <FieldError path={path} showError={showError} />;
 }
 
+// Drawn here, since Windows has no flags in its emoji
+const FLAGS = {
+  nl: (
+    <>
+      <path fill="#fff" d="M0 0h24v18H0z" />
+      <path fill="#ae1c28" d="M0 0h24v6H0z" />
+      <path fill="#21468b" d="M0 12h24v6H0z" />
+    </>
+  ),
+  en: (
+    <>
+      <path fill="#012169" d="M0 0h24v18H0z" />
+      <path stroke="#fff" strokeWidth="3.6" d="m0 0 24 18M24 0 0 18" />
+      <path stroke="#c8102e" strokeWidth="1.4" d="m0 0 24 18M24 0 0 18" />
+      <path stroke="#fff" strokeWidth="6" d="M12 0v18M0 9h24" />
+      <path stroke="#c8102e" strokeWidth="3.6" d="M12 0v18M0 9h24" />
+    </>
+  ),
+};
+
+/** In the sidebar: a link to the other language. */
+export function TranslationLink() {
+  const { other } = useLocales();
+  const openOther = useOpenOther();
+  const texts = useTexts();
+
+  return (
+    <div className="field-type translation-link">
+      <TranslationFocus />
+      <button type="button" onClick={openOther}>
+        <svg aria-hidden="true" viewBox="0 0 24 18">
+          {FLAGS[other]}
+        </svg>
+        {texts.editVersion[other]}
+      </button>
+    </div>
+  );
+}
+
 /**
  * Shows nothing, but goes to the text in the hash of the URL, like #field-closedText. Not part of the
  * notice, since that isn't there when another tab is open.
  */
-export function TranslationFocus() {
+function TranslationFocus() {
   const { getEntityConfig } = useConfig();
   const { collectionSlug, id } = useDocumentInfo();
   const router = useRouter();
