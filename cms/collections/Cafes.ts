@@ -219,8 +219,8 @@ export const Cafes: CollectionConfig = {
         { label: { nl: "Intern", en: "Internal" }, fields: internalFields },
       ],
     },
-    websiteStatus,
     translations,
+    websiteStatus,
     slug,
     {
       name: "verified",
