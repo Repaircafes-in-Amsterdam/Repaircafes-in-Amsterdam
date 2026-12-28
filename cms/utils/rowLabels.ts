@@ -1,23 +1,29 @@
 import { createTranslator } from "next-intl";
-import describeRRules from "@/app/utils/describeRRules";
+import describeRRules, {
+  type OpeningDaysTranslator,
+} from "@/app/utils/describeRRules";
 import getTimeRange from "@/app/utils/getTimeRange";
 import en from "@/messages/en.json";
 import nl from "@/messages/nl.json";
 import type { ClosedDuring } from "./openingDays";
+import { parseSimpleRule } from "./simpleRule";
 
 // This runs in the browser too, where Temporal isn't always available
 
 type Value = string | null | undefined;
 
-/** Like "Elke 1e dinsdag van de maand". Undefined when it's a rule we can't describe, see parseRRule. */
-function describeDays(rrule: string, language: string): string | undefined {
-  const locale = language === "nl" ? "nl" : "en";
-  const t = createTranslator({
+export function getOpeningDaysTranslator(locale: "nl" | "en") {
+  return createTranslator({
     locale,
     messages: locale === "nl" ? nl : en,
     namespace: "openingDays",
-  }) as Parameters<typeof describeRRules>[1];
-  return describeRRules([rrule], t, locale);
+  }) as OpeningDaysTranslator;
+}
+
+/** Like "Elke 1e dinsdag van de maand". Undefined when it's a rule we can't describe, see parseRRule. */
+function describeDays(rrule: string, language: string): string | undefined {
+  const locale = language === "nl" ? "nl" : "en";
+  return describeRRules([rrule], getOpeningDaysTranslator(locale), locale);
 }
 
 /** Like "Elke dinsdag 10:00 - 12:00" */
@@ -32,7 +38,10 @@ export function describeOpeningTime(
   // It becomes upper case when it's saved
   const rule = rrule?.trim().toUpperCase();
   if (!rule) return;
-  const days = describeDays(rule, language) ?? rule;
+  const description = describeDays(rule, language);
+  // Still being filled in, for example without a day
+  if (!description && parseSimpleRule(rule)) return;
+  const days = description ?? rule;
   return startTime || endTime
     ? `${days} ${getTimeRange({ startTime, endTime })}`
     : days;

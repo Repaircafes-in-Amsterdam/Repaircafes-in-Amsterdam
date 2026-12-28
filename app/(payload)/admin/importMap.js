@@ -4,8 +4,9 @@ import { PostcodeInput as PostcodeInput_ef5cc7b885fda9ee50ddd9db99858545 } from 
 import { default as default_e67d8ccabb71e90c23ccfab3c0a8231b } from '../../../cms/components/PublicEmailInput'
 import { TranslationError as TranslationError_1ad1a05798dad658e66b881fe1a0cb3a } from '../../../cms/components/Translations'
 import { TranslationNotice as TranslationNotice_1ad1a05798dad658e66b881fe1a0cb3a } from '../../../cms/components/Translations'
-import { default as default_cdaa3ce26b2a9f37eb997c20bae09b0e } from '../../../cms/components/RRuleError'
+import { default as default_02b9785707757abf0720823f62518a78 } from '../../../cms/components/RRuleInput'
 import { TimeInput as TimeInput_ef5cc7b885fda9ee50ddd9db99858545 } from '../../../cms/components/FormattedInputs'
+import { default as default_aa65a50161c08a8101430b513886c9bc } from '../../../cms/components/NextOpenings'
 import { default as default_205ba70053094ba5b2f7a03d7a1a9946 } from '../../../cms/components/KeepRowsOpen'
 import { OpeningTimeLabel as OpeningTimeLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { PeriodLabel as PeriodLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
@@ -37,8 +38,9 @@ export const importMap = {
   "/cms/components/PublicEmailInput#default": default_e67d8ccabb71e90c23ccfab3c0a8231b,
   "/cms/components/Translations#TranslationError": TranslationError_1ad1a05798dad658e66b881fe1a0cb3a,
   "/cms/components/Translations#TranslationNotice": TranslationNotice_1ad1a05798dad658e66b881fe1a0cb3a,
-  "/cms/components/RRuleError#default": default_cdaa3ce26b2a9f37eb997c20bae09b0e,
+  "/cms/components/RRuleInput#default": default_02b9785707757abf0720823f62518a78,
   "/cms/components/FormattedInputs#TimeInput": TimeInput_ef5cc7b885fda9ee50ddd9db99858545,
+  "/cms/components/NextOpenings#default": default_aa65a50161c08a8101430b513886c9bc,
   "/cms/components/KeepRowsOpen#default": default_205ba70053094ba5b2f7a03d7a1a9946,
   "/cms/components/RowLabels#OpeningTimeLabel": OpeningTimeLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/RowLabels#PeriodLabel": PeriodLabel_57387859062ec255e6e97149380ddb35,

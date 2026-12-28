@@ -1,15 +1,8 @@
 "use client";
 
-import {
-  Button,
-  useAllFormFields,
-  useConfig,
-  useDebounce,
-  useTranslation,
-} from "@payloadcms/ui";
-import { reduceFieldsToValues } from "payload/shared";
-import { useEffect, useState } from "react";
-import type { OpeningsPreview as Preview } from "../utils/previewOpenings";
+import { Button, useTranslation } from "@payloadcms/ui";
+import { useState } from "react";
+import useOpeningsPreview from "./useOpeningsPreview";
 
 // Everything that decides when it's open
 const FIELDS = [
@@ -28,49 +21,14 @@ const describeClosed = (cause: string) =>
 
 /** The coming openings, like on /events/[slug], of what's filled in right now. */
 export default function OpeningsPreview() {
-  const { config } = useConfig();
   const { i18n } = useTranslation();
-  const [fields] = useAllFormFields();
-  const [preview, setPreview] = useState<Preview>();
-  const [hasFailed, setHasFailed] = useState(false);
+  const { preview, hasFailed } = useOpeningsPreview((values) =>
+    Object.fromEntries(FIELDS.map((name) => [name, values[name]])),
+  );
   const [showAll, setShowAll] = useState(false);
 
   const translate = (nl: string, en: string) =>
     i18n.language === "nl" ? nl : en;
-
-  const values = reduceFieldsToValues(fields, true);
-  // As text, so it only changes when one of these fields does
-  const schedule = useDebounce(
-    JSON.stringify(
-      Object.fromEntries(FIELDS.map((name) => [name, values[name]])),
-    ),
-    300,
-  );
-  const url = `${config.serverURL}${config.routes.api}/cafes/preview-openings`;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const load = async () => {
-      try {
-        const response = await fetch(url, {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: schedule,
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error(response.statusText);
-        const result: Preview = await response.json();
-        setPreview(result);
-        setHasFailed(false);
-      } catch {
-        // Aborted when there's something newer to show
-        if (!controller.signal.aborted) setHasFailed(true);
-      }
-    };
-    load();
-    return () => controller.abort();
-  }, [url, schedule, i18n.language]);
 
   const openings = preview?.openings ?? [];
   const shown = showAll ? openings : openings.slice(0, NUM_SHOWN);
@@ -96,8 +54,8 @@ export default function OpeningsPreview() {
         {preview?.hasInvalidRule && (
           <p className="openings-preview__warning">
             {translate(
-              "Openingstijden met een ongeldige RRule staan er niet bij.",
-              "Opening times with an invalid RRule aren't included.",
+              "Openingstijden die nog niet kloppen staan er niet bij.",
+              "Opening times that aren't right yet aren't included.",
             )}
           </p>
         )}

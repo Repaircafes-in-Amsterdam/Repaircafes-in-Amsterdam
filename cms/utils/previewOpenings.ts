@@ -10,6 +10,8 @@ type Schedule = Parameters<typeof getOpenings>[0];
 export type PreviewedOpening = {
   /** Like "dinsdag 5 januari 2027" */
   day: string;
+  /** Like "di 5 jan" */
+  shortDay: string;
   /** Like "10:00 - 12:00" */
   time: string;
   /** It would be open, but isn't because of this. Always in Dutch, see getOpenings. */
@@ -42,6 +44,7 @@ export function previewOpenings(
     .filter(({ rrule }) => rrule);
   const openingTimes = filledIn.filter(({ rrule }) => !findRRuleProblem(rrule));
 
+  const locale = language === "nl" ? "nl" : "en-GB";
   const openings = getOpenings(
     {
       ...cafe,
@@ -61,8 +64,11 @@ export function previewOpenings(
           (a.startTime ?? "").localeCompare(b.startTime ?? ""),
       )
       .map(({ date, startTime, endTime, closedCause, isExtra }) => ({
-        day: formatDay(date, language === "nl" ? "nl" : "en-GB", {
-          weekday: "long",
+        day: formatDay(date, locale, { weekday: "long" }),
+        shortDay: formatDay(date, locale, {
+          weekday: "short",
+          month: "short",
+          year: undefined,
         }),
         time: getTimeRange({ startTime, endTime }),
         closedCause,

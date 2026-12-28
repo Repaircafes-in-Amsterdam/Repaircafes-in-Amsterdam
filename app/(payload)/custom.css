@@ -205,3 +205,170 @@
     white-space: pre-wrap;
   }
 }
+
+@layer payload {
+  /* On which days it's open, see cms/components/RRuleInput.tsx */
+  .rrule-input {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: calc(var(--base) * 0.8);
+  }
+  .rrule-input fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .rrule-input .field-type {
+    margin: 0;
+  }
+  .rrule-input legend {
+    padding: 0 0 5px;
+  }
+  .rrule-input legend .required {
+    margin-inline-start: 5px;
+    color: var(--theme-error-500);
+  }
+  .rrule-input [role="status"]:empty {
+    display: none;
+  }
+  /* Below the fields it's about, instead of above them on the other side of the page */
+  .rrule-input .field-error.tooltip {
+    position: static;
+    width: fit-content;
+    max-width: 100%;
+    transform: none;
+  }
+  .rrule-input .field-error.tooltip::after {
+    display: none;
+  }
+
+  .rrule-input__frequencies {
+    display: flex;
+    max-width: 30rem;
+    border: 1px solid var(--pt-input-border);
+    background: var(--theme-input-bg);
+  }
+  .rrule-input__frequencies label {
+    position: relative;
+    flex: 1 1 0;
+    cursor: pointer;
+  }
+  .rrule-input__frequencies input[type="radio"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .rrule-input__frequencies span {
+    display: grid;
+    justify-items: center;
+    /* Over the border around all of them */
+    margin: -1px;
+    padding: 8px 4px;
+    border: 2px solid transparent;
+    text-align: center;
+    /* On top of the next one, which would cover its border, but let the input get the clicks */
+    position: relative;
+    pointer-events: none;
+  }
+  .rrule-input__frequencies span::after {
+    content: attr(data-label) / "";
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 700;
+  }
+  .rrule-input__frequencies input:checked + span {
+    z-index: 1;
+    border-color: var(--pt-accent);
+    font-weight: 700;
+  }
+  .rrule-input__frequencies input:focus-visible + span {
+    outline: var(--accessibility-outline);
+    outline-offset: 2px;
+  }
+  .rrule-input__frequencies label + label {
+    border-inline-start: 1px solid var(--pt-input-border);
+  }
+  .rrule-input__frequencies label:has(:disabled) {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .rrule-input__positions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  /* Payload's border is hardly visible on the background of a row */
+  .rrule-input__positions
+    .checkbox-input:not(.checkbox-input--checked)
+    .checkbox-input__input {
+    border-color: var(--theme-elevation-400);
+  }
+
+  .rrule-input select {
+    width: 100%;
+    height: 40px;
+    padding: 0 36px 0 12px;
+    appearance: none;
+    border: 1px solid var(--pt-input-border);
+    border-radius: var(--pt-radius-ctl);
+    background: var(--theme-input-bg);
+    box-shadow: var(--pt-shadow-xs);
+    color: var(--theme-elevation-800);
+    font: inherit;
+  }
+  .rrule-input__day {
+    position: relative;
+    max-width: 30rem;
+  }
+  /* The arrow of the select, in the color of its text */
+  .rrule-input__day::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 16px;
+    bottom: 17px;
+    width: 8px;
+    height: 8px;
+    border: solid var(--theme-elevation-800);
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    pointer-events: none;
+  }
+  .rrule-input select:focus-visible {
+    outline: none;
+    border-color: var(--pt-accent);
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--pt-accent-ring) 18%, transparent);
+  }
+
+  /* Next to each other, also on phones */
+  .field-type.row.opening-time-times .row__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--base);
+    max-width: 30rem;
+    /* The gap replaces the margins payload-theme gives rows, with a more specific selector */
+    margin-inline: 0 !important;
+  }
+  .field-type.row.opening-time-times .row__fields > * {
+    margin-inline: 0 !important;
+  }
+
+  .next-openings {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 30rem;
+    margin: 0;
+    padding: calc(var(--base) * 0.5) calc(var(--base) * 0.6);
+    background: color-mix(in srgb, var(--pt-accent) 10%, transparent);
+  }
+  .next-openings span {
+    white-space: nowrap;
+  }
+}

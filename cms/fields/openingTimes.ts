@@ -71,35 +71,33 @@ export const openingTimesFields: Field[] = [
     admin: collapsedRows("OpeningTimeLabel"),
     fields: [
       {
-        type: "row",
-        fields: [
-          {
-            name: "rrule",
-            type: "text",
-            label: { nl: "Dagen (RRule)", en: "Days (RRule)" },
-            required: true,
-            validate: rrule,
-            hooks: {
-              beforeChange: [
-                ({ value }) =>
-                  typeof value === "string"
-                    ? value.trim().toUpperCase()
-                    : value,
-              ],
-            },
-            admin: {
-              width: "60%",
-              components: { Error: "/cms/components/RRuleError" },
-              placeholder: "FREQ=WEEKLY;BYDAY=TU",
-              description: {
-                nl: "Elke dinsdag: FREQ=WEEKLY;BYDAY=TU. Elke 1e en 3e dinsdag en laatste zaterdag van de maand: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Dagen: MO, TU, WE, TH, FR, SA, SU.",
-                en: "Every Tuesday: FREQ=WEEKLY;BYDAY=TU. Every 1st and 3rd Tuesday and last Saturday of the month: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Days: MO, TU, WE, TH, FR, SA, SU.",
-              },
-            },
+        name: "rrule",
+        type: "text",
+        label: { nl: "Dagen", en: "Days" },
+        required: true,
+        validate: rrule,
+        hooks: {
+          beforeChange: [
+            ({ value }) =>
+              typeof value === "string" ? value.trim().toUpperCase() : value,
+          ],
+        },
+        admin: {
+          components: { Field: "/cms/components/RRuleInput" },
+          // These are only for rules that aren't possible without knowing about RRules
+          placeholder: "FREQ=WEEKLY;BYDAY=TU,TH",
+          description: {
+            nl: "Elke dinsdag en donderdag: FREQ=WEEKLY;BYDAY=TU,TH. Elke 1e dinsdag en laatste zaterdag van de maand: FREQ=MONTHLY;BYDAY=1TU,-1SA. Dagen: MO, TU, WE, TH, FR, SA, SU.",
+            en: "Every Tuesday and Thursday: FREQ=WEEKLY;BYDAY=TU,TH. Every 1st Tuesday and last Saturday of the month: FREQ=MONTHLY;BYDAY=1TU,-1SA. Days: MO, TU, WE, TH, FR, SA, SU.",
           },
-          ...timeFields({ required: true, width: "20%" }),
-        ],
+        },
       },
+      {
+        type: "row",
+        admin: { className: "opening-time-times" },
+        fields: timeFields({ required: true }),
+      },
+      button("NextOpenings"),
     ],
   },
   {
