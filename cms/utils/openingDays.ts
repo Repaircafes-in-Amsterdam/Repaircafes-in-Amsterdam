@@ -23,10 +23,9 @@ const NEW_YEARS_EVE = "12-31";
 const schoolHoliday = (name: string): Holiday[] =>
   schoolHolidays.filter((holiday) => holiday.name === name);
 
-const CLOSED_DURING: Record<
-  keyof NonNullable<Cafe["closedDuring"]>,
-  Holiday[]
-> = {
+export type ClosedDuring = keyof NonNullable<Cafe["closedDuring"]>;
+
+const CLOSED_DURING: Record<ClosedDuring, Holiday[]> = {
   autumnHolidays: schoolHoliday("Herfstvakantie"),
   christmasHolidays: schoolHoliday("Kerstvakantie"),
   springHolidays: schoolHoliday("Voorjaarsvakantie"),
@@ -34,6 +33,13 @@ const CLOSED_DURING: Record<
   summerHolidays: schoolHoliday("Zomervakantie"),
   ramadan,
 };
+
+/** The first one that isn't over yet, so it can have started already. Undefined when we don't have the dates. */
+export const getNextClosedDuring = (
+  name: ClosedDuring,
+  today: Temporal.PlainDate,
+): Holiday | undefined =>
+  CLOSED_DURING[name].find(({ endDate }) => endDate >= today.toString());
 
 // The part of a day after the year. Days like 2027-01-05 can be compared as text.
 const monthAndDay = (day: string) => day.slice(5);
@@ -82,7 +88,7 @@ function getClosedCause(
   if (holiday) return `tijdens vakantie: ${holiday.name}`;
 
   for (const [name, periods] of Object.entries(CLOSED_DURING)) {
-    if (!closedDuring?.[name as keyof typeof CLOSED_DURING]) continue;
+    if (!closedDuring?.[name as ClosedDuring]) continue;
     const found = findHoliday(date, periods);
     if (!found) continue;
     return name === "ramadan"
