@@ -116,6 +116,7 @@ export const Festivals: CollectionConfig = {
       type: "text",
       label: { nl: "Link naar meer info", en: "Link to more info" },
       validate: url,
+      admin: { placeholder: "https://www.voorbeeld.nl/festival" },
     },
     slug,
   ],
