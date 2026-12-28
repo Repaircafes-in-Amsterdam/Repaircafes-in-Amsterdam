@@ -64,6 +64,61 @@ describe("a draft", () => {
     );
   });
 
+  const save = (rows: Partial<Cafe["openingTimes"][number]>[]) =>
+    create({ openingTimes: rows as Cafe["openingTimes"] });
+
+  it("can't have invalid times, dates or coordinates", async () => {
+    expect(
+      await getInvalidFields(
+        save([
+          { startTime: "10:00", endTime: "12:00" },
+          { startTime: "half ten", endTime: "25:00" },
+          { startTime: "12:00", endTime: "10:00" },
+        ]),
+      ),
+    ).toEqual([
+      "openingTimes.1.startTime",
+      "openingTimes.1.endTime",
+      "openingTimes.2.endTime",
+    ]);
+    expect(
+      await getInvalidFields(
+        create({
+          latitude: 4.88,
+          extraDates: [{ date: "2027-01-05T12:00:00.000Z", startTime: "25" }],
+          startDate: "2027-02-01T12:00:00.000Z",
+          endDate: "2027-01-01T12:00:00.000Z",
+        }),
+      ),
+    ).toEqual(["latitude", "extraDates.0.startTime", "endDate"]);
+  });
+
+  it("gets its times corrected", async () => {
+    const { openingTimes } = await save([{ startTime: "9.30", endTime: "13" }]);
+    expect(openingTimes[0]).toMatchObject({
+      startTime: "09:30",
+      endTime: "13:00",
+    });
+  });
+
+  it("can have only a start time", async () => {
+    const { openingTimes } = await save([{ startTime: "10:00" }]);
+    expect(openingTimes[0].startTime).toBe("10:00");
+  });
+
+  it("can't get an end time before a changed start time", async () => {
+    const { id, openingTimes } = await save([
+      { startTime: "10:00", endTime: "12:00" },
+    ]);
+    expect(
+      await getInvalidFields(
+        update(id, {
+          openingTimes: [{ ...openingTimes[0], startTime: "13:00" }],
+        }),
+      ),
+    ).toEqual(["openingTimes.0.endTime"]);
+  });
+
   it("can keep an older mistake", async () => {
     const { id } = await create({});
     // Straight into the database, like from before this was checked

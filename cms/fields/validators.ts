@@ -1,27 +1,21 @@
 import type { TextFieldSingleValidation } from "payload";
 import { getOrgSlug } from "../lookup/repairCafeOrg";
-
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+import { isPostcode, toTime } from "../utils/formatInput";
 
 const isEmpty = (value: unknown): value is null | undefined | "" => !value;
 
 const message = (language: string, nl: string, en: string) =>
   language === "nl" ? nl : en;
 
-export const isTime = (value: string): boolean => TIME.test(value);
-
+// Also accepts times like 9.30, they are corrected when saving, see timeFields
 export const time: TextFieldSingleValidation = (
   value,
   { required, req: { i18n, t } },
 ) => {
   if (isEmpty(value)) return required ? t("validation:required") : true;
   return (
-    isTime(value) ||
-    message(
-      i18n.language,
-      "Vul een tijd in als 09:30",
-      "Enter a time like 09:30",
-    )
+    !!toTime(value) ||
+    message(i18n.language, "Vul een tijd in als 9:30", "Enter a time like 9:30")
   );
 };
 
@@ -31,8 +25,9 @@ export const endTime: TextFieldSingleValidation = (value, options) => {
   if (result !== true || isEmpty(value)) return result;
 
   const { startTime } = options.siblingData as { startTime?: string };
+  const start = startTime && toTime(startTime);
   // Both are like 09:30, so they can be compared as text
-  if (!startTime || !isTime(startTime) || value > startTime) return true;
+  if (!start || toTime(value)! > start) return true;
   return message(
     options.req.i18n.language,
     "De eindtijd moet na de begintijd zijn",
@@ -57,27 +52,19 @@ export const withSibling =
     return validate(value, options);
   };
 
-const POSTCODE = /^\s*(\d{4})\s*([a-z]{2})\s*$/i;
-
 export const postcode: TextFieldSingleValidation = (
   value,
   { required, req: { i18n, t } },
 ) => {
   if (isEmpty(value)) return required ? t("validation:required") : true;
   return (
-    POSTCODE.test(value) ||
+    isPostcode(value) ||
     message(
       i18n.language,
       "Vul een postcode in als 1012 AB",
       "Enter a postcode like 1012 AB",
     )
   );
-};
-
-// 1012ab becomes 1012 AB. Leaves anything else as it is.
-export const formatPostcode = <T>(value: T): T | string => {
-  const match = typeof value === "string" && value.match(POSTCODE);
-  return match ? `${match[1]} ${match[2].toUpperCase()}` : value;
 };
 
 const isWebLink = (value: string): boolean => {

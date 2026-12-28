@@ -2,7 +2,8 @@ import type { CollectionConfig } from "payload";
 import { manager, managerOrPublished } from "../access";
 import { addressFields } from "../fields/address";
 import { slug } from "../fields/slug";
-import { endTime, time, url } from "../fields/validators";
+import { timeFields } from "../fields/times";
+import { url } from "../fields/validators";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
@@ -79,24 +80,7 @@ export const Festivals: CollectionConfig = {
     },
     {
       type: "row",
-      fields: [
-        {
-          name: "startTime",
-          type: "text",
-          label: { nl: "Begintijd", en: "Start time" },
-          required: true,
-          validate: time,
-          admin: { placeholder: "10:00" },
-        },
-        {
-          name: "endTime",
-          type: "text",
-          label: { nl: "Eindtijd", en: "End time" },
-          required: true,
-          validate: endTime,
-          admin: { placeholder: "16:00" },
-        },
-      ],
+      fields: timeFields({ required: true }),
     },
     {
       name: "location",

@@ -7,7 +7,6 @@ import { activePeriodFields, openingTimesFields } from "../fields/openingTimes";
 import { slug } from "../fields/slug";
 import { facebook, instagram, orgPage, url } from "../fields/validators";
 import { websiteStatus } from "../fields/websiteStatus";
-import { checkDraftRules } from "../hooks/checkDraftRules";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
@@ -196,7 +195,7 @@ export const Cafes: CollectionConfig = {
   hooks: {
     ...slugRedirectHooks,
     ...revalidate,
-    beforeValidate: [checkDraftRules, validateDrafts],
+    beforeValidate: [validateDrafts],
     beforeChange: [
       ...slugRedirectHooks.beforeChange,
       ...revalidate.beforeChange,

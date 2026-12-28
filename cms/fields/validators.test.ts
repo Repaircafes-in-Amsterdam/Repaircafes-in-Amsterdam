@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   endTime,
   facebook,
-  formatPostcode,
   instagram,
   orgPage,
   postcode,
@@ -22,16 +21,16 @@ const options = ({ required = true, startTime = "10:00" } = {}) =>
   }) as unknown as Options;
 
 describe("time", () => {
-  it.each(["00:00", "09:30", "23:59"])("accepts %s", (value) => {
-    expect(time(value, options())).toBe(true);
-  });
-
-  it.each(["9:30", "24:00", "10:60", "10.00", "10:00 "])(
-    "refuses %s",
+  it.each(["00:00", "09:30", "9:30", "9.30", "23:59"])(
+    "accepts %s",
     (value) => {
-      expect(time(value, options())).toBe("Enter a time like 09:30");
+      expect(time(value, options())).toBe(true);
     },
   );
+
+  it.each(["24:00", "10:60", "half tien"])("refuses %s", (value) => {
+    expect(time(value, options())).toBe("Enter a time like 9:30");
+  });
 
   it("can only be empty when it isn't required", () => {
     expect(time("", options({ required: false }))).toBe(true);
@@ -44,6 +43,9 @@ describe("endTime", () => {
     expect(endTime("12:00", options())).toBe(true);
     expect(endTime("10:00", options())).toMatch(/after the start/);
     expect(endTime("09:00", options())).toMatch(/after the start/);
+    // Not compared as text before they're corrected
+    expect(endTime("9:00", options())).toMatch(/after the start/);
+    expect(endTime("10:00", options({ startTime: "9:30" }))).toBe(true);
   });
 });
 
@@ -65,17 +67,11 @@ describe("withSibling", () => {
 describe("postcode", () => {
   it.each(["1012 AB", "1012AB", "1012 ab"])("accepts %s", (value) => {
     expect(postcode(value, options())).toBe(true);
-    expect(formatPostcode(value)).toBe("1012 AB");
   });
 
   it("refuses anything else", () => {
     expect(postcode("1012", options())).toBe("Enter a postcode like 1012 AB");
     expect(postcode("Amsterdam", options())).toMatch(/postcode/);
-  });
-
-  it("leaves anything else as it is", () => {
-    expect(formatPostcode("1012")).toBe("1012");
-    expect(formatPostcode(null)).toBe(null);
   });
 });
 
