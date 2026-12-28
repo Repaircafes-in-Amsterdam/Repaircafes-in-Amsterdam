@@ -29,9 +29,25 @@ it("describes dates", () => {
 
 it.each([
   [{ from }, "1 juli 2027"],
-  [{ from, until }, "1 juli 2027 t/m 31 augustus 2027"],
+  [{ from, until }, "1 juli t/m 31 augustus 2027"],
+  [{ from: "2027-02-20", until: "2027-02-28" }, "20 t/m 28 februari 2027"],
+  [
+    { from: "2026-12-19", until: "2027-01-03" },
+    "19 december 2026 t/m 3 januari 2027",
+  ],
+  [{ from, until: from }, "1 juli 2027"],
+  [
+    { from: "2026-12-19", until: "2027-01-03", yearly: true },
+    "19 december t/m 3 januari (elk jaar)",
+  ],
   [{ from, until, yearly: true }, "1 juli t/m 31 augustus (elk jaar)"],
   [{ until }, undefined],
 ])("describes the period %j", (period, expected) => {
   expect(describePeriod(period, "nl")).toBe(expected);
+});
+
+it("describes periods in English", () => {
+  expect(
+    describePeriod({ from: "2027-02-20", until: "2027-02-28" }, "en"),
+  ).toBe("20 until 28 February 2027");
 });

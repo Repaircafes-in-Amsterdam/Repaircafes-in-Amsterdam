@@ -37,6 +37,18 @@ export function describeOpeningTime(
     : days;
 }
 
+const getFormatter = (
+  language: string,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat =>
+  new Intl.DateTimeFormat(language === "nl" ? "nl" : "en-GB", {
+    day: "numeric",
+    month: "long",
+    // Days are stored as noon UTC
+    timeZone: "UTC",
+    ...options,
+  });
+
 function formatDate(
   value: string,
   language: string,
@@ -45,13 +57,23 @@ function formatDate(
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? ""
-    : date.toLocaleDateString(language === "nl" ? "nl" : "en-GB", {
-        day: "numeric",
-        month: "long",
-        // Days are stored as noon UTC
-        timeZone: "UTC",
-        ...options,
-      });
+    : getFormatter(language, options).format(date);
+}
+
+/** Only repeats the month and year when they differ, like "20 t/m 28 februari 2027" */
+function formatDateRange(
+  from: string,
+  until: string,
+  language: string,
+  yearly: boolean,
+): string {
+  const dates = [new Date(from), new Date(until)] as const;
+  if (dates.some((date) => Number.isNaN(date.getTime()))) return "";
+  // Different years are always shown, so give them the same one (a leap year, for 29 February)
+  if (yearly) dates.forEach((date) => date.setUTCFullYear(2000));
+  return getFormatter(language, yearly ? {} : { year: "numeric" })
+    .formatRange(...dates)
+    .replace(/\s*–\s*/, language === "nl" ? " t/m " : " until ");
 }
 
 /** Like "dinsdag 5 januari 2027" */
@@ -74,10 +96,8 @@ export function describePeriod(
 ): string | undefined {
   if (!from) return;
   const isDutch = language === "nl";
-  const format = (value: string) =>
-    formatDate(value, language, yearly ? {} : { year: "numeric" });
   const days = until
-    ? `${format(from)} ${isDutch ? "t/m" : "until"} ${format(until)}`
-    : format(from);
+    ? formatDateRange(from, until, language, !!yearly)
+    : formatDate(from, language, yearly ? {} : { year: "numeric" });
   return yearly ? `${days} (${isDutch ? "elk jaar" : "every year"})` : days;
 }

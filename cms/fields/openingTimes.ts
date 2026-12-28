@@ -1,5 +1,8 @@
 import type { DateFieldValidation, Field } from "payload";
 import { date as validateDate } from "payload/shared";
+import { type ClosedDuring, getNextClosedDuring } from "../utils/openingDays";
+import { describePeriod } from "../utils/rowLabels";
+import { getToday } from "../utils/today";
 import { rrule } from "./rrule";
 import { endTime, time } from "./validators";
 
@@ -23,12 +26,24 @@ export const notBefore =
       : "The last day can't be before the first day";
   };
 
-const checkbox = (name: string, nl: string, en: string): Field => ({
+const closedDuring = (name: ClosedDuring, nl: string, en: string): Field => ({
   name,
   type: "checkbox",
   label: { nl, en },
   defaultValue: false,
-  admin: { width: "33%" },
+  admin: {
+    width: "33%",
+    // A function, so the dates are still right when the server has been running for a while
+    description: ({ i18n }) => {
+      const next = getNextClosedDuring(name, getToday());
+      return next
+        ? (describePeriod(
+            { from: next.startDate, until: next.endDate },
+            i18n.language,
+          ) ?? "")
+        : "";
+    },
+  },
 });
 
 export const openingTimesFields: Field[] = [
@@ -111,25 +126,33 @@ export const openingTimesFields: Field[] = [
     label: { nl: "Gesloten tijdens", en: "Closed during" },
     admin: {
       description: {
-        nl: "Op officiële feestdagen en oudejaarsdag zijn ze altijd gesloten, behalve op extra data.",
-        en: "They're always closed on public holidays and New Year's Eve, except on extra dates.",
+        nl: "Op officiële feestdagen en oudejaarsdag zijn ze altijd gesloten, behalve op extra data. Bij elke vakantie staat wanneer die de eerstvolgende keer is.",
+        en: "They're always closed on public holidays and New Year's Eve, except on extra dates. Each holiday shows when it's next.",
       },
     },
     fields: [
       {
         type: "row",
         fields: [
-          checkbox("autumnHolidays", "Herfstvakantie", "Autumn holidays"),
-          checkbox("christmasHolidays", "Kerstvakantie", "Christmas holidays"),
-          checkbox("springHolidays", "Voorjaarsvakantie", "Spring holidays"),
+          closedDuring("autumnHolidays", "Herfstvakantie", "Autumn holidays"),
+          closedDuring(
+            "christmasHolidays",
+            "Kerstvakantie",
+            "Christmas holidays",
+          ),
+          closedDuring(
+            "springHolidays",
+            "Voorjaarsvakantie",
+            "Spring holidays",
+          ),
         ],
       },
       {
         type: "row",
         fields: [
-          checkbox("mayHolidays", "Meivakantie", "May holidays"),
-          checkbox("summerHolidays", "Zomervakantie", "Summer holidays"),
-          checkbox("ramadan", "Ramadan", "Ramadan"),
+          closedDuring("mayHolidays", "Meivakantie", "May holidays"),
+          closedDuring("summerHolidays", "Zomervakantie", "Summer holidays"),
+          closedDuring("ramadan", "Ramadan", "Ramadan"),
         ],
       },
     ],
