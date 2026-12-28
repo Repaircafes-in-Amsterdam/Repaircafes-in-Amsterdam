@@ -7,7 +7,14 @@ import { useEffect, useState } from "react";
  * The error of a rule, already while filling it in. Payload only shows errors after trying to publish,
  * so also not when a draft is refused because of the rule, see cms/hooks/validateDrafts.ts.
  */
-export default function RRuleError({ path }: { path: string }) {
+export default function RRuleError({
+  path,
+  showProblem,
+}: {
+  path: string;
+  /** Whether to also show it before trying to publish */
+  showProblem: boolean;
+}) {
   const { config } = useConfig();
   const { errorMessage, showError, value } = useField<string>({ path });
   const [checked, setChecked] = useState<{ rrule: string; problem?: string }>();
@@ -38,7 +45,7 @@ export default function RRuleError({ path }: { path: string }) {
   return (
     <FieldError
       message={problem ?? errorMessage}
-      showError={showError || !!problem}
+      showError={showError || (showProblem && !!problem)}
     />
   );
 }

@@ -15,6 +15,7 @@ it.each([
   [{ rrule: " freq=weekly;byday=tu ", ...times }, "Elke dinsdag 9:30 - 12:00"],
   [{ rrule: "FREQ=WEEKLY;BYDAY=TU" }, "Elke dinsdag"],
   [{ rrule: "FREQ=YEARLY;BYMONTHDAY=1" }, "FREQ=YEARLY;BYMONTHDAY=1"],
+  [{ rrule: "FREQ=MONTHLY;BYDAY=TU", ...times }, undefined],
   [{ rrule: "" }, undefined],
   [{}, undefined],
 ])("describes the opening time %j", (openingTime, expected) => {

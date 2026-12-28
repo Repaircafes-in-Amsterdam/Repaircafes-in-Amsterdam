@@ -159,7 +159,7 @@ export interface Cafe {
   moreInfo?: string | null;
   openingTimes: {
     /**
-     * Every Tuesday: FREQ=WEEKLY;BYDAY=TU. Every 1st and 3rd Tuesday and last Saturday of the month: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Days: MO, TU, WE, TH, FR, SA, SU.
+     * Every Tuesday and Thursday: FREQ=WEEKLY;BYDAY=TU,TH. Every 1st Tuesday and last Saturday of the month: FREQ=MONTHLY;BYDAY=1TU,-1SA. Days: MO, TU, WE, TH, FR, SA, SU.
      */
     rrule: string;
     startTime: string;

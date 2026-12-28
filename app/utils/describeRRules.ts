@@ -8,7 +8,8 @@ export type OpeningDaysTranslator = (
   values?: Record<string, string | number>,
 ) => string;
 
-function getWeekdayName(weekday: number, locale: string) {
+/** From 1 (Monday) to 7 (Sunday) */
+export function getWeekdayName(weekday: number, locale: string) {
   // This runs in the browser too, where Temporal isn't always available. 1 January 2024 was a Monday
   const date = new Date(Date.UTC(2024, 0, weekday));
   return date.toLocaleDateString(locale, { weekday: "long", timeZone: "UTC" });

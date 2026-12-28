@@ -22,6 +22,7 @@ describe("findRRuleProblem", () => {
     ["FREQ=DAILY", "frequency"],
     ["FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=29", "frequency"],
     ["FREQ=WEEKLY", "days"],
+    ["FREQ=MONTHLY;BYDAY=TU", "weeks"],
     ["FREQ=WEEKLY;BYDAY=TU;INTERVAL=2", "counting"],
     ["FREQ=WEEKLY;BYDAY=TU;COUNT=3", "counting"],
     ["FREQ=WEEKLY;BYDAY=TU;UNTIL=20270201T000000Z", "counting"],

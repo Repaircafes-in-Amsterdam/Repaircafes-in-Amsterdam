@@ -22,16 +22,28 @@ describe("previewOpenings", () => {
       extraDates: [{ date: day("2027-04-22") }],
     });
     expect(openings.slice(0, 4)).toEqual([
-      { day: "dinsdag 20 april 2027", time: "10:00 - 12:00", isExtra: false },
-      { day: "donderdag 22 april 2027", time: "10:00 - 12:00", isExtra: true },
+      {
+        day: "dinsdag 20 april 2027",
+        shortDay: "di 20 apr",
+        time: "10:00 - 12:00",
+        isExtra: false,
+      },
+      {
+        day: "donderdag 22 april 2027",
+        shortDay: "do 22 apr",
+        time: "10:00 - 12:00",
+        isExtra: true,
+      },
       {
         day: "dinsdag 27 april 2027",
+        shortDay: "di 27 apr",
         time: "10:00 - 12:00",
         closedCause: "tijdens vakantie: Koningsdag",
         isExtra: false,
       },
       {
         day: "dinsdag 4 mei 2027",
+        shortDay: "di 4 mei",
         time: "10:00 - 12:00",
         closedCause: "gesloten op: 2027-05-04",
         isExtra: false,

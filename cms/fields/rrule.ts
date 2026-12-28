@@ -16,8 +16,12 @@ const MESSAGES = {
     en: "FREQ must be WEEKLY or MONTHLY",
   },
   days: {
-    nl: "Geef een dag aan zoals BYDAY=TU",
-    en: "Add a day like BYDAY=TU",
+    nl: "Kies een dag",
+    en: "Choose a day",
+  },
+  weeks: {
+    nl: "Kies minstens één week van de maand",
+    en: "Choose at least one week of the month",
   },
   // The rules have no start date, so they'd be counted from today
   counting: {
@@ -44,6 +48,13 @@ export function findRRuleProblem(
     if ((rule.interval ?? 1) !== 1 || rule.count || rule.until)
       return "counting";
     if (!rule.byDay?.length && !rule.byMonthDay?.length) return "days";
+    // Like FREQ=MONTHLY;BYDAY=TU, which would be every Tuesday
+    if (
+      rule.freq === "MONTHLY" &&
+      !rule.bySetPos?.length &&
+      rule.byDay?.some((day) => /^[A-Z]+$/.test(day))
+    )
+      return "weeks";
 
     const firstDay = Temporal.PlainDate.from("2027-01-01");
     // A leap year, for the 29th of February
