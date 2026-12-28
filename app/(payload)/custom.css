@@ -106,3 +106,19 @@
     overflow: visible;
   }
 }
+
+@layer payload {
+  /* payload-theme cut off the focus ring of the tabs and of the header of a row, so with a keyboard
+   * you could hardly see where you were. Give the tabs some room, without moving them, and draw the
+   * ring of a row inside its header. Can go once payload-theme does this itself. */
+  .tabs-field__tabs-wrap {
+    padding: 4px;
+    margin: -4px -4px calc(var(--base) - 4px);
+  }
+  .collapsible__toggle {
+    border-radius: inherit;
+  }
+  .collapsible__toggle:focus-visible {
+    outline-offset: -2px;
+  }
+}
