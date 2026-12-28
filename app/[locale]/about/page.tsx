@@ -9,6 +9,9 @@ import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
 import { notFound } from "next/navigation";
 
+// Cafés can start or stop on a date, so make this page again every hour
+export const revalidate = 3600;
+
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
@@ -33,7 +36,7 @@ export default async function Page(props: {
   const { locale } = params;
 
   const t = await getTranslations({ locale, namespace: "about" });
-  const numRepairCafes = (await getCafes()).length;
+  const numRepairCafes = (await getCafes(locale)).length;
   let Content;
   try {
     Content = (await import(`./${locale}.mdx`)).default;

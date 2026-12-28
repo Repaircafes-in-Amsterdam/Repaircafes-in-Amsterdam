@@ -5,23 +5,12 @@
     "keywords": "repaircafe,repaircafes,repair café,repair cafe,amsterdam,opening hours,agenda,calendar,upcoming,map,repair,overview,locations"
   },
   "district": {
-    "label": "District"
+    "label": "District",
+    "any": "All"
   },
   "not-found": {
     "title": "Not found",
     "body": "This page was not found"
-  },
-  "districts": {
-    "any": "All",
-    "Centrum": "Centrum",
-    "Nieuw-West": "Nieuw-West",
-    "Noord": "Noord",
-    "Oost": "Oost",
-    "West": "West",
-    "Zuid": "Zuid",
-    "Zuidoost": "Zuidoost",
-    "Diemen": "Diemen",
-    "Weesp": "Weesp"
   },
   "outside-office-hours-only": "Open in weekend or evening",
   "go-back": "Go back",

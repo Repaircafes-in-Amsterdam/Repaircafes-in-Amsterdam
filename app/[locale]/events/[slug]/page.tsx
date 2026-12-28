@@ -1,10 +1,12 @@
 import { Metadata } from "next";
-import { getCafe } from "@/app/data/cafes";
+import { getCafe, getCafes } from "@/app/data/cafes";
+import { getMovedSlug } from "@/app/data/redirects";
 import { Event } from "@/app/types";
 import getEvents from "@/app/actions/getEvents";
 import EventsClient from "./page.client";
 import { getTranslations } from "next-intl/server";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { getPathname } from "@/i18n/navigation";
 
 const NUM_MONTHS = 12;
 
@@ -16,7 +18,7 @@ export async function generateMetadata(props: {
   const { locale, slug } = params;
 
   const t = await getTranslations({ locale, namespace: "cafe-events" });
-  const rc = await getCafe(slug);
+  const rc = await getCafe(slug, locale);
   const name = rc?.name || t("unknown.title");
   return {
     title: t("metadata.title", { name }),
@@ -30,8 +32,13 @@ export default async function EventsServer(props: {
 
   const { slug, locale } = params;
 
-  const rc = await getCafe(slug);
-  if (!rc) notFound();
+  const rc = await getCafe(slug, locale);
+  if (!rc) {
+    const newSlug = await getMovedSlug("cafes", slug, await getCafes(locale));
+    if (newSlug)
+      permanentRedirect(getPathname({ href: `/events/${newSlug}`, locale }));
+    notFound();
+  }
 
   const events: Event[] = await getEvents({
     slug: rc.slug,

@@ -1,13 +1,38 @@
 import "server-only";
-import data from "@/data/data/festivals.json";
-import { Festival } from "@/app/types";
+import type { Config, Festival } from "@/cms/payload-types";
+import { getSampleFestivals } from "@/cms/sample-data/festivals";
+import { cached, getCms, getCmsLocale, hasDatabase } from "./database";
 
-// Async, so that the JSON file can be replaced by a database without changing the callers.
-export async function getFestivals(): Promise<Festival[]> {
-  return data as Festival[];
+const findFestivals = cached(
+  "festivals",
+  async (locale: Config["locale"]): Promise<Festival[]> => {
+    const cms = await getCms();
+    const { docs } = await cms.find({
+      collection: "festivals",
+      depth: 0,
+      draft: false,
+      locale,
+      // Get what visitors can see, so no drafts
+      overrideAccess: false,
+      pagination: false,
+      sort: "id",
+    });
+    return docs;
+  },
+);
+
+/** The festivals on the website, with their texts in the given language. */
+export async function getFestivals(locale: string): Promise<Festival[]> {
+  const cmsLocale = getCmsLocale(locale);
+  return hasDatabase()
+    ? findFestivals(cmsLocale)
+    : getSampleFestivals(cmsLocale);
 }
 
-export async function getFestival(slug: string): Promise<Festival | undefined> {
-  const festivals = await getFestivals();
+export async function getFestival(
+  slug: string,
+  locale: string,
+): Promise<Festival | undefined> {
+  const festivals = await getFestivals(locale);
   return festivals.find((festival) => festival.slug === slug);
 }

@@ -3,10 +3,10 @@ import { getCafe, getCafes } from "@/app/data/cafes";
 import { getFestivals } from "@/app/data/festivals";
 import { Event } from "@/app/types";
 import getDateString from "@/app/utils/getDateString";
-import isClosed from "@/app/utils/isClosed";
 import getDateTime from "@/app/utils/getDateTime";
-import { getOccurrences } from "@/app/utils/recurrence";
-import { TIME_ZONE } from "../constants";
+import getNow from "@/app/utils/getNow";
+import { getOpenings } from "@/cms/utils/openingDays";
+import { toDay } from "@/cms/utils/today";
 
 // const LOCALE = "NL-nl";
 
@@ -66,13 +66,7 @@ export default async function getEvents({
   debug?: boolean;
   locale: string;
 }) {
-  // Tests can fix "now" with E2E_NOW, so the agenda is the same on every run.
-  const now = process.env.E2E_NOW
-    ? Temporal.Instant.from(process.env.E2E_NOW)
-    : Temporal.Now.instant();
-  const startDate = now
-    .toZonedDateTimeISO(TIME_ZONE)
-    .add({ months: monthsOffset });
+  const startDate = getNow().add({ months: monthsOffset });
   const endDate = startDate.add({ months: numMonths });
   const firstDay = startDate.toPlainDate();
   const lastDay = endDate.toPlainDate();
@@ -93,51 +87,25 @@ export default async function getEvents({
     Temporal.PlainDate.compare(date, firstDay) >= 0 &&
     Temporal.PlainDate.compare(date, lastDay) <= 0;
 
-  const rcs = slug ? [await getCafe(slug)] : await getCafes();
+  const cafes = slug ? [await getCafe(slug, locale)] : await getCafes(locale);
 
-  for (const rc of rcs) {
-    if (!rc?.rrule) continue;
-    const { name, slug, district, verified } = rc;
+  for (const cafe of cafes) {
+    if (!cafe) continue;
+    const { name, slug, district, verified } = cafe;
 
-    rc.rrule.forEach((rrule: string, index: number) => {
-      const startTime = rc.startTime[index] || rc.startTime[0];
-      const endTime = rc.endTime[index] || rc.endTime[0];
-
-      for (const date of getOccurrences(rrule, firstDay, lastDay)) {
-        const event = createEvent({
-          name,
-          slug,
-          district,
-          verified,
-          date,
-          startTime,
-          endTime,
-          locale,
-        });
-
-        const closedCause = isClosed(event, rc);
-        if (debug && closedCause) {
-          event.closedCause = closedCause;
-        }
-        if (!closedCause || debug) {
-          addEvent(event, date);
-        }
-      }
-    });
-
-    // add exceptions
-    for (const exception of rc.exceptions) {
-      const date = Temporal.PlainDate.from(exception);
-      if (!isInRange(date)) continue;
+    for (const opening of getOpenings(cafe, firstDay, lastDay)) {
+      const { date, startTime, endTime, closedCause, isExtra } = opening;
+      if (closedCause && !debug) continue;
       const event = createEvent({
         name,
         slug,
         district,
-        verified,
+        verified: !!verified,
         date,
-        startTime: rc.startTime[0],
-        endTime: rc.endTime[0],
-        exceptionCause: exception,
+        startTime,
+        endTime,
+        closedCause,
+        exceptionCause: isExtra ? date.toString() : undefined,
         locale,
       });
       addEvent(event, date);
@@ -146,10 +114,10 @@ export default async function getEvents({
 
   // Add festivals
   if (!slug) {
-    for (const festival of await getFestivals()) {
+    for (const festival of await getFestivals(locale)) {
       const { name, slug, district, dates, startTime, endTime } = festival;
-      for (const rawDate of dates) {
-        const date = Temporal.PlainDate.from(rawDate);
+      for (const { date: rawDate } of dates) {
+        const date = toDay(rawDate);
         if (!isInRange(date)) continue;
         const event = createEvent({
           name,

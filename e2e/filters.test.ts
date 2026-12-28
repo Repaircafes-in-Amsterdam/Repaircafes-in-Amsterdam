@@ -24,7 +24,7 @@ test("district filter updates the list, the map and the url", async ({
   expect(totalItems).toBeGreaterThan(0);
 
   await page.getByRole("combobox", { name: t("district.label") }).click();
-  await page.getByRole("option", { name: t(`districts.${district}`) }).click();
+  await page.getByRole("option", { name: district }).click();
 
   await expect(page).toHaveURL(`/?district=${district}`);
   const expectedMarkers = mapData.filter((rc) => rc.district === district);
@@ -40,7 +40,7 @@ test("district filter updates the list, the map and the url", async ({
 
   // Back to all districts.
   await page.getByRole("combobox", { name: t("district.label") }).click();
-  await page.getByRole("option", { name: t("districts.any") }).click();
+  await page.getByRole("option", { name: t("district.any") }).click();
   await expect(page).toHaveURL("/");
   await expect(markers(page)).toHaveCount(mapData.length);
 });

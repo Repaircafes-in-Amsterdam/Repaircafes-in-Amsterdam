@@ -1,0 +1,24 @@
+# The database for local development: `npm run db:start`.
+# Not used for the live website, which runs on Vercel with a database at Neon.
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    # Only reachable from this computer, so the password doesn't need to be a secret.
+    # Not the default port 5432, since other projects often use that one.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    environment:
+      POSTGRES_USER: repaircafes
+      POSTGRES_PASSWORD: repaircafes
+      POSTGRES_DB: repaircafes
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repaircafes -d repaircafes"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  postgres:

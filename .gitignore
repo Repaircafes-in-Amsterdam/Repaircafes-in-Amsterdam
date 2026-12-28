@@ -51,6 +51,9 @@ mails
 /playwright/.cache/
 /e2e/__screenshots__/
 
+# database backups (npm run db:backup), these have private details
+/backups/
+
 # lighthouse (npm run perf)
 /.next-lighthouse/
 /lighthouse/

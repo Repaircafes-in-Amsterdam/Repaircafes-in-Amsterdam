@@ -67,6 +67,8 @@ export default defineConfig({
       // No analytics for test runs. Next.js doesn't let .env.local override a variable
       // that's already set, so the empty key turns PostHog off.
       NEXT_PUBLIC_POSTHOG_KEY: "",
+      // Never the real data, also when .env.local has a database. This shows cms/sample-data.
+      DATABASE_URL: "",
     },
   },
 });

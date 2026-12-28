@@ -14,6 +14,7 @@ export default defineConfig({
     environment: "jsdom",
     // Playwright tests live in e2e/ and run with `npm run test:e2e`.
     // .claude/ can hold git worktrees of agent sessions: copies of the repo with their own tests.
-    exclude: ["**/node_modules/**", "e2e/**", ".claude/**"],
+    // *.cms.test.ts need a database, they run with `npm run test:cms`.
+    exclude: ["**/node_modules/**", "e2e/**", ".claude/**", "**/*.cms.test.ts"],
   },
 });

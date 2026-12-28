@@ -5,6 +5,9 @@ import { EventRC } from "@/app/types";
 import ListItem from "./ListItem";
 import { getTranslations } from "next-intl/server";
 
+// Cafés can start or stop on a date, so make this page again every hour
+export const revalidate = 3600;
+
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
@@ -30,7 +33,7 @@ export default async function Page(props: {
   const { locale } = params;
 
   const t = await getTranslations({ locale, namespace: "events" });
-  const cafes = await getCafes();
+  const cafes = await getCafes(locale);
   const rcs: EventRC[] = cafes.map((rc) => ({
     name: rc.name,
     slug: rc.slug,

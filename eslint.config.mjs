@@ -13,6 +13,7 @@ export default defineConfig([
     "build/**",
     "next-env.d.ts",
     "public/**",
+    "cms/payload-types.ts",
     "lighthouse/**",
     "playwright-report/**",
     "test-results/**",

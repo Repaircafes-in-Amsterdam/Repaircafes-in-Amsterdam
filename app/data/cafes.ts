@@ -1,13 +1,44 @@
 import "server-only";
-import data from "@/data/data/cafes.json";
-import { RC } from "@/app/types";
+import getNow from "@/app/utils/getNow";
+import { ANY_DATE } from "@/cms/access";
+import type { Cafe, Config } from "@/cms/payload-types";
+import { getSampleCafes } from "@/cms/sample-data/cafes";
+import isActive from "@/cms/utils/isActive";
+import { cached, getCms, getCmsLocale, hasDatabase } from "./database";
 
-// Async, so that the JSON file can be replaced by a database without changing the callers.
-export async function getCafes(): Promise<RC[]> {
-  return data as RC[];
+const findCafes = cached(
+  "cafes",
+  // Also the ones that didn't start yet or already stopped. Otherwise the database is needed again
+  // every day.
+  async (locale: Config["locale"]): Promise<Cafe[]> => {
+    const cms = await getCms();
+    const { docs } = await cms.find({
+      collection: "cafes",
+      context: { ...ANY_DATE },
+      depth: 0,
+      draft: false,
+      locale,
+      // Get what visitors can see, so no drafts and no internal fields
+      overrideAccess: false,
+      pagination: false,
+    });
+    // Not sorted by the database, since the order of capitals and accents depends on its settings
+    return docs.sort((a, b) => a.name.localeCompare(b.name, "nl"));
+  },
+);
+
+/** The Repair Cafés on the website, with their texts in the given language. */
+export async function getCafes(locale: string): Promise<Cafe[]> {
+  const cmsLocale = getCmsLocale(locale);
+  if (!hasDatabase()) return getSampleCafes(cmsLocale);
+  const today = getNow().toPlainDate();
+  return (await findCafes(cmsLocale)).filter((cafe) => isActive(cafe, today));
 }
 
-export async function getCafe(slug: string): Promise<RC | undefined> {
-  const cafes = await getCafes();
-  return cafes.find((rc) => rc.slug === slug);
+export async function getCafe(
+  slug: string,
+  locale: string,
+): Promise<Cafe | undefined> {
+  const cafes = await getCafes(locale);
+  return cafes.find((cafe) => cafe.slug === slug);
 }

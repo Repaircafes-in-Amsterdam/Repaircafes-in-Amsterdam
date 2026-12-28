@@ -1,16 +1,16 @@
-import { RC, Event } from "@/app/types";
+// How the website did it with the spreadsheet: by searching the Dutch text. Only used to check that
+// the import keeps the opening days.
 import holidaysData from "@/data/data/holidays-data.json";
 import schoolHolidaysData from "@/data/data/school-holidays-data.json";
 import ramadanData from "@/data/data/ramadan-data.json";
-import findHoliday from "./findHoliday";
+import findHoliday from "@/app/utils/findHoliday";
 import isDateInRange from "./isDateInRange";
+import type { SheetCafe } from "./types";
 
 const hardcodedClosedRanges = ["12-31"];
 
-// TODO Translate isClosed reasons?
-export default function isClosed(event: Event, rc: RC) {
+export default function isClosed(date: Temporal.PlainDate, rc: SheetCafe) {
   const closed = rc.closed.nl.toLowerCase();
-  const date = Temporal.PlainDate.from(event.date);
 
   for (const closedRange of hardcodedClosedRanges) {
     if (isDateInRange(date, closedRange)) return "gesloten op: " + closedRange;

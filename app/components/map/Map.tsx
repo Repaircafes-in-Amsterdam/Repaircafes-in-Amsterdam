@@ -29,15 +29,14 @@ export default function Map({
   onSelect?: (slug: string) => void;
   className?: string;
 }) {
-  // MapRC.coordinate is [lat, lng]; MapLibre expects [lng, lat].
   const bounds = data.reduce(
-    (bounds, rc) => bounds.extend([rc.coordinate[1], rc.coordinate[0]]),
+    (bounds, rc) => bounds.extend([rc.longitude, rc.latitude]),
     new LngLatBounds(),
   );
   const [showMarkerLabels, setShowMarkerLabels] = useState(false);
   // Render north-to-south so southern markers paint on top for the 3D stacking effect.
   const sortedData = useMemo(
-    () => data.slice().sort((a, b) => b.coordinate[0] - a.coordinate[0]),
+    () => data.slice().sort((a, b) => b.latitude - a.latitude),
     [data],
   );
 
@@ -72,7 +71,7 @@ export default function Map({
         {sortedData.map((rc) => (
           <MapMarker
             key={rc.slug}
-            position={rc.coordinate as [number, number]}
+            position={[rc.latitude, rc.longitude]}
             onClick={() => onSelect && onSelect(rc.slug)}
             active={rc.slug === active}
             label={rc.name}

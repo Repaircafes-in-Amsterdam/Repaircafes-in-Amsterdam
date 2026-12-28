@@ -1,9 +1,14 @@
 /** @type {import('next').NextConfig} */
 import createNextIntlPlugin from "next-intl/plugin";
 import createMDX from "@next/mdx";
+import { withPayload } from "@payloadcms/next/withPayload";
 const withNextIntl = createNextIntlPlugin();
 
 const withMDX = createMDX({});
+
+// Without a database the website shows made-up data, which visitors should never see.
+if (process.env.VERCEL_ENV === "production" && !process.env.DATABASE_URL)
+  throw new Error("The live website needs a database, set DATABASE_URL");
 
 const nextConfig = {
   // The browser tests and the Lighthouse script build into their own folder
@@ -13,11 +18,6 @@ const nextConfig = {
   images: {
     // AVIF first (smallest), WebP as fallback; browsers without either get the original
     formats: ["image/avif", "image/webp"],
-  },
-  experimental: {
-    staleTimes: {
-      dynamic: 30, // default from before v15.0.0
-    },
   },
   turbopack: {
     rules: {
@@ -50,4 +50,18 @@ const nextConfig = {
   },
 };
 
-export default withMDX(withNextIntl(nextConfig));
+const config = withPayload(withMDX(withNextIntl(nextConfig)));
+
+// Payload asks every page for the visitor's color scheme, for the theme of the
+// admin. That makes Chrome request a visitor's first page twice, so only let
+// the admin ask for it.
+const allHeaders = config.headers;
+config.headers = async () =>
+  (await allHeaders()).map((rule) =>
+    rule.source === "/:path*" &&
+    rule.headers.some(({ key }) => key === "Critical-CH")
+      ? { ...rule, source: "/admin/:path*" }
+      : rule,
+  );
+
+export default config;

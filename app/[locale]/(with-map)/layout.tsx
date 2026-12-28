@@ -27,7 +27,7 @@ export default async function Layout(
         locale={locale}
       />
       {children}
-      <MapServer />
+      <MapServer locale={locale} />
     </>
   );
 }
