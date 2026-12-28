@@ -99,16 +99,20 @@ export function TranslationNotice({ path }: { path: string }) {
       });
       // Like Payload's own button to save a draft
       if (!id) afterCreating = url;
-      const saved = await submit({
+      const result = await submit({
         action: `${config.serverURL}${config.routes.api}/${collectionSlug}${id ? `/${id}` : ""}?${params}`,
         method: id ? "PATCH" : "POST",
         overrides: { _status: "draft" },
         skipValidation: true,
       });
-      // Payload shows why it couldn't be saved
-      if (!saved) afterCreating = undefined;
+      // There's no result when it's refused, but there is one for an unexpected answer, like of a proxy.
+      // Payload shows what went wrong.
+      if (!result?.res.ok) {
+        afterCreating = undefined;
+        return;
+      }
       // TranslationFocus continues on the page of a new document
-      if (!saved || !id) return;
+      if (!id) return;
     }
     startRouteTransition(() => router.push(url, { scroll: false }));
   };

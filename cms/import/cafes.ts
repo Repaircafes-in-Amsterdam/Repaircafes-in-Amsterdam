@@ -144,14 +144,18 @@ for (const cafe of cafes) {
       ...shared,
       id,
       locale: "en",
-      draft: !isPublished,
+      draft: true,
       // Creating it turns a slug like afvalpaleis-(elektra) into afvalpaleis-elektra, so set it again
-      data: {
-        ...texts.en,
-        slug,
-        _status: isPublished ? "published" : "draft",
-      },
+      data: { ...texts.en, slug, _status: "draft" },
     });
+    // Separately, so all texts are kept when it's refused
+    if (isPublished)
+      await payload.update({
+        ...shared,
+        id,
+        locale: "nl",
+        data: { slug, _status: "published" },
+      });
   } catch (error) {
     // Only the message, since the error itself can have private details
     console.error(
