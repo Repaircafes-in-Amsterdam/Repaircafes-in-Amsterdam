@@ -163,7 +163,7 @@ export interface Cafe {
    */
   closedText?: string | null;
   /**
-   * They're always closed on public holidays and New Year's Eve, except on extra dates.
+   * They're always closed on public holidays and New Year's Eve, except on extra dates. Each holiday shows when it's next.
    */
   closedDuring?: {
     autumnHolidays?: boolean | null;

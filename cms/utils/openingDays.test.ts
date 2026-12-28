@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getOpeningDays, getOpenings } from "./openingDays";
+import {
+  getNextClosedDuring,
+  getOpeningDays,
+  getOpenings,
+} from "./openingDays";
 
 const day = (value: string) => `${value}T12:00:00.000Z`;
 
@@ -189,5 +193,24 @@ describe("getOpenings", () => {
     expect(get({ extraDates }, "2027-01-05", "2027-01-05")).toMatchObject([
       { date: "2027-01-05", isExtra: false },
     ]);
+  });
+});
+
+describe("getNextClosedDuring", () => {
+  it.each([
+    ["before it starts", "2026-12-18", "2026-12-19"],
+    ["on the last day", "2027-01-03", "2026-12-19"],
+    ["once it's over", "2027-01-04", "2027-12-25"],
+  ])("finds the Christmas holidays %s", (_, today, startDate) => {
+    expect(
+      getNextClosedDuring("christmasHolidays", Temporal.PlainDate.from(today))
+        ?.startDate,
+    ).toBe(startDate);
+  });
+
+  it("finds nothing after the last dates we have", () => {
+    expect(
+      getNextClosedDuring("ramadan", Temporal.PlainDate.from("2100-01-01")),
+    ).toBeUndefined();
   });
 });
