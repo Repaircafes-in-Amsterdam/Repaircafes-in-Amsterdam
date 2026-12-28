@@ -20,6 +20,9 @@ const publicFields: Field[] = [
     type: "text",
     label: { nl: "Pagina op repaircafe.org", en: "Repaircafe.org page" },
     validate: url,
+    admin: {
+      placeholder: "https://www.repaircafe.org/cafe/repair-cafe-diemen",
+    },
   },
   button("OrgPageLookup"),
   ...addressFields,
@@ -32,14 +35,32 @@ const publicFields: Field[] = [
         type: "email",
         label: { nl: "Publiek e-mailadres", en: "Public email address" },
       },
-      { name: "website", type: "text", label: "Website", validate: url },
+      {
+        name: "website",
+        type: "text",
+        label: "Website",
+        validate: url,
+        admin: { placeholder: "https://www.voorbeeld.nl" },
+      },
     ],
   },
   {
     type: "row",
     fields: [
-      { name: "instagram", type: "text", label: "Instagram", validate: url },
-      { name: "facebook", type: "text", label: "Facebook", validate: url },
+      {
+        name: "instagram",
+        type: "text",
+        label: "Instagram",
+        validate: url,
+        admin: { placeholder: "https://www.instagram.com/voorbeeld" },
+      },
+      {
+        name: "facebook",
+        type: "text",
+        label: "Facebook",
+        validate: url,
+        admin: { placeholder: "https://www.facebook.com/voorbeeld" },
+      },
     ],
   },
   {
