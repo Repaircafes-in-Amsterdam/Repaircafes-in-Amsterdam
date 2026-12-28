@@ -38,7 +38,10 @@ const publicFields: Field[] = [
         name: "email",
         type: "email",
         label: { nl: "Publiek e-mailadres", en: "Public email address" },
-        admin: { placeholder: "repaircafe@voorbeeld.nl" },
+        admin: {
+          placeholder: "repaircafe@voorbeeld.nl",
+          components: { Field: "/cms/components/PublicEmailInput" },
+        },
       },
       {
         name: "website",
