@@ -1,12 +1,17 @@
-/* THIS FILE WAS GENERATED AUTOMATICALLY BY PAYLOAD. */
-/* DO NOT MODIFY IT BECAUSE IT COULD BE REWRITTEN AT ANY TIME. */
+// Based on the layout Payload generates, with the stylesheet of payload-theme and the font of the
+// website added (see cms/theme.ts).
 import config from "@payload-config";
 import "@payloadcms/next/css";
+import "payload-theme/styles.css";
+import "./custom.css";
 import type { ServerFunctionClient } from "payload";
 import { handleServerFunctions, RootLayout } from "@payloadcms/next/layouts";
+import { Inter } from "next/font/google";
 import React from "react";
 
 import { importMap } from "./admin/importMap.js";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 type Args = {
   children: React.ReactNode;
@@ -24,6 +29,7 @@ const serverFunction: ServerFunctionClient = async function (args) {
 const Layout = ({ children }: Args) => (
   <RootLayout
     config={config}
+    htmlProps={{ className: inter.variable }}
     importMap={importMap}
     serverFunction={serverFunction}
   >

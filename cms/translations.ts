@@ -1,0 +1,54 @@
+/**
+ * Corrections of Payload's own Dutch translations: mistakes, texts that were left in English and words
+ * that are confusing here. A test checks that Payload still uses them.
+ */
+export const dutchCorrections = {
+  authentication: {
+    loginWithAnotherUser:
+      "Om in te loggen met een andere gebruiker, moet u eerst <0>uitloggen</0>.",
+    loggedIn:
+      "Om in te loggen met een andere gebruiker, moet u eerst <0>uitloggen</0>.",
+    youAreReceivingResetPassword:
+      "U ontvangt dit omdat u (of iemand anders) een nieuw wachtwoord voor uw account heeft aangevraagd. Klik op de volgende link, of plak deze in uw browser, om een nieuw wachtwoord in te stellen:",
+  },
+  error: {
+    documentNotFound:
+      "Het document met ID {{id}} kon niet worden gevonden. Misschien is het verwijderd, heeft het nooit bestaan of heeft u er geen toegang toe.",
+  },
+  fields: {
+    // Was "Relatie Relatie"
+    editRelationship: "Relatie bewerken",
+    linkedTo: "Gekoppeld aan <0>{{label}}</0>",
+  },
+  general: {
+    createNewLabel: "{{label}} toevoegen",
+    creatingNewLabel: "{{label}} toevoegen",
+    emailAddress: "E-mailadres",
+    // The values of a checkbox, in the filters
+    false: "Nee",
+    true: "Ja",
+    item: "Item",
+    items: "items",
+    // Was "Slot", the button of a slug next to "Ontgrendelen"
+    lock: "Vergrendelen",
+    moving: "Verplaatsen",
+    // Was a whole instruction for the AI that translated it
+    restoring: "Herstellen...",
+  },
+  operators: {
+    isIn: "is een van",
+    isLike: "lijkt op",
+    isNotIn: "is geen van",
+    isNotLike: "lijkt niet op",
+  },
+  version: {
+    // Was in English
+    aboutToUnpublishSelection:
+      "U staat op het punt om de publicatie van alle {{label}} in de selectie ongedaan te maken. Weet u het zeker?",
+    aboutToUnpublishIn:
+      "U staat op het punt om de publicatie van dit document in {{locale}} ongedaan te maken. Weet u het zeker?",
+    publishing: "Publiceren...",
+    unpublishedSuccessfully: "Publicatie succesvol ongedaan gemaakt.",
+    unpublishIn: "Publicatie in {{locale}} ongedaan maken",
+  },
+};

@@ -8,7 +8,10 @@ import { Cafes } from "./cms/collections/Cafes";
 import { Festivals } from "./cms/collections/Festivals";
 import { Redirects } from "./cms/collections/Redirects";
 import { Users } from "./cms/collections/Users";
+import { consoleEmail } from "./cms/consoleEmail";
 import { getEmail, getOrigins, isLocalDatabase } from "./cms/environment";
+import { theme } from "./cms/theme";
+import { dutchCorrections } from "./cms/translations";
 
 // Not import.meta.dirname, Turbopack leaves that undefined
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -16,14 +19,23 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 export default buildConfig({
   admin: {
     user: Users.slug,
+    // Initials. By default Payload asks Gravatar for a picture, which shares a hash of the email address.
+    avatar: "default",
     dateFormat: "d MMM yyyy, HH:mm",
     importMap: {
       baseDir: dirname,
       importMapFile: path.resolve(dirname, "app/(payload)/admin/importMap.js"),
     },
-    meta: { titleSuffix: " - Repair Cafés in Amsterdam" },
+    meta: {
+      titleSuffix: " - Repair Cafés in Amsterdam",
+      icons: [{ rel: "icon", type: "image/svg+xml", url: "/icon.svg" }],
+    },
   },
-  collections: [Cafes, Festivals, Redirects, Users],
+  collections: [Cafes, Festivals, Redirects, Users].map((collection) => ({
+    ...collection,
+    // Hides the API tab of documents, nobody needs it
+    admin: { ...collection.admin, hideAPIURL: true },
+  })),
   csrf: getOrigins(process.env),
   // On your own computer the tables follow the collections automatically ("push"),
   // on Vercel the build runs the migrations (see build:vercel in package.json).
@@ -36,11 +48,17 @@ export default buildConfig({
     },
     migrationDir: path.resolve(dirname, "cms/migrations"),
   }),
-  email: getEmail(process.env),
+  email:
+    getEmail(process.env) ??
+    (process.env.VERCEL_ENV ? undefined : consoleEmail),
   // Nothing uses GraphQL, so don't offer it as another way in.
   graphQL: { disable: true },
   // The languages of the admin itself, the first match with the browser is the default.
-  i18n: { supportedLanguages: { nl, en }, fallbackLanguage: "nl" },
+  i18n: {
+    supportedLanguages: { nl, en },
+    fallbackLanguage: "nl",
+    translations: { nl: dutchCorrections },
+  },
   // The languages of the content. A text without a translation is shown in Dutch.
   localization: {
     locales: [
@@ -50,6 +68,7 @@ export default buildConfig({
     defaultLocale: "nl",
     fallback: true,
   },
+  plugins: [theme],
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
     outputFile: path.resolve(dirname, "cms/payload-types.ts"),

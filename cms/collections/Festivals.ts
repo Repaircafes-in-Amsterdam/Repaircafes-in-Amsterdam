@@ -53,6 +53,9 @@ export const Festivals: CollectionConfig = {
       },
       required: true,
       minRows: 1,
+      admin: {
+        components: { RowLabel: "/cms/components/RowLabels#DateLabel" },
+      },
       fields: [
         {
           // Stored as noon UTC, so the first 10 characters are always the day
