@@ -1,10 +1,11 @@
 import type { DateFieldValidation, Field } from "payload";
 import { date as validateDate } from "payload/shared";
+import { button } from "./button";
 import { type ClosedDuring, getNextClosedDuring } from "../utils/openingDays";
 import { describePeriod } from "../utils/rowLabels";
 import { getToday } from "../utils/today";
 import { rrule } from "./rrule";
-import { endTime, time } from "./validators";
+import { endTime, time, withSibling } from "./validators";
 
 const dayOnly = {
   date: { pickerAppearance: "dayOnly", displayFormat: "d MMM yyyy" },
@@ -213,18 +214,38 @@ export const openingTimesFields: Field[] = [
     admin: {
       components: { RowLabel: "/cms/components/RowLabels#DateLabel" },
       description: {
-        nl: "Dagen waarop ze ook open zijn, met de tijden van de eerste openingstijd. Gaan voor op sluitingen.",
-        en: "Days on which they're also open, at the times of the first opening time. These win from closures.",
+        nl: "Dagen waarop ze ook open zijn. Gaan voor op sluitingen. Zonder tijden gelden die van de eerste openingstijd.",
+        en: "Days on which they're also open. These win from closures. Without times, those of the first opening time are used.",
       },
     },
     fields: [
       {
-        name: "date",
-        type: "date",
-        label: { nl: "Datum", en: "Date" },
-        required: true,
-        admin: dayOnly,
+        type: "row",
+        fields: [
+          {
+            name: "date",
+            type: "date",
+            label: { nl: "Datum", en: "Date" },
+            required: true,
+            admin: { ...dayOnly, width: "60%" },
+          },
+          {
+            name: "startTime",
+            type: "text",
+            label: { nl: "Begintijd", en: "Start time" },
+            validate: withSibling("endTime", time),
+            admin: { width: "20%" },
+          },
+          {
+            name: "endTime",
+            type: "text",
+            label: { nl: "Eindtijd", en: "End time" },
+            validate: withSibling("startTime", endTime),
+            admin: { width: "20%" },
+          },
+        ],
       },
+      button("ExtraDateTimes"),
     ],
   },
   {

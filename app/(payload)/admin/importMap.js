@@ -3,6 +3,7 @@ import { default as default_b0b54aa27af39963c654009162f746fb } from '../../../cm
 import { default as default_cdaa3ce26b2a9f37eb997c20bae09b0e } from '../../../cms/components/RRuleError'
 import { OpeningTimeLabel as OpeningTimeLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { PeriodLabel as PeriodLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
+import { default as default_437a70067ad8839c7d748f2863d46fed } from '../../../cms/components/ExtraDateTimes'
 import { DateLabel as DateLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { default as default_e9288aa6faf104f3f98d7b7026e47fab } from '../../../cms/components/OpeningsPreview'
 import { BoolCell as BoolCell_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
@@ -26,6 +27,7 @@ export const importMap = {
   "/cms/components/RRuleError#default": default_cdaa3ce26b2a9f37eb997c20bae09b0e,
   "/cms/components/RowLabels#OpeningTimeLabel": OpeningTimeLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/RowLabels#PeriodLabel": PeriodLabel_57387859062ec255e6e97149380ddb35,
+  "/cms/components/ExtraDateTimes#default": default_437a70067ad8839c7d748f2863d46fed,
   "/cms/components/RowLabels#DateLabel": DateLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/OpeningsPreview#default": default_e9288aa6faf104f3f98d7b7026e47fab,
   "payload-theme/client#BoolCell": BoolCell_f436cf2a4719114d9e44505773a04007,

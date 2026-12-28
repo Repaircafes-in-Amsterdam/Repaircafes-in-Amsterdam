@@ -39,6 +39,19 @@ describe("previewOpenings", () => {
     ]);
   });
 
+  it("has the own times of an extra date, next to the regular ones", () => {
+    const { openings } = preview({
+      openingTimes: [tuesdays],
+      extraDates: [
+        { date: day("2027-04-20"), startTime: "14:00", endTime: "17:00" },
+      ],
+    });
+    expect(openings.slice(0, 2)).toMatchObject([
+      { day: "dinsdag 20 april 2027", time: "10:00 - 12:00", isExtra: false },
+      { day: "dinsdag 20 april 2027", time: "14:00 - 17:00", isExtra: true },
+    ]);
+  });
+
   it("writes the days in the language of the admin", () => {
     const { openings } = preview({ openingTimes: [tuesdays] }, "en");
     expect(openings[0].day).toMatch(/^Tuesday,? 20 April 2027$/);

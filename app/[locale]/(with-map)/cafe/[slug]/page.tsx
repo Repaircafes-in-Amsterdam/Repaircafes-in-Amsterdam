@@ -14,6 +14,7 @@ import { Event } from "@/app/types";
 import JsonLd from "@/app/components/JsonLd";
 import getCafeJsonLd from "./getCafeJsonLd";
 import getOpeningTimesText from "@/app/utils/getOpeningTimesText";
+import describeNextOpening from "@/app/utils/describeNextOpening";
 import getEvents from "@/app/actions/getEvents";
 import getAlternates from "@/app/utils/getAlternates";
 import Unconfirmed from "@/app/components/Unconfirmed";
@@ -62,12 +63,12 @@ export default async function CafeServer(props: {
     numMonths: 3,
     locale,
   });
-  const next = events[0]?.dateString;
+  const next = describeNextOpening(events, locale);
 
   return <CafeClient rc={rc} next={next} />;
 }
 
-function CafeClient({ rc, next }: { rc: Cafe; next: string }) {
+function CafeClient({ rc, next }: { rc: Cafe; next?: string }) {
   const locale = useLocale();
   const t = useTranslations("cafe");
   const openingDaysT = useTranslations("openingDays");

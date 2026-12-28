@@ -181,11 +181,13 @@ export interface Cafe {
       }[]
     | null;
   /**
-   * Days on which they're also open, at the times of the first opening time. These win from closures.
+   * Days on which they're also open. These win from closures. Without times, those of the first opening time are used.
    */
   extraDates?:
     | {
         date: string;
+        startTime?: string | null;
+        endTime?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -453,6 +455,8 @@ export interface CafesSelect<T extends boolean = true> {
     | T
     | {
         date?: T;
+        startTime?: T;
+        endTime?: T;
         id?: T;
       };
   internal?:
