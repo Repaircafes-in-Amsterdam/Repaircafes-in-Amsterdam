@@ -1,6 +1,7 @@
 import { default as default_9f6d41b0c46fa1e626ff5d88e92eeb7a } from '../../../cms/components/OrgPageLookup'
 import { default as default_b0b54aa27af39963c654009162f746fb } from '../../../cms/components/AddressLookup'
 import { PostcodeInput as PostcodeInput_ef5cc7b885fda9ee50ddd9db99858545 } from '../../../cms/components/FormattedInputs'
+import { default as default_e67d8ccabb71e90c23ccfab3c0a8231b } from '../../../cms/components/PublicEmailInput'
 import { TranslationError as TranslationError_1ad1a05798dad658e66b881fe1a0cb3a } from '../../../cms/components/Translations'
 import { TranslationNotice as TranslationNotice_1ad1a05798dad658e66b881fe1a0cb3a } from '../../../cms/components/Translations'
 import { default as default_cdaa3ce26b2a9f37eb997c20bae09b0e } from '../../../cms/components/RRuleError'
@@ -31,6 +32,7 @@ export const importMap = {
   "/cms/components/OrgPageLookup#default": default_9f6d41b0c46fa1e626ff5d88e92eeb7a,
   "/cms/components/AddressLookup#default": default_b0b54aa27af39963c654009162f746fb,
   "/cms/components/FormattedInputs#PostcodeInput": PostcodeInput_ef5cc7b885fda9ee50ddd9db99858545,
+  "/cms/components/PublicEmailInput#default": default_e67d8ccabb71e90c23ccfab3c0a8231b,
   "/cms/components/Translations#TranslationError": TranslationError_1ad1a05798dad658e66b881fe1a0cb3a,
   "/cms/components/Translations#TranslationNotice": TranslationNotice_1ad1a05798dad658e66b881fe1a0cb3a,
   "/cms/components/RRuleError#default": default_cdaa3ce26b2a9f37eb997c20bae09b0e,
