@@ -147,3 +147,15 @@
     color: var(--theme-error-500);
   }
 }
+
+@layer payload {
+  /* Whether a Repair Café is on the website, see cms/components/WebsiteStatusCell.tsx */
+  .website-status-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .website-status-cell .pt-bool {
+    flex-shrink: 0;
+  }
+}
