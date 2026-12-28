@@ -133,8 +133,8 @@ export interface Cafe {
    * Street and house number
    */
   address: string;
-  postcode?: string | null;
   city: string;
+  postcode?: string | null;
   district: 'Centrum' | 'Nieuw-West' | 'Noord' | 'Oost' | 'West' | 'Zuid' | 'Zuidoost' | 'Diemen' | 'Weesp';
   latitude: number;
   longitude: number;
@@ -253,8 +253,8 @@ export interface Festival {
    * Street and house number
    */
   address: string;
-  postcode?: string | null;
   city: string;
+  postcode?: string | null;
   district: 'Centrum' | 'Nieuw-West' | 'Noord' | 'Oost' | 'West' | 'Zuid' | 'Zuidoost' | 'Diemen' | 'Weesp';
   description: string;
   link?: string | null;
@@ -414,8 +414,8 @@ export interface CafesSelect<T extends boolean = true> {
   name?: T;
   orgPage?: T;
   address?: T;
-  postcode?: T;
   city?: T;
+  postcode?: T;
   district?: T;
   latitude?: T;
   longitude?: T;
@@ -493,8 +493,8 @@ export interface FestivalsSelect<T extends boolean = true> {
   endTime?: T;
   location?: T;
   address?: T;
-  postcode?: T;
   city?: T;
+  postcode?: T;
   district?: T;
   description?: T;
   link?: T;

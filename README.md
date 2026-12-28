@@ -31,7 +31,7 @@ To back up the local database run `npm run db:backup`, which saves it in `backup
 
 The website remembers what it gets from the database, and forgets it when something is published, unpublished or deleted in the admin. So visitors don't have to wait for the database, which goes to sleep at Neon when it isn't used. That also counts for what visitors get from the API. Changes from outside the website, like an import while it's running, only show up after publishing something or a new deployment. `npm run dev` always shows the current data.
 
-When editing a Repair Café, a button looks up the postcode, district and coordinates of its address with [PDOK](https://www.pdok.nl/), the address service of the Dutch government. Another one fills in the empty fields with what [repaircafe.org](https://www.repaircafe.org/) knows. Both can be corrected by hand. See `cms/lookup`.
+When editing a Repair Café, a button looks up the postcode, district and coordinates of its address with [PDOK](https://www.pdok.nl/), the address service of the Dutch government. Another one fills in the empty fields with what [repaircafe.org](https://www.repaircafe.org/) knows. Festivals have the first button too, for the postcode and district. Everything can be corrected by hand. See `cms/lookup`.
 
 The live website runs on Vercel, with a database at [Neon](https://neon.com/) (free plan, Frankfurt). Set these environment variables in Vercel, for Production only:
 

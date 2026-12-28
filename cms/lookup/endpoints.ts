@@ -6,8 +6,9 @@ import { findOnRepairCafeOrg, getOrgSlug } from "./repairCafeOrg";
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
 /**
- * Only for people who can edit cafés, otherwise anyone could use our server for this. Responds with
- * 400 when something is missing, 404 when nothing is found and 502 when the other service doesn't work.
+ * Only for people who can edit cafés and festivals, otherwise anyone could use our server for this.
+ * Responds with 400 when something is missing, 404 when nothing is found and 502 when the other
+ * service doesn't work.
  */
 const lookup =
   (find: (params: URLSearchParams) => Promise<unknown> | undefined) =>
