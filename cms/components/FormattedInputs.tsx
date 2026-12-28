@@ -22,13 +22,13 @@ function createFormattedInput(
   }: TextFieldClientProps) {
     const { customComponents, disabled, path, setValue, showError, value } =
       useField<string>({ potentiallyStalePath: pathFromProps });
-    // Only while typing, so the text doesn't change under the cursor
-    const [typed, setTyped] = useState<string>();
+    // Shows the text as it is while typing, so it doesn't change under the cursor
+    const [isTyping, setIsTyping] = useState(false);
 
     const onBlur = () => {
-      if (typed === undefined) return;
-      setTyped(undefined);
-      const formatted = format(typed);
+      if (!isTyping) return;
+      setIsTyping(false);
+      const formatted = format(value ?? "");
       if (formatted !== value) setValue(formatted);
     };
 
@@ -43,7 +43,7 @@ function createFormattedInput(
         }
         label={field.label || undefined}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-          setTyped(event.target.value);
+          setIsTyping(true);
           setValue(event.target.value);
         }}
         path={path}
@@ -52,7 +52,7 @@ function createFormattedInput(
         required={field.required}
         showError={showError}
         style={mergeFieldStyles(field)}
-        value={typed ?? show(value ?? "")}
+        value={isTyping ? value : show(value ?? "")}
       />
     );
   };

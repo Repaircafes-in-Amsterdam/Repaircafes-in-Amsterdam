@@ -119,6 +119,18 @@ describe("a draft", () => {
     ).toEqual(["openingTimes.0.endTime"]);
   });
 
+  it("is checked together with what's already saved", async () => {
+    const { id } = await create({
+      startDate: "2027-01-01T12:00:00.000Z",
+      endDate: "2027-02-01T12:00:00.000Z",
+    });
+    expect(
+      await getInvalidFields(
+        update(id, { startDate: "2027-03-01T12:00:00.000Z" }),
+      ),
+    ).toEqual(["endDate"]);
+  });
+
   it("can keep an older mistake", async () => {
     const { id } = await create({});
     // Straight into the database, like from before this was checked
