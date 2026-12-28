@@ -1,6 +1,7 @@
 // Imports the Repair Cafés from the Data sheet of the spreadsheet: `npm run import-cafes`.
 // That sheet has private details, so they go straight into the database and are never logged.
-// Skips cafés that are already in the CMS, so it never overwrites edits.
+// Skips cafés that are already in the CMS, so it never overwrites edits. One that can't be published, for
+// example because a translation is missing, stays a draft.
 import { isDeepStrictEqual } from "node:util";
 import config from "@payload-config";
 import { GoogleSpreadsheet } from "google-spreadsheet";
@@ -121,14 +122,13 @@ for (const cafe of cafes) {
   const shared = {
     collection: "cafes",
     overrideAccess: true,
-    // Drafts don't have to be complete
-    draft: !isPublished,
   } as const;
-  const _status = isPublished ? "published" : "draft";
   try {
     const { id } = await payload.create({
       ...shared,
       locale: "nl",
+      // Drafts don't have to be complete, and publishing also needs the translations below
+      draft: true,
       data: {
         ...data,
         ...texts.nl,
@@ -137,15 +137,20 @@ for (const cafe of cafes) {
         slug,
         latitude: coordinate?.[0] as number,
         longitude: coordinate?.[1] as number,
-        _status,
+        _status: "draft",
       },
     });
     await payload.update({
       ...shared,
       id,
       locale: "en",
+      draft: !isPublished,
       // Creating it turns a slug like afvalpaleis-(elektra) into afvalpaleis-elektra, so set it again
-      data: { ...texts.en, slug, _status },
+      data: {
+        ...texts.en,
+        slug,
+        _status: isPublished ? "published" : "draft",
+      },
     });
   } catch (error) {
     // Only the message, since the error itself can have private details

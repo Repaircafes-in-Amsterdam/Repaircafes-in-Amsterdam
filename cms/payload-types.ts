@@ -221,6 +221,11 @@ export interface Cafe {
     contact?: string | null;
   };
   websiteStatus?: string | null;
+  translations?: {
+    [k: string]: {
+      [k: string]: string | null;
+    };
+  };
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -271,6 +276,11 @@ export interface Festival {
   district: 'Centrum' | 'Nieuw-West' | 'Noord' | 'Oost' | 'West' | 'Zuid' | 'Zuidoost' | 'Diemen' | 'Weesp';
   description: string;
   link?: string | null;
+  translations?: {
+    [k: string]: {
+      [k: string]: string | null;
+    };
+  };
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -482,6 +492,7 @@ export interface CafesSelect<T extends boolean = true> {
         contact?: T;
       };
   websiteStatus?: T;
+  translations?: T;
   generateSlug?: T;
   slug?: T;
   verified?: T;
@@ -512,6 +523,7 @@ export interface FestivalsSelect<T extends boolean = true> {
   district?: T;
   description?: T;
   link?: T;
+  translations?: T;
   generateSlug?: T;
   slug?: T;
   updatedAt?: T;

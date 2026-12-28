@@ -112,6 +112,8 @@ describe("a changed slug", () => {
   it("works for festivals too", async () => {
     const { id } = await payload.create({
       collection: "festivals",
+      locale: "nl",
+      draft: true,
       overrideAccess: true,
       data: {
         name: "Festival",
@@ -124,8 +126,16 @@ describe("a changed slug", () => {
         city: "Amsterdam",
         district: "Centrum",
         description: "Festival",
-        _status: "published",
+        _status: "draft",
       },
+    });
+    // Publishing needs both languages
+    await payload.update({
+      collection: "festivals",
+      id,
+      locale: "en",
+      overrideAccess: true,
+      data: { description: "English", _status: "published" },
     });
     await payload.update({
       collection: "festivals",
