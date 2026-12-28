@@ -122,3 +122,28 @@
     outline-offset: -2px;
   }
 }
+
+@layer payload {
+  /* The coming openings of a Repair Café, see cms/components/OpeningsPreview.tsx */
+  .openings-preview h3,
+  .openings-preview p {
+    margin: 0;
+  }
+  .openings-preview ul {
+    margin: calc(var(--base) * 0.6) 0;
+    padding-inline-start: var(--base);
+  }
+  .openings-preview li {
+    margin-block: calc(var(--base) * 0.3);
+  }
+  .openings-preview s,
+  .openings-preview__reason {
+    color: var(--theme-elevation-600);
+  }
+  .openings-preview__reason {
+    display: block;
+  }
+  .openings-preview .openings-preview__warning {
+    color: var(--theme-error-500);
+  }
+}

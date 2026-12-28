@@ -1,6 +1,5 @@
 import type { DateFieldValidation, Field } from "payload";
 import { date as validateDate } from "payload/shared";
-import { openingTimesPreview } from "./openingTimesPreview";
 import { rrule } from "./rrule";
 import { endTime, time } from "./validators";
 
@@ -66,10 +65,11 @@ export const openingTimesFields: Field[] = [
             },
             admin: {
               width: "60%",
+              components: { Error: "/cms/components/RRuleError" },
               placeholder: "FREQ=WEEKLY;BYDAY=TU",
               description: {
-                nl: "Elke dinsdag: FREQ=WEEKLY;BYDAY=TU. Elke 1e en 3e dinsdag en laatste zaterdag van de maand: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Om de maand: voeg vaste maanden toe, zoals ;BYMONTH=1,3,5,7,9,11. Dagen: MO, TU, WE, TH, FR, SA, SU.",
-                en: "Every Tuesday: FREQ=WEEKLY;BYDAY=TU. Every 1st and 3rd Tuesday and last Saturday of the month: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Every other month: add fixed months, like ;BYMONTH=1,3,5,7,9,11. Days: MO, TU, WE, TH, FR, SA, SU.",
+                nl: "Elke dinsdag: FREQ=WEEKLY;BYDAY=TU. Elke 1e en 3e dinsdag en laatste zaterdag van de maand: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Dagen: MO, TU, WE, TH, FR, SA, SU.",
+                en: "Every Tuesday: FREQ=WEEKLY;BYDAY=TU. Every 1st and 3rd Tuesday and last Saturday of the month: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Days: MO, TU, WE, TH, FR, SA, SU.",
               },
             },
           },
@@ -93,7 +93,6 @@ export const openingTimesFields: Field[] = [
       },
     ],
   },
-  openingTimesPreview,
   {
     name: "closedText",
     type: "textarea",
@@ -204,6 +203,16 @@ export const openingTimesFields: Field[] = [
         admin: dayOnly,
       },
     ],
+  },
+  {
+    // Last, since it shows the result of all fields above
+    name: "OpeningsPreview",
+    type: "ui",
+    admin: {
+      components: { Field: "/cms/components/OpeningsPreview" },
+      disableBulkEdit: true,
+      disableListColumn: true,
+    },
   },
 ];
 

@@ -9,9 +9,9 @@ describe("findRRuleProblem", () => {
   });
 
   it.each([
-    "FREQ=MONTHLY;BYDAY=1TU;BYMONTH=1,3,5,7,9,11",
-    "FREQ=MONTHLY;BYMONTHDAY=15",
-    "FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=29",
+    "FREQ=WEEKLY;BYDAY=TU,TH",
+    "FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA",
+    " freq=weekly;byday=tu ",
   ])("accepts %s", (rule) => {
     expect(findRRuleProblem(rule)).toBeUndefined();
   });
@@ -20,11 +20,14 @@ describe("findRRuleProblem", () => {
     ["every tuesday", "invalid"],
     ["FREQ=WEEKLY;BYDAY=XX", "invalid"],
     ["FREQ=DAILY", "frequency"],
+    ["FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=29", "frequency"],
     ["FREQ=WEEKLY", "days"],
     ["FREQ=WEEKLY;BYDAY=TU;INTERVAL=2", "counting"],
     ["FREQ=WEEKLY;BYDAY=TU;COUNT=3", "counting"],
     ["FREQ=WEEKLY;BYDAY=TU;UNTIL=20270201T000000Z", "counting"],
     ["FREQ=MONTHLY;BYDAY=9TU", "never"],
+    ["FREQ=MONTHLY;BYDAY=1TU;BYMONTH=1,3,5,7,9,11", "indescribable"],
+    ["FREQ=MONTHLY;BYMONTHDAY=15", "indescribable"],
   ])("refuses %s", (rule, problem) => {
     expect(findRRuleProblem(rule)).toBe(problem);
   });

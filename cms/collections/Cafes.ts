@@ -7,9 +7,11 @@ import { activePeriodFields, openingTimesFields } from "../fields/openingTimes";
 import { slug } from "../fields/slug";
 import { url } from "../fields/validators";
 import { websiteStatus } from "../fields/websiteStatus";
+import { checkDraftRules } from "../hooks/checkDraftRules";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { lookupEndpoints } from "../lookup/endpoints";
+import { openingTimesEndpoints } from "../openingTimesEndpoints";
 
 const revalidate = revalidatePublishedHooks("cafes");
 
@@ -169,11 +171,12 @@ export const Cafes: CollectionConfig = {
     pagination: { defaultLimit: 100 },
   },
   defaultSort: "name",
-  endpoints: lookupEndpoints,
+  endpoints: [...lookupEndpoints, ...openingTimesEndpoints],
   versions: { drafts: true, maxPerDoc: 50 },
   hooks: {
     ...slugRedirectHooks,
     ...revalidate,
+    beforeValidate: [checkDraftRules],
     beforeChange: [
       ...slugRedirectHooks.beforeChange,
       ...revalidate.beforeChange,
