@@ -17,6 +17,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { TextsByLocale } from "../fields/translations";
+import { focusInput } from "../utils/focusInput";
 import {
   findLocalizedFields,
   getInputId,
@@ -191,11 +192,18 @@ export function TranslationFocus() {
     if (!destination.current || disabled) return;
     const { path, tab } = destination.current;
     if (tab && tab.index !== (activeTab ?? 0)) return setActiveTab(tab.index);
-    const input = document.getElementById(getInputId(path));
-    input?.focus({ preventScroll: true });
-    if (!input || document.activeElement !== input) return;
-    input.scrollIntoView({ block: "center" });
-    destination.current = undefined;
+
+    // A collapsible block only appears once Payload knows whether it was open, and fields in a closed
+    // one can't get the focus. Neither renders this again, so keep trying for a while.
+    const start = performance.now();
+    let frame: number;
+    const focus = () => {
+      if (focusInput(getInputId(path))) destination.current = undefined;
+      else if (performance.now() - start < 5000)
+        frame = requestAnimationFrame(focus);
+    };
+    focus();
+    return () => cancelAnimationFrame(frame);
   });
 
   return null;

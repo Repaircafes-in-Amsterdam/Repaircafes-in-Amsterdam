@@ -2,7 +2,7 @@ import type { DateFieldValidation, Field } from "payload";
 import { date as validateDate } from "payload/shared";
 import { button } from "./button";
 import { type ClosedDuring, getNextClosedDuring } from "../utils/openingDays";
-import { describePeriod } from "../utils/rowLabels";
+import { CLOSED_DURING_LABELS, describePeriod } from "../utils/rowLabels";
 import { getToday } from "../utils/today";
 import { localizedTextarea } from "./localizedTextarea";
 import { rrule } from "./rrule";
@@ -28,10 +28,10 @@ export const notBefore =
       : "The last day can't be before the first day";
   };
 
-const closedDuring = (name: ClosedDuring, nl: string, en: string): Field => ({
+const closedDuring = (name: ClosedDuring): Field => ({
   name,
   type: "checkbox",
-  label: { nl, en },
+  label: CLOSED_DURING_LABELS[name],
   defaultValue: false,
   admin: {
     width: "33%",
@@ -48,6 +48,15 @@ const closedDuring = (name: ClosedDuring, nl: string, en: string): Field => ({
   },
 });
 
+/** Only shows the labels of the rows at first, so there's an overview. Payload remembers what you open. */
+const collapsedRows = (rowLabel: string) => ({
+  initCollapsed: true,
+  components: {
+    RowLabel: `/cms/components/RowLabels#${rowLabel}`,
+    beforeInput: ["/cms/components/KeepRowsOpen"],
+  },
+});
+
 export const openingTimesFields: Field[] = [
   {
     name: "openingTimes",
@@ -59,9 +68,7 @@ export const openingTimesFields: Field[] = [
     },
     required: true,
     minRows: 1,
-    admin: {
-      components: { RowLabel: "/cms/components/RowLabels#OpeningTimeLabel" },
-    },
+    admin: collapsedRows("OpeningTimeLabel"),
     fields: [
       {
         type: "row",
@@ -95,95 +102,95 @@ export const openingTimesFields: Field[] = [
       },
     ],
   },
-  localizedTextarea({
-    name: "closedText",
-    label: { nl: "Wanneer gesloten", en: "When closed" },
-    admin: {
-      description: {
-        nl: "Een simpele omschrijving voor bezoekers, bijvoorbeeld: Juli en augustus. De agenda gebruikt deze tekst niet, maar de gegevens hieronder.",
-        en: "A simple description for visitors, for example: July and August. The calendar doesn't use this text, but the details below.",
-      },
-    },
-  }),
   {
-    name: "closedDuring",
-    type: "group",
-    label: { nl: "Gesloten tijdens", en: "Closed during" },
+    type: "collapsible",
+    label: { nl: "Gesloten", en: "Closed" },
     admin: {
-      description: {
-        nl: "Op officiële feestdagen en oudejaarsdag zijn ze altijd gesloten, behalve op extra data. Bij elke vakantie staat wanneer die de eerstvolgende keer is.",
-        en: "They're always closed on public holidays and New Year's Eve, except on extra dates. Each holiday shows when it's next.",
-      },
+      initCollapsed: true,
+      components: { Label: "/cms/components/RowLabels#ClosedLabel" },
     },
     fields: [
+      localizedTextarea({
+        name: "closedText",
+        label: { nl: "Wanneer gesloten", en: "When closed" },
+        admin: {
+          description: {
+            nl: "Een simpele omschrijving voor bezoekers, bijvoorbeeld: Juli en augustus. De agenda gebruikt deze tekst niet, maar de gegevens hieronder.",
+            en: "A simple description for visitors, for example: July and August. The calendar doesn't use this text, but the details below.",
+          },
+        },
+      }),
       {
-        type: "row",
-        fields: [
-          closedDuring("autumnHolidays", "Herfstvakantie", "Autumn holidays"),
-          closedDuring(
-            "christmasHolidays",
-            "Kerstvakantie",
-            "Christmas holidays",
-          ),
-          closedDuring(
-            "springHolidays",
-            "Voorjaarsvakantie",
-            "Spring holidays",
-          ),
-        ],
-      },
-      {
-        type: "row",
-        fields: [
-          closedDuring("mayHolidays", "Meivakantie", "May holidays"),
-          closedDuring("summerHolidays", "Zomervakantie", "Summer holidays"),
-          closedDuring("ramadan", "Ramadan", "Ramadan"),
-        ],
-      },
-    ],
-  },
-  {
-    name: "closedPeriods",
-    type: "array",
-    label: { nl: "Andere gesloten periodes", en: "Other closed periods" },
-    labels: {
-      singular: { nl: "Periode", en: "Period" },
-      plural: { nl: "Periodes", en: "Periods" },
-    },
-    admin: {
-      components: { RowLabel: "/cms/components/RowLabels#PeriodLabel" },
-    },
-    fields: [
-      {
-        type: "row",
+        name: "closedDuring",
+        type: "group",
+        label: { nl: "Gesloten tijdens", en: "Closed during" },
+        admin: {
+          description: {
+            nl: "Op officiële feestdagen en oudejaarsdag zijn ze altijd gesloten, behalve op extra data. Bij elke vakantie staat wanneer die de eerstvolgende keer is.",
+            en: "They're always closed on public holidays and New Year's Eve, except on extra dates. Each holiday shows when it's next.",
+          },
+        },
         fields: [
           {
-            name: "from",
-            type: "date",
-            label: { nl: "Eerste dag", en: "First day" },
-            required: true,
-            admin: dayOnly,
+            type: "row",
+            fields: [
+              closedDuring("autumnHolidays"),
+              closedDuring("christmasHolidays"),
+              closedDuring("springHolidays"),
+            ],
           },
           {
-            name: "until",
-            type: "date",
-            label: { nl: "Laatste dag", en: "Last day" },
-            validate: notBefore("from"),
-            admin: {
-              ...dayOnly,
-              description: {
-                nl: "Leeg laten voor één dag",
-                en: "Leave empty for a single day",
+            type: "row",
+            fields: [
+              closedDuring("mayHolidays"),
+              closedDuring("summerHolidays"),
+              closedDuring("ramadan"),
+            ],
+          },
+        ],
+      },
+      {
+        name: "closedPeriods",
+        type: "array",
+        label: { nl: "Andere gesloten periodes", en: "Other closed periods" },
+        labels: {
+          singular: { nl: "Periode", en: "Period" },
+          plural: { nl: "Periodes", en: "Periods" },
+        },
+        admin: collapsedRows("PeriodLabel"),
+        fields: [
+          {
+            type: "row",
+            fields: [
+              {
+                name: "from",
+                type: "date",
+                label: { nl: "Eerste dag", en: "First day" },
+                required: true,
+                admin: dayOnly,
               },
-            },
+              {
+                name: "until",
+                type: "date",
+                label: { nl: "Laatste dag", en: "Last day" },
+                validate: notBefore("from"),
+                admin: {
+                  ...dayOnly,
+                  description: {
+                    nl: "Leeg laten voor één dag",
+                    en: "Leave empty for a single day",
+                  },
+                },
+              },
+            ],
+          },
+          {
+            name: "yearly",
+            type: "checkbox",
+            label: { nl: "Elk jaar", en: "Every year" },
+            defaultValue: false,
           },
         ],
-      },
-      {
-        name: "yearly",
-        type: "checkbox",
-        label: { nl: "Elk jaar", en: "Every year" },
-        defaultValue: false,
       },
     ],
   },
@@ -196,7 +203,7 @@ export const openingTimesFields: Field[] = [
       plural: { nl: "Extra data", en: "Extra dates" },
     },
     admin: {
-      components: { RowLabel: "/cms/components/RowLabels#DateLabel" },
+      ...collapsedRows("DateLabel"),
       description: {
         nl: "Dagen waarop ze ook open zijn. Gaan voor op sluitingen. Zonder tijden gelden die van de eerste openingstijd.",
         en: "Days on which they're also open. These win from closures. Without times, those of the first opening time are used.",
