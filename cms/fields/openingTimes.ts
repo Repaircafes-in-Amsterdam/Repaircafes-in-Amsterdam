@@ -116,8 +116,8 @@ export const openingTimesFields: Field[] = [
     localized: true,
     admin: {
       description: {
-        nl: "Alleen de tekst op de website. Vul hieronder in wanneer ze echt gesloten zijn.",
-        en: "Only the text on the website. Fill in below when they're actually closed.",
+        nl: "Een simpele omschrijving voor bezoekers, bijvoorbeeld: Juli en augustus. De agenda gebruikt deze tekst niet, maar de gegevens hieronder.",
+        en: "A simple description for visitors, for example: July and August. The calendar doesn't use this text, but the details below.",
       },
     },
   },

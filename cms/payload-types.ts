@@ -127,10 +127,13 @@ export interface UserAuthOperations {
  */
 export interface Cafe {
   id: number;
+  /**
+   * Without "Repair Café" or "Amsterdam", for example: Jeltje, Oud-Noord, De Meevaart
+   */
   name: string;
   orgPage?: string | null;
   /**
-   * Street and house number
+   * Street and house number, for example: Kamperfoelieweg 207
    */
   address: string;
   city: string;
@@ -142,8 +145,17 @@ export interface Cafe {
   website?: string | null;
   instagram?: string | null;
   facebook?: string | null;
+  /**
+   * For example: Electronics, clothing, bicycles, furniture, knives (sharpening)
+   */
   doRepair?: string | null;
+  /**
+   * For example: Phones, Nespresso, TVs, large appliances like ovens
+   */
   dontRepair?: string | null;
+  /**
+   * Other things visitors should know
+   */
   moreInfo?: string | null;
   openingTimes: {
     /**
@@ -155,7 +167,7 @@ export interface Cafe {
     id?: string | null;
   }[];
   /**
-   * Only the text on the website. Fill in below when they're actually closed.
+   * A simple description for visitors, for example: July and August. The calendar doesn't use this text, but the details below.
    */
   closedText?: string | null;
   /**
@@ -236,6 +248,9 @@ export interface Cafe {
  */
 export interface Festival {
   id: number;
+  /**
+   * For example: Het Ruilfestival, Cinekid Speelgoed Repair Café. If it's part of a larger festival, use that name.
+   */
   name: string;
   dates: {
     date: string;
@@ -244,11 +259,11 @@ export interface Festival {
   startTime: string;
   endTime: string;
   /**
-   * Name of the venue, like De Hallen
+   * Name of the venue, for example: De Hallen, Bioscoop Pathé Amsterdam-Noord
    */
   location: string;
   /**
-   * Street and house number
+   * Street and house number, for example: Kamperfoelieweg 207
    */
   address: string;
   city: string;
