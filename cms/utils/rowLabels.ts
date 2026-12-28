@@ -1,0 +1,86 @@
+import { createTranslator } from "next-intl";
+import describeRRules from "@/app/utils/describeRRules";
+import getTimeRange from "@/app/utils/getTimeRange";
+import en from "@/messages/en.json";
+import nl from "@/messages/nl.json";
+
+// This runs in the browser too, where Temporal isn't always available
+
+type Value = string | null | undefined;
+
+/** Like "Elke 1e dinsdag van de maand". Undefined when it's a rule we can't describe, see parseRRule. */
+export function describeDays(
+  rrule: string,
+  language: string,
+): string | undefined {
+  const locale = language === "nl" ? "nl" : "en";
+  const t = createTranslator({
+    locale,
+    messages: locale === "nl" ? nl : en,
+    namespace: "openingDays",
+  }) as Parameters<typeof describeRRules>[1];
+  return describeRRules([rrule], t, locale);
+}
+
+/** Like "Elke dinsdag 10:00 - 12:00" */
+export function describeOpeningTime(
+  {
+    rrule,
+    startTime,
+    endTime,
+  }: { rrule?: Value; startTime?: Value; endTime?: Value },
+  language: string,
+): string | undefined {
+  // It becomes upper case when it's saved
+  const rule = rrule?.trim().toUpperCase();
+  if (!rule) return;
+  const days = describeDays(rule, language) ?? rule;
+  return startTime || endTime
+    ? `${days} ${getTimeRange({ startTime, endTime })}`
+    : days;
+}
+
+function formatDate(
+  value: string,
+  language: string,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleDateString(language === "nl" ? "nl" : "en-GB", {
+        day: "numeric",
+        month: "long",
+        // Days are stored as noon UTC
+        timeZone: "UTC",
+        ...options,
+      });
+}
+
+/** Like "dinsdag 5 januari 2027" */
+export const describeDate = (
+  { date }: { date?: Value },
+  language: string,
+): string | undefined =>
+  date
+    ? formatDate(date, language, { weekday: "long", year: "numeric" })
+    : undefined;
+
+/** Like "1 juli t/m 31 augustus (elk jaar)" */
+export function describePeriod(
+  {
+    from,
+    until,
+    yearly,
+  }: { from?: Value; until?: Value; yearly?: boolean | null },
+  language: string,
+): string | undefined {
+  if (!from) return;
+  const isDutch = language === "nl";
+  const format = (value: string) =>
+    formatDate(value, language, yearly ? {} : { year: "numeric" });
+  const days = until
+    ? `${format(from)} ${isDutch ? "t/m" : "until"} ${format(until)}`
+    : format(from);
+  return yearly ? `${days} (${isDutch ? "elk jaar" : "every year"})` : days;
+}

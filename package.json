@@ -70,6 +70,7 @@
     "next": "16.5.3",
     "next-intl": "^4.17.4",
     "payload": "3.97.0",
+    "payload-theme": "^0.12.0",
     "posthog-js": "1.234.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

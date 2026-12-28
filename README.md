@@ -38,7 +38,7 @@ The live website runs on Vercel, with a database at [Neon](https://neon.com/) (f
 - `DATABASE_URL`: Neon's connection string with "Connection pooling" on. Without it a production build fails.
 - `DATABASE_URL_UNPOOLED`: the same with "Connection pooling" off, for the migrations.
 - `PAYLOAD_SECRET`: a different one than on your own computer.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM`: for password reset emails, the same as for the mailing (see `.env.local.example`). On your own computer those emails are only shown in the terminal.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM`: for invitations and password reset emails, the same as for the mailing (see `.env.local.example`). On your own computer those emails are only shown in the terminal.
 
 Previews shouldn't have the ones of the live database, so they never show or change the real data. To try something with a database on a preview, use the separate Neon project `repaircafes-test`, which only has made-up data, and set the variables for just that Git branch.
 
@@ -50,6 +50,12 @@ To run something on the live database from your own computer, set `LIVE_DATABASE
 - `npm run live -- <command>` runs the migrations or an import, or creates an admin. See `scripts/live.mjs`.
 
 The configuration is in `payload.config.ts` and `cms/`. While developing, the tables of your local database follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
+
+Admins add other users with "Uitnodigen" above the list of users. They get an email with a link to choose a password, which is valid for 7 days. The list shows who hasn't done that yet. See `cms/invite.ts`. On your own computer the email, with the link, is shown in the terminal.
+
+Mistakes in Payload's own Dutch translations are corrected in `cms/translations.ts`.
+
+The admin has the look of the website thanks to [payload-theme](https://github.com/liderbektas/payload-theme), see `cms/theme.ts`. That's also where a new collection gets its icon.
 
 ## Contributing
 

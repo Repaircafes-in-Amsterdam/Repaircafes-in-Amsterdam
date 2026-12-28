@@ -1,12 +1,9 @@
 import type { FieldHook, TextareaField } from "payload";
-import { createTranslator } from "next-intl";
-import describeRRules from "@/app/utils/describeRRules";
 import getTimeRange from "@/app/utils/getTimeRange";
-import en from "@/messages/en.json";
-import nl from "@/messages/nl.json";
 import { managerField } from "../access";
 import type { Cafe } from "../payload-types";
 import { getOpeningDays } from "../utils/openingDays";
+import { describeDays } from "../utils/rowLabels";
 import { formatDay, getToday } from "../utils/today";
 import { findRRuleProblem } from "./rrule";
 
@@ -19,20 +16,14 @@ export function describeOpeningTimes(
   today: Temporal.PlainDate,
 ): string {
   const isDutch = language === "nl";
-  const locale = isDutch ? "nl" : "en";
   // Drafts can have rows that aren't right yet
   const openingTimes = (cafe.openingTimes ?? []).filter(
     ({ rrule }) => rrule && !findRRuleProblem(rrule),
   );
-  const t = createTranslator({
-    locale,
-    messages: isDutch ? nl : en,
-    namespace: "openingDays",
-  }) as Parameters<typeof describeRRules>[1];
 
   const lines = openingTimes.map((openingTime) => {
     const days =
-      describeRRules([openingTime.rrule], t, locale) ??
+      describeDays(openingTime.rrule, language) ??
       (isDutch
         ? "(de website toont hiervan alleen de tijd)"
         : "(the website only shows the time of this one)");

@@ -299,6 +299,11 @@ export interface User {
   id: number;
   name: string;
   role: 'admin' | 'community-manager';
+  /**
+   * Becomes active on the first login. When the invitation has expired, invite them again.
+   */
+  status?: ('active' | 'invited' | 'expired') | null;
+  invitedUntil?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -516,6 +521,8 @@ export interface RedirectsSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  status?: T;
+  invitedUntil?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

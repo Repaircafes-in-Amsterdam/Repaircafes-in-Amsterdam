@@ -43,6 +43,9 @@ export const openingTimesFields: Field[] = [
     },
     required: true,
     minRows: 1,
+    admin: {
+      components: { RowLabel: "/cms/components/RowLabels#OpeningTimeLabel" },
+    },
     fields: [
       {
         type: "row",
@@ -140,6 +143,9 @@ export const openingTimesFields: Field[] = [
       singular: { nl: "Periode", en: "Period" },
       plural: { nl: "Periodes", en: "Periods" },
     },
+    admin: {
+      components: { RowLabel: "/cms/components/RowLabels#PeriodLabel" },
+    },
     fields: [
       {
         type: "row",
@@ -183,6 +189,7 @@ export const openingTimesFields: Field[] = [
       plural: { nl: "Extra data", en: "Extra dates" },
     },
     admin: {
+      components: { RowLabel: "/cms/components/RowLabels#DateLabel" },
       description: {
         nl: "Dagen waarop ze ook open zijn, met de tijden van de eerste openingstijd. Gaan voor op sluitingen.",
         en: "Days on which they're also open, at the times of the first opening time. These win from closures.",
