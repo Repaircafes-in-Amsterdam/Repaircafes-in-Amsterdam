@@ -168,7 +168,6 @@ describe("a café with a start or end date", () => {
 
     expect(forVisitors.status).toBe(isVisible ? 200 : 404);
     expect(forVisitors.body).not.toContain("websiteStatus");
-    expect(forVisitors.body).not.toContain("openingTimesPreview");
     expect(JSON.parse(inList.body).totalDocs).toBe(isVisible ? 1 : 0);
     expect(JSON.parse(forManagers.body).websiteStatus).toContain(status);
     const inManagerList = JSON.parse(managerList.body).docs.find(
@@ -235,5 +234,96 @@ describe("looking up an address", () => {
     expect(orgPage.status).toBe(404);
     expect(invalid.status).toBe(400);
     expect(failed.status).toBe(502);
+  });
+});
+
+describe("previewing openings", () => {
+  const post = (body: string, token?: string) =>
+    handleEndpoints({
+      config,
+      request: new Request("http://localhost/api/cafes/preview-openings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token && { Authorization: `JWT ${token}` }),
+        },
+        body,
+      }),
+    });
+  const schedule = JSON.stringify({
+    openingTimes: [
+      { rrule: "FREQ=WEEKLY;BYDAY=TU", startTime: "10:00", endTime: "12:00" },
+    ],
+  });
+
+  it("isn't possible for visitors", async () => {
+    expect((await post(schedule)).status).toBe(403);
+  });
+
+  it("works for community managers", async () => {
+    const response = await post(schedule, managerToken);
+    expect(response.status).toBe(200);
+    const { openings } = await response.json();
+    expect(openings.length).toBeGreaterThan(50);
+    expect((await post("null", managerToken)).status).toBe(400);
+  });
+});
+
+describe("a draft", () => {
+  const update = (openingTimes: Partial<Cafe["openingTimes"][number]>[]) =>
+    payload.update({
+      collection: "cafes",
+      id: hidden.id,
+      draft: true,
+      overrideAccess: true,
+      data: {
+        openingTimes: openingTimes as Cafe["openingTimes"],
+        _status: "draft",
+      },
+    });
+
+  it("can't be saved with a rule that isn't right", async () => {
+    const right = { rrule: "FREQ=WEEKLY;BYDAY=TU" };
+    await expect(
+      update([
+        right,
+        { rrule: "FREQ=MONTHLY;BYSETPOS=1;BYDAY=WE;INTERVAL=2" },
+        { rrule: "FREQ=MONHLY;BYSETPOS=1;BYDAY=WE;INTERVAL=1" },
+      ]),
+    ).rejects.toMatchObject({
+      data: {
+        errors: [
+          { path: "openingTimes.1.rrule" },
+          { path: "openingTimes.2.rrule" },
+        ],
+      },
+    });
+  });
+
+  it("can be saved when it isn't filled in yet", async () => {
+    // Without times, and without a rule
+    const { openingTimes } = await update([
+      { rrule: "FREQ=WEEKLY;BYDAY=TU" },
+      {},
+    ]);
+    expect(openingTimes).toHaveLength(2);
+  });
+});
+
+describe("checking a rule", () => {
+  const check = (rrule: string, token?: string) =>
+    get(`/cafes/check-rrule?${new URLSearchParams({ rrule })}`, token);
+
+  it("isn't possible for visitors", async () => {
+    expect((await check("FREQ=WEEKLY;BYDAY=TU")).status).toBe(403);
+  });
+
+  it("says what's wrong with it", async () => {
+    const right = await check("FREQ=WEEKLY;BYDAY=TU", managerToken);
+    const wrong = await check("FREQ=MONTHLY;BYMONTHDAY=15", managerToken);
+    expect(JSON.parse(right.body)).toEqual({});
+    expect(JSON.parse(wrong.body).problem).toBe(
+      "The website can't describe this rule",
+    );
   });
 });

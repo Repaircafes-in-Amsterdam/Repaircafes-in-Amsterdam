@@ -147,17 +147,13 @@ export interface Cafe {
   moreInfo?: string | null;
   openingTimes: {
     /**
-     * Every Tuesday: FREQ=WEEKLY;BYDAY=TU. Every 1st and 3rd Tuesday and last Saturday of the month: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Every other month: add fixed months, like ;BYMONTH=1,3,5,7,9,11. Days: MO, TU, WE, TH, FR, SA, SU.
+     * Every Tuesday: FREQ=WEEKLY;BYDAY=TU. Every 1st and 3rd Tuesday and last Saturday of the month: FREQ=MONTHLY;BYDAY=1TU,3TU,-1SA. Days: MO, TU, WE, TH, FR, SA, SU.
      */
     rrule: string;
     startTime: string;
     endTime: string;
     id?: string | null;
   }[];
-  /**
-   * This is how it gets on the website. It's updated when you save, so save a draft first to check it.
-   */
-  openingTimesPreview?: string | null;
   /**
    * Only the text on the website. Fill in below when they're actually closed.
    */
@@ -436,7 +432,6 @@ export interface CafesSelect<T extends boolean = true> {
         endTime?: T;
         id?: T;
       };
-  openingTimesPreview?: T;
   closedText?: T;
   closedDuring?:
     | T
