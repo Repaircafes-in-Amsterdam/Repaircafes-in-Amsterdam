@@ -4,7 +4,8 @@ import { getOccurrences, parseRule } from "@/app/utils/recurrenceRules";
 
 const FREQUENCIES = ["WEEKLY", "MONTHLY"];
 
-// Reasons to refuse a rule, in the languages of the admin. Short, since it cuts off long ones.
+// Reasons to refuse a rule, in the languages of the admin. Short, since it cuts off long ones,
+// and without commas, since it splits lists of errors there.
 const MESSAGES = {
   invalid: {
     nl: "Dit is geen geldige RRule",
@@ -15,13 +16,13 @@ const MESSAGES = {
     en: "FREQ must be WEEKLY or MONTHLY",
   },
   days: {
-    nl: "Geef een dag aan, zoals BYDAY=TU",
-    en: "Add a day, like BYDAY=TU",
+    nl: "Geef een dag aan zoals BYDAY=TU",
+    en: "Add a day like BYDAY=TU",
   },
   // The rules have no start date, so they'd be counted from today
   counting: {
-    nl: "INTERVAL, COUNT en UNTIL kunnen niet",
-    en: "INTERVAL, COUNT and UNTIL aren't possible",
+    nl: "INTERVAL/COUNT/UNTIL kan niet",
+    en: "INTERVAL/COUNT/UNTIL isn't possible",
   },
   never: {
     nl: "Deze regel komt nooit voor",

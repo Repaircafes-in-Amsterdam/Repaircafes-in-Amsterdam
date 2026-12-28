@@ -1,26 +1,21 @@
 import type { TextFieldSingleValidation } from "payload";
-
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+import { getOrgSlug } from "../lookup/repairCafeOrg";
+import { isPostcode, toTime } from "../utils/formatInput";
 
 const isEmpty = (value: unknown): value is null | undefined | "" => !value;
 
 const message = (language: string, nl: string, en: string) =>
   language === "nl" ? nl : en;
 
-export const isTime = (value: string): boolean => TIME.test(value);
-
+// Also accepts times like 9.30, they are corrected when saving, see timeFields
 export const time: TextFieldSingleValidation = (
   value,
   { required, req: { i18n, t } },
 ) => {
   if (isEmpty(value)) return required ? t("validation:required") : true;
   return (
-    isTime(value) ||
-    message(
-      i18n.language,
-      "Vul een tijd in als 09:30",
-      "Enter a time like 09:30",
-    )
+    !!toTime(value) ||
+    message(i18n.language, "Vul een tijd in als 9:30", "Enter a time like 9:30")
   );
 };
 
@@ -30,8 +25,9 @@ export const endTime: TextFieldSingleValidation = (value, options) => {
   if (result !== true || isEmpty(value)) return result;
 
   const { startTime } = options.siblingData as { startTime?: string };
+  const start = startTime && toTime(startTime);
   // Both are like 09:30, so they can be compared as text
-  if (!startTime || !isTime(startTime) || value > startTime) return true;
+  if (!start || toTime(value)! > start) return true;
   return message(
     options.req.i18n.language,
     "De eindtijd moet na de begintijd zijn",
@@ -56,15 +52,13 @@ export const withSibling =
     return validate(value, options);
   };
 
-const POSTCODE = /^\s*(\d{4})\s*([a-z]{2})\s*$/i;
-
 export const postcode: TextFieldSingleValidation = (
   value,
   { required, req: { i18n, t } },
 ) => {
   if (isEmpty(value)) return required ? t("validation:required") : true;
   return (
-    POSTCODE.test(value) ||
+    isPostcode(value) ||
     message(
       i18n.language,
       "Vul een postcode in als 1012 AB",
@@ -73,10 +67,11 @@ export const postcode: TextFieldSingleValidation = (
   );
 };
 
-// 1012ab becomes 1012 AB. Leaves anything else as it is, like in a draft.
-export const formatPostcode = <T>(value: T): T | string => {
-  const match = typeof value === "string" && value.match(POSTCODE);
-  return match ? `${match[1]} ${match[2].toUpperCase()}` : value;
+const isWebLink = (value: string): boolean => {
+  // Not only URL.parse: that also accepts things like javascript: and spaces between two links
+  if (!/^https?:\/\/\S+\s*$/.test(value)) return false;
+  // A domain has a dot, so not https://instagram
+  return /[^.]\.[^.]+$/.test(URL.parse(value)?.hostname ?? "");
 };
 
 export const url: TextFieldSingleValidation = (
@@ -84,13 +79,52 @@ export const url: TextFieldSingleValidation = (
   { required, req: { i18n, t } },
 ) => {
   if (isEmpty(value)) return required ? t("validation:required") : true;
-  // Not only URL.canParse: that also accepts things like javascript:
   return (
-    (/^https?:\/\//.test(value) && URL.canParse(value)) ||
+    isWebLink(value) ||
     message(
       i18n.language,
-      "Vul een link in die begint met https://",
-      "Enter a link that starts with https://",
+      "Vul een link in als https://naam.nl",
+      "Enter a link like https://name.com",
+    )
+  );
+};
+
+// A page on a site like Instagram, so not its homepage
+const linkTo =
+  (site: string, domains: string[]): TextFieldSingleValidation =>
+  (value, { required, req: { i18n, t } }) => {
+    if (isEmpty(value)) return required ? t("validation:required") : true;
+    const link = isWebLink(value) ? URL.parse(value) : null;
+    const isOnSite = domains.some(
+      (domain) =>
+        // Also subdomains, like www. and m.
+        link?.hostname === domain || link?.hostname.endsWith(`.${domain}`),
+    );
+    return (
+      (isOnSite && link?.pathname !== "/") ||
+      message(
+        i18n.language,
+        `Vul een link naar ${site} in`,
+        `Enter a link to ${site}`,
+      )
+    );
+  };
+
+export const instagram = linkTo("Instagram", ["instagram.com"]);
+export const facebook = linkTo("Facebook", ["facebook.com", "fb.com"]);
+
+// The page of one Repair Café, so not the homepage of repaircafe.org
+export const orgPage: TextFieldSingleValidation = (
+  value,
+  { required, req: { i18n, t } },
+) => {
+  if (isEmpty(value)) return required ? t("validation:required") : true;
+  return (
+    (isWebLink(value) && !!getOrgSlug(value)) ||
+    message(
+      i18n.language,
+      "Vul de link naar een cafépagina in",
+      "Enter the link to a café's page",
     )
   );
 };

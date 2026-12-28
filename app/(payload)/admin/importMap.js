@@ -1,6 +1,8 @@
 import { default as default_9f6d41b0c46fa1e626ff5d88e92eeb7a } from '../../../cms/components/OrgPageLookup'
 import { default as default_b0b54aa27af39963c654009162f746fb } from '../../../cms/components/AddressLookup'
+import { PostcodeInput as PostcodeInput_ef5cc7b885fda9ee50ddd9db99858545 } from '../../../cms/components/FormattedInputs'
 import { default as default_cdaa3ce26b2a9f37eb997c20bae09b0e } from '../../../cms/components/RRuleError'
+import { TimeInput as TimeInput_ef5cc7b885fda9ee50ddd9db99858545 } from '../../../cms/components/FormattedInputs'
 import { OpeningTimeLabel as OpeningTimeLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { PeriodLabel as PeriodLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { default as default_437a70067ad8839c7d748f2863d46fed } from '../../../cms/components/ExtraDateTimes'
@@ -25,7 +27,9 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 export const importMap = {
   "/cms/components/OrgPageLookup#default": default_9f6d41b0c46fa1e626ff5d88e92eeb7a,
   "/cms/components/AddressLookup#default": default_b0b54aa27af39963c654009162f746fb,
+  "/cms/components/FormattedInputs#PostcodeInput": PostcodeInput_ef5cc7b885fda9ee50ddd9db99858545,
   "/cms/components/RRuleError#default": default_cdaa3ce26b2a9f37eb997c20bae09b0e,
+  "/cms/components/FormattedInputs#TimeInput": TimeInput_ef5cc7b885fda9ee50ddd9db99858545,
   "/cms/components/RowLabels#OpeningTimeLabel": OpeningTimeLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/RowLabels#PeriodLabel": PeriodLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/ExtraDateTimes#default": default_437a70067ad8839c7d748f2863d46fed,

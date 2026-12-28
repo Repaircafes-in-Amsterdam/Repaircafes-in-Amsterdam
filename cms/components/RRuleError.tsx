@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 /**
  * The error of a rule, already while filling it in. Payload only shows errors after trying to publish,
- * so also not when a draft is refused because of the rule, see cms/hooks/checkDraftRules.ts.
+ * so also not when a draft is refused because of the rule, see cms/hooks/validateDrafts.ts.
  */
 export default function RRuleError({ path }: { path: string }) {
   const { config } = useConfig();

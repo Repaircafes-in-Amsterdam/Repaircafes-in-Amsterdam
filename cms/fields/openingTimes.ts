@@ -5,7 +5,7 @@ import { type ClosedDuring, getNextClosedDuring } from "../utils/openingDays";
 import { describePeriod } from "../utils/rowLabels";
 import { getToday } from "../utils/today";
 import { rrule } from "./rrule";
-import { endTime, time, withSibling } from "./validators";
+import { timeFields } from "./times";
 
 const dayOnly = {
   date: { pickerAppearance: "dayOnly", displayFormat: "d MMM yyyy" },
@@ -89,22 +89,7 @@ export const openingTimesFields: Field[] = [
               },
             },
           },
-          {
-            name: "startTime",
-            type: "text",
-            label: { nl: "Begintijd", en: "Start time" },
-            required: true,
-            validate: time,
-            admin: { width: "20%", placeholder: "10:00" },
-          },
-          {
-            name: "endTime",
-            type: "text",
-            label: { nl: "Eindtijd", en: "End time" },
-            required: true,
-            validate: endTime,
-            admin: { width: "20%", placeholder: "16:00" },
-          },
+          ...timeFields({ required: true, width: "20%" }),
         ],
       },
     ],
@@ -229,20 +214,7 @@ export const openingTimesFields: Field[] = [
             required: true,
             admin: { ...dayOnly, width: "60%" },
           },
-          {
-            name: "startTime",
-            type: "text",
-            label: { nl: "Begintijd", en: "Start time" },
-            validate: withSibling("endTime", time),
-            admin: { width: "20%" },
-          },
-          {
-            name: "endTime",
-            type: "text",
-            label: { nl: "Eindtijd", en: "End time" },
-            validate: withSibling("startTime", endTime),
-            admin: { width: "20%" },
-          },
+          ...timeFields({ width: "20%" }),
         ],
       },
       button("ExtraDateTimes"),

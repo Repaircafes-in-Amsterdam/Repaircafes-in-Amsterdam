@@ -5,11 +5,11 @@ import { button } from "../fields/button";
 import { coordinateFields } from "../fields/coordinates";
 import { activePeriodFields, openingTimesFields } from "../fields/openingTimes";
 import { slug } from "../fields/slug";
-import { url } from "../fields/validators";
+import { facebook, instagram, orgPage, url } from "../fields/validators";
 import { websiteStatus } from "../fields/websiteStatus";
-import { checkDraftRules } from "../hooks/checkDraftRules";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
+import { validateDrafts } from "../hooks/validateDrafts";
 import { lookupEndpoints } from "../lookup/endpoints";
 import { openingTimesEndpoints } from "../openingTimesEndpoints";
 
@@ -21,7 +21,7 @@ const publicFields: Field[] = [
     name: "orgPage",
     type: "text",
     label: { nl: "Pagina op repaircafe.org", en: "Repaircafe.org page" },
-    validate: url,
+    validate: orgPage,
     admin: {
       placeholder: "https://www.repaircafe.org/cafe/repair-cafe-diemen",
     },
@@ -54,14 +54,14 @@ const publicFields: Field[] = [
         name: "instagram",
         type: "text",
         label: "Instagram",
-        validate: url,
+        validate: instagram,
         admin: { placeholder: "https://www.instagram.com/voorbeeld" },
       },
       {
         name: "facebook",
         type: "text",
         label: "Facebook",
-        validate: url,
+        validate: facebook,
         admin: { placeholder: "https://www.facebook.com/voorbeeld" },
       },
     ],
@@ -189,7 +189,7 @@ export const Cafes: CollectionConfig = {
   hooks: {
     ...slugRedirectHooks,
     ...revalidate,
-    beforeValidate: [checkDraftRules],
+    beforeValidate: [validateDrafts],
     beforeChange: [
       ...slugRedirectHooks.beforeChange,
       ...revalidate.beforeChange,

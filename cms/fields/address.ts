@@ -1,7 +1,8 @@
 import type { Field } from "payload";
 import { DISTRICTS } from "@/app/constants";
 import { button } from "./button";
-import { formatPostcode, postcode } from "./validators";
+import { formatPostcode } from "../utils/formatInput";
+import { postcode } from "./validators";
 
 // What's above the button is used to look up what's below it. For cafés the coordinates come next.
 export const addressFields: Field[] = [
@@ -39,7 +40,13 @@ export const addressFields: Field[] = [
         label: { nl: "Postcode", en: "Postcode" },
         validate: postcode,
         hooks: { beforeChange: [({ value }) => formatPostcode(value)] },
-        admin: { placeholder: "1012 AB", width: "50%" },
+        admin: {
+          placeholder: "1012 AB",
+          width: "50%",
+          components: {
+            Field: "/cms/components/FormattedInputs#PostcodeInput",
+          },
+        },
       },
       {
         name: "district",
