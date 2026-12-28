@@ -1,7 +1,9 @@
 import type { Field } from "payload";
 import { DISTRICTS } from "@/app/constants";
+import { button } from "./button";
 import { formatPostcode, postcode } from "./validators";
 
+// What's above the button is used to look up what's below it. For cafés the coordinates come next.
 export const addressFields: Field[] = [
   {
     type: "row",
@@ -19,14 +21,6 @@ export const addressFields: Field[] = [
         },
       },
       {
-        name: "postcode",
-        type: "text",
-        label: { nl: "Postcode", en: "Postcode" },
-        validate: postcode,
-        hooks: { beforeChange: [({ value }) => formatPostcode(value)] },
-        admin: { placeholder: "1012 AB" },
-      },
-      {
         name: "city",
         type: "text",
         label: { nl: "Plaats", en: "City" },
@@ -35,11 +29,27 @@ export const addressFields: Field[] = [
       },
     ],
   },
+  button("AddressLookup"),
   {
-    name: "district",
-    type: "select",
-    label: { nl: "Stadsdeel", en: "District" },
-    required: true,
-    options: DISTRICTS,
+    type: "row",
+    fields: [
+      {
+        name: "postcode",
+        type: "text",
+        label: { nl: "Postcode", en: "Postcode" },
+        validate: postcode,
+        hooks: { beforeChange: [({ value }) => formatPostcode(value)] },
+        admin: { placeholder: "1012 AB", width: "50%" },
+      },
+      {
+        name: "district",
+        type: "select",
+        label: { nl: "Stadsdeel", en: "District" },
+        required: true,
+        options: DISTRICTS,
+        // Otherwise the width depends on the chosen district
+        admin: { width: "50%" },
+      },
+    ],
   },
 ];

@@ -1,6 +1,7 @@
 import type { CollectionConfig, Field } from "payload";
 import { manager, managerField, managerOrOnWebsite } from "../access";
 import { addressFields } from "../fields/address";
+import { button } from "../fields/button";
 import { coordinateFields } from "../fields/coordinates";
 import { activePeriodFields, openingTimesFields } from "../fields/openingTimes";
 import { slug } from "../fields/slug";
@@ -12,17 +13,6 @@ import { lookupEndpoints } from "../lookup/endpoints";
 
 const revalidate = revalidatePublishedHooks("cafes");
 
-// A button without data of its own
-const button = (name: string): Field => ({
-  name,
-  type: "ui",
-  admin: {
-    components: { Field: `/cms/components/${name}` },
-    disableBulkEdit: true,
-    disableListColumn: true,
-  },
-});
-
 const publicFields: Field[] = [
   // First, since it can fill in most of the others
   {
@@ -33,7 +23,6 @@ const publicFields: Field[] = [
   },
   button("OrgPageLookup"),
   ...addressFields,
-  button("AddressLookup"),
   ...coordinateFields,
   {
     type: "row",

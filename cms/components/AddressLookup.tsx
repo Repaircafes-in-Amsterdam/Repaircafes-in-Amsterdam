@@ -6,17 +6,26 @@ import type { AddressResult, FoundAddress } from "../lookup/address";
 import { formatAddress, withoutEmpty } from "../lookup/applyFound";
 import { useLookup } from "./useLookup";
 
-/** Fills in the postcode, district and coordinates that belong to the address. */
+/** Fills in the postcode and district that belong to the address, and the coordinates if the form has those. */
 export default function AddressLookup() {
   const address = useFormFields(([fields]) => fields.address?.value);
+  // Festivals don't have coordinates
+  const hasCoordinates = useFormFields(([fields]) => "latitude" in fields);
   const { getDataByPath } = useForm();
   const { status, lookup, fillIn, translate } =
     useLookup<AddressResult>("lookup-address");
   const [found, setFound] = useState<FoundAddress>();
   const [suggestions, setSuggestions] = useState<FoundAddress[]>([]);
 
-  const pick = (result: FoundAddress, values: Partial<FoundAddress>) => {
-    fillIn(withoutEmpty(values));
+  const pick = (
+    result: FoundAddress,
+    { latitude, longitude, ...values }: Partial<FoundAddress>,
+  ) => {
+    fillIn(
+      withoutEmpty(
+        hasCoordinates ? { ...values, latitude, longitude } : values,
+      ),
+    );
     setFound(result);
     setSuggestions([]);
   };
@@ -47,13 +56,21 @@ export default function AddressLookup() {
         disabled={!address || status === "loading"}
         onClick={search}
       >
-        {translate("Zoek dit adres op", "Look up this address")}
+        {hasCoordinates
+          ? translate(
+              "Zoek postcode, stadsdeel en coördinaten op",
+              "Look up postcode, district and coordinates",
+            )
+          : translate(
+              "Zoek postcode en stadsdeel op",
+              "Look up postcode and district",
+            )}
       </Button>
       <div className="field-description" role="status">
         {status === "idle" &&
           translate(
-            "Vult de postcode, het stadsdeel en de coördinaten in.",
-            "Fills in the postcode, district and coordinates.",
+            "Op basis van het adres en de plaats. Vult de velden hieronder in.",
+            "Based on the address and city. Fills in the fields below.",
           )}
         {status === "loading" && translate("Zoeken…", "Searching…")}
         {status === "failed" &&
