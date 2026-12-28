@@ -42,6 +42,12 @@ export const Festivals: CollectionConfig = {
       type: "text",
       label: { nl: "Naam", en: "Name" },
       required: true,
+      admin: {
+        description: {
+          nl: "Bijvoorbeeld: Het Ruilfestival, Cinekid Speelgoed Repair Café. Is het onderdeel van een groter festival, gebruik dan die naam.",
+          en: "For example: Het Ruilfestival, Cinekid Speelgoed Repair Café. If it's part of a larger festival, use that name.",
+        },
+      },
     },
     {
       name: "dates",
@@ -97,8 +103,8 @@ export const Festivals: CollectionConfig = {
       required: true,
       admin: {
         description: {
-          nl: "Naam van de plek, zoals De Hallen",
-          en: "Name of the venue, like De Hallen",
+          nl: "Naam van de plek, bijvoorbeeld: De Hallen, Bioscoop Pathé Amsterdam-Noord",
+          en: "Name of the venue, for example: De Hallen, Bioscoop Pathé Amsterdam-Noord",
         },
       },
     },

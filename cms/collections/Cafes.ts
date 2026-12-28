@@ -36,13 +36,14 @@ const publicFields: Field[] = [
         name: "email",
         type: "email",
         label: { nl: "Publiek e-mailadres", en: "Public email address" },
+        admin: { placeholder: "repaircafe@voorbeeld.nl" },
       },
       {
         name: "website",
         type: "text",
         label: "Website",
         validate: url,
-        admin: { placeholder: "https://www.voorbeeld.nl" },
+        admin: { placeholder: "https://repaircafejeltje.nl" },
       },
     ],
   },
@@ -70,6 +71,12 @@ const publicFields: Field[] = [
     type: "textarea",
     label: { nl: "Wat repareren jullie?", en: "What do you repair?" },
     localized: true,
+    admin: {
+      description: {
+        nl: "Bijvoorbeeld: Elektronica, kleding, fietsen, meubels, messen (slijpen)",
+        en: "For example: Electronics, clothing, bicycles, furniture, knives (sharpening)",
+      },
+    },
   },
   {
     name: "dontRepair",
@@ -79,12 +86,24 @@ const publicFields: Field[] = [
       en: "What don't you repair?",
     },
     localized: true,
+    admin: {
+      description: {
+        nl: "Bijvoorbeeld: Telefoons, Nespresso, tv's, grote apparaten zoals ovens",
+        en: "For example: Phones, Nespresso, TVs, large appliances like ovens",
+      },
+    },
   },
   {
     name: "moreInfo",
     type: "textarea",
     label: { nl: "Meer informatie", en: "More information" },
     localized: true,
+    admin: {
+      description: {
+        nl: "Andere dingen die bezoekers moeten weten",
+        en: "Other things visitors should know",
+      },
+    },
   },
 ];
 
@@ -189,6 +208,12 @@ export const Cafes: CollectionConfig = {
       type: "text",
       label: { nl: "Naam", en: "Name" },
       required: true,
+      admin: {
+        description: {
+          nl: 'Zonder "Repair Café" of "Amsterdam", bijvoorbeeld: Jeltje, Oud-Noord, De Meevaart',
+          en: 'Without "Repair Café" or "Amsterdam", for example: Jeltje, Oud-Noord, De Meevaart',
+        },
+      },
     },
     {
       type: "tabs",

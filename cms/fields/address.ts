@@ -15,8 +15,8 @@ export const addressFields: Field[] = [
         required: true,
         admin: {
           description: {
-            nl: "Straat en huisnummer",
-            en: "Street and house number",
+            nl: "Straat en huisnummer, bijvoorbeeld: Kamperfoelieweg 207",
+            en: "Street and house number, for example: Kamperfoelieweg 207",
           },
         },
       },
