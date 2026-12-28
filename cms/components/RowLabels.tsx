@@ -1,7 +1,10 @@
 "use client";
 
-import { useRowLabel, useTranslation } from "@payloadcms/ui";
+import { useFormFields, useRowLabel, useTranslation } from "@payloadcms/ui";
+import type { ClosedDuring } from "../utils/openingDays";
 import {
+  CLOSED_DURING_LABELS,
+  describeClosed,
   describeDate,
   describeOpeningTime,
   describePeriod,
@@ -40,3 +43,25 @@ export const DateLabel = createRowLabel(describeDate, {
   nl: "Datum",
   en: "Date",
 });
+
+/** What's in the block with everything about being closed, like "Gesloten: Juli en augustus" */
+export function ClosedLabel() {
+  const { i18n } = useTranslation();
+  const summary = useFormFields(([fields]) =>
+    describeClosed(
+      {
+        text: fields.closedText?.value as string | undefined,
+        during: (Object.keys(CLOSED_DURING_LABELS) as ClosedDuring[]).filter(
+          (name) => fields[`closedDuring.${name}`]?.value,
+        ),
+        numPeriods: fields.closedPeriods?.rows?.length ?? 0,
+      },
+      i18n.language,
+    ),
+  );
+  return (
+    <span>
+      {i18n.language === "nl" ? "Gesloten" : "Closed"}: {summary}
+    </span>
+  );
+}

@@ -3,6 +3,7 @@ import describeRRules from "@/app/utils/describeRRules";
 import getTimeRange from "@/app/utils/getTimeRange";
 import en from "@/messages/en.json";
 import nl from "@/messages/nl.json";
+import type { ClosedDuring } from "./openingDays";
 
 // This runs in the browser too, where Temporal isn't always available
 
@@ -107,4 +108,41 @@ export function describePeriod(
     ? formatDateRange(from, until, language, !!yearly)
     : formatDate(from, language, yearly ? {} : { year: "numeric" });
   return yearly ? `${days} (${isDutch ? "elk jaar" : "every year"})` : days;
+}
+
+export const CLOSED_DURING_LABELS: Record<
+  ClosedDuring,
+  { nl: string; en: string }
+> = {
+  autumnHolidays: { nl: "Herfstvakantie", en: "Autumn holidays" },
+  christmasHolidays: { nl: "Kerstvakantie", en: "Christmas holidays" },
+  springHolidays: { nl: "Voorjaarsvakantie", en: "Spring holidays" },
+  mayHolidays: { nl: "Meivakantie", en: "May holidays" },
+  summerHolidays: { nl: "Zomervakantie", en: "Summer holidays" },
+  ramadan: { nl: "Ramadan", en: "Ramadan" },
+};
+
+/**
+ * The text for visitors, like "Juli en augustus". Without that what the calendar uses, like
+ * "Zomervakantie, 1 periode", so it doesn't look like there's nothing.
+ */
+export function describeClosed(
+  {
+    text,
+    during,
+    numPeriods,
+  }: { text?: Value; during: ClosedDuring[]; numPeriods: number },
+  language: string,
+): string {
+  const isDutch = language === "nl";
+  const description = text?.trim().replace(/\s+/g, " ");
+  if (description) return description;
+
+  const parts = during.map(
+    (name) => CLOSED_DURING_LABELS[name][isDutch ? "nl" : "en"],
+  );
+  if (numPeriods === 1) parts.push(isDutch ? "1 periode" : "1 period");
+  if (numPeriods > 1)
+    parts.push(`${numPeriods} ${isDutch ? "periodes" : "periods"}`);
+  return parts.join(", ") || (isDutch ? "Niets ingevuld" : "Nothing filled in");
 }

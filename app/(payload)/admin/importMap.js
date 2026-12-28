@@ -6,8 +6,10 @@ import { TranslationError as TranslationError_1ad1a05798dad658e66b881fe1a0cb3a }
 import { TranslationNotice as TranslationNotice_1ad1a05798dad658e66b881fe1a0cb3a } from '../../../cms/components/Translations'
 import { default as default_cdaa3ce26b2a9f37eb997c20bae09b0e } from '../../../cms/components/RRuleError'
 import { TimeInput as TimeInput_ef5cc7b885fda9ee50ddd9db99858545 } from '../../../cms/components/FormattedInputs'
+import { default as default_205ba70053094ba5b2f7a03d7a1a9946 } from '../../../cms/components/KeepRowsOpen'
 import { OpeningTimeLabel as OpeningTimeLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { PeriodLabel as PeriodLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
+import { ClosedLabel as ClosedLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { default as default_437a70067ad8839c7d748f2863d46fed } from '../../../cms/components/ExtraDateTimes'
 import { DateLabel as DateLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { default as default_e9288aa6faf104f3f98d7b7026e47fab } from '../../../cms/components/OpeningsPreview'
@@ -37,8 +39,10 @@ export const importMap = {
   "/cms/components/Translations#TranslationNotice": TranslationNotice_1ad1a05798dad658e66b881fe1a0cb3a,
   "/cms/components/RRuleError#default": default_cdaa3ce26b2a9f37eb997c20bae09b0e,
   "/cms/components/FormattedInputs#TimeInput": TimeInput_ef5cc7b885fda9ee50ddd9db99858545,
+  "/cms/components/KeepRowsOpen#default": default_205ba70053094ba5b2f7a03d7a1a9946,
   "/cms/components/RowLabels#OpeningTimeLabel": OpeningTimeLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/RowLabels#PeriodLabel": PeriodLabel_57387859062ec255e6e97149380ddb35,
+  "/cms/components/RowLabels#ClosedLabel": ClosedLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/ExtraDateTimes#default": default_437a70067ad8839c7d748f2863d46fed,
   "/cms/components/RowLabels#DateLabel": DateLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/OpeningsPreview#default": default_e9288aa6faf104f3f98d7b7026e47fab,

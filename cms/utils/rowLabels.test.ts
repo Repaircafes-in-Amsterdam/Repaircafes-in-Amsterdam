@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
-import { describeDate, describeOpeningTime, describePeriod } from "./rowLabels";
+import {
+  describeClosed,
+  describeDate,
+  describeOpeningTime,
+  describePeriod,
+} from "./rowLabels";
 
 const times = { startTime: "09:30", endTime: "12:00" };
 const from = "2027-07-01T12:00:00.000Z";
@@ -53,4 +58,23 @@ it("describes periods in English", () => {
   expect(
     describePeriod({ from: "2027-02-20", until: "2027-02-28" }, "en"),
   ).toBe("20 until 28 February 2027");
+});
+
+it.each([
+  [{ text: "Juli en\n augustus ", numPeriods: 1 }, "Juli en augustus"],
+  [{ numPeriods: 1 }, "Zomervakantie, Ramadan, 1 periode"],
+  [{ text: " ", numPeriods: 2 }, "Zomervakantie, Ramadan, 2 periodes"],
+])("describes when it's closed with %j", (closed, expected) => {
+  expect(
+    describeClosed({ during: ["summerHolidays", "ramadan"], ...closed }, "nl"),
+  ).toBe(expected);
+});
+
+it("describes that nothing is filled in about being closed", () => {
+  expect(describeClosed({ during: [], numPeriods: 0 }, "nl")).toBe(
+    "Niets ingevuld",
+  );
+  expect(describeClosed({ during: [], numPeriods: 0 }, "en")).toBe(
+    "Nothing filled in",
+  );
 });
