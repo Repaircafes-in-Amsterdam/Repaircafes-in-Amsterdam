@@ -174,6 +174,10 @@ export const inviteEndpoint: Endpoint = {
           ...data,
           resetPasswordToken: token,
           resetPasswordExpiration: invitedUntil,
+          // Only assistants have a key, and this skips the hook of Users that takes care of that
+          enableAPIKey: false,
+          apiKey: null,
+          apiKeyIndex: null,
         },
         options: { atomic: true },
         req,

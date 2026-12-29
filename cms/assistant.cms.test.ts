@@ -347,6 +347,34 @@ describe("the account", () => {
     await setKey(assistant.id, as.admin, KEY);
   });
 
+  it("loses its key when it's invited again with another role", async () => {
+    const sendEmail = vi.spyOn(payload, "sendEmail").mockResolvedValue({});
+    const email = "pending@example.test";
+    const key = "00000000-0000-4000-8000-000000000003";
+    const invite = () =>
+      request("POST", "/users/invite", as.admin, {
+        name: "Pending",
+        email,
+        role: "community-manager",
+      });
+    const getUser = async () =>
+      (await request("GET", "/users/me", `users API-Key ${key}`)).body.user;
+    expect((await invite()).status).toBe(200);
+    const { docs } = await payload.find({
+      collection: "users",
+      where: { email: { equals: email } },
+    });
+    await request("PATCH", `/users/${docs[0].id}`, as.admin, {
+      role: "assistant",
+    });
+    await setKey(docs[0].id, as.admin, key);
+    expect((await getUser()).role).toBe("assistant");
+
+    expect((await invite()).status).toBe(200);
+    expect(await getUser()).toBeNull();
+    sendEmail.mockRestore();
+  });
+
   it("is made without sending an email", async () => {
     const sendEmail = vi.spyOn(payload, "sendEmail");
     const data = {

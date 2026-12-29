@@ -9,8 +9,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+  // Assistants can't exist without their role, and any other one would give them more rights
   await db.execute(sql`
-   ALTER TABLE "users" ALTER COLUMN "role" SET DATA TYPE text;
+   DELETE FROM "users" WHERE "role" = 'assistant';
+  ALTER TABLE "users" ALTER COLUMN "role" SET DATA TYPE text;
   ALTER TABLE "users" ALTER COLUMN "role" SET DEFAULT 'community-manager'::text;
   DROP TYPE "public"."enum_users_role";
   CREATE TYPE "public"."enum_users_role" AS ENUM('admin', 'community-manager');

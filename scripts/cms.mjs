@@ -6,9 +6,10 @@
 //   npm run cms -- address "Balistraat 48"
 // Show what would change, saves nothing:
 //   npm run cms -- save cafes jeltje changes.json [--locale en]
-// Save it as a draft:
-//   npm run cms -- save cafes jeltje changes.json --yes
+// Save it as a draft, with the code that was shown. It only works while the old and new values are the same:
+//   npm run cms -- save cafes jeltje changes.json --yes 1a2b3c4d
 // "new" instead of a slug or id makes a new one. Instead of cafes it can also be festivals.
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -26,7 +27,7 @@ const { values: args, positionals } = parseArgs({
   options: {
     json: { type: "boolean", default: false },
     locale: { type: "string", default: "nl" },
-    yes: { type: "boolean", default: false },
+    yes: { type: "string" },
   },
 });
 
@@ -175,8 +176,18 @@ async function save(collection, idOrSlug, file) {
     console.log(
       "\nNote: this already has unpublished changes, or isn't published. Publishing includes those.",
     );
-  if (!args.yes)
-    return console.log("\nNothing saved, add --yes to save a draft");
+
+  // Someone can edit it while waiting for approval, and a list is replaced as a whole
+  const code = createHash("sha256")
+    .update(JSON.stringify([collection, current?.id, args.locale, differences]))
+    .digest("hex")
+    .slice(0, 8);
+  if (args.yes === undefined)
+    return console.log(`\nNothing saved, add --yes ${code} to save a draft`);
+  if (args.yes !== code)
+    throw new Error(
+      `\nNothing saved: these aren't the values that code was for. Ask for approval again, then use --yes ${code}`,
+    );
 
   const { doc } = await request(
     isNew ? `/${collection}` : `/${collection}/${current.id}`,
