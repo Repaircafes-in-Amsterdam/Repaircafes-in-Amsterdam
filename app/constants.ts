@@ -14,3 +14,6 @@ export const DISTRICTS = [
   "Diemen",
   "Weesp",
 ];
+
+// Has the address of the page that's open, only while previewing drafts. See proxy.ts.
+export const PATH_HEADER = "x-preview-path";

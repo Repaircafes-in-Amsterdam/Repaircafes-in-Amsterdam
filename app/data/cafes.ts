@@ -5,6 +5,7 @@ import type { Cafe, Config } from "@/cms/payload-types";
 import { getSampleCafes } from "@/cms/sample-data/cafes";
 import isActive from "@/cms/utils/isActive";
 import { cached, getCms, getCmsLocale, hasDatabase } from "./database";
+import { getPreview } from "./preview";
 
 const findCafes = cached(
   "cafes",
@@ -27,12 +28,21 @@ const findCafes = cached(
   },
 );
 
-/** The Repair Cafés on the website, with their texts in the given language. */
+/**
+ * The Repair Cafés on the website, with their texts in the given language. While previewing, the one
+ * whose page is open is the latest draft, also when it isn't on the website (yet).
+ */
 export async function getCafes(locale: string): Promise<Cafe[]> {
   const cmsLocale = getCmsLocale(locale);
   if (!hasDatabase()) return getSampleCafes(cmsLocale);
   const today = getNow().toPlainDate();
-  return (await findCafes(cmsLocale)).filter((cafe) => isActive(cafe, today));
+  const cafes = (await findCafes(cmsLocale)).filter((cafe) =>
+    isActive(cafe, today),
+  );
+  const preview = await getPreview("cafes", cmsLocale);
+  return preview
+    ? [preview, ...cafes.filter(({ id }) => id !== preview.id)]
+    : cafes;
 }
 
 export async function getCafe(

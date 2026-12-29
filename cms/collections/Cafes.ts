@@ -14,6 +14,7 @@ import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
 import { lookupEndpoints } from "../lookup/endpoints";
 import { openingTimesEndpoints } from "../openingTimesEndpoints";
+import { previewIn } from "../preview";
 
 const revalidate = revalidatePublishedHooks("cafes");
 
@@ -178,6 +179,7 @@ export const Cafes: CollectionConfig = {
     delete: manager,
   },
   admin: {
+    ...previewIn("cafes"),
     useAsTitle: "name",
     defaultColumns: ["name", "district", "websiteStatus", "updatedAt"],
     pagination: { defaultLimit: 100 },

@@ -22,7 +22,15 @@ export default function ListPanel({
   locale: string;
 }) {
   const [offset, setOffset] = useState(numMonths);
-  const [events, setEvents] = useState<Event[]>(initialEvents);
+  const [moreEvents, setMoreEvents] = useState<Event[]>([]);
+  const events = [...initialEvents, ...moreEvents];
+  // A preview gets other events after saving or going to another page
+  const [previousEvents, setPreviousEvents] = useState(initialEvents);
+  if (initialEvents !== previousEvents) {
+    setPreviousEvents(initialEvents);
+    setMoreEvents([]);
+    setOffset(numMonths);
+  }
   const t = useTranslations("agenda");
   const numEmpty = useRef(0);
   const { value: district } = useDistrict();
@@ -37,7 +45,7 @@ export default function ListPanel({
       filterEvents(additionalEvents, district, outsideOfficeHours).length === 0
         ? numEmpty.current + 1
         : 0;
-    setEvents([...events, ...additionalEvents]);
+    setMoreEvents([...moreEvents, ...additionalEvents]);
     setOffset(offset + numMonths);
   };
 

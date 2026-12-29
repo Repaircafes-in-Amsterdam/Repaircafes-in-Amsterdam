@@ -84,4 +84,49 @@
   .collapsible__toggle:focus-visible {
     outline-offset: -2px;
   }
+
+  /* Next to the live preview the form is narrow, so Payload puts the sidebar below it. payload-theme
+   * only expects that on thin screens. Give the sidebar the same margins as there, and the fields the
+   * full width. Can go once payload-theme does this itself. */
+  .template-default__wrap
+    > .collection-edit
+    .document-fields--force-sidebar-wrap
+    .document-fields__sidebar-fields {
+    margin: 16px var(--gutter-h) 0;
+  }
+  .template-default__wrap
+    > .collection-edit
+    .document-fields--force-sidebar-wrap
+    :is(
+      .document-fields__fields.render-fields,
+      .document-fields__fields .render-fields:not(.row__fields)
+    ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .template-default__wrap
+    > .collection-edit
+    .document-fields--force-sidebar-wrap
+    :is(
+      .document-fields__fields.render-fields,
+      .document-fields__fields .render-fields:not(.row__fields)
+    )
+    > .field-type.checkbox {
+    /* Was to line up with a field next to it */
+    padding-top: 0;
+  }
+
+  /* Give the live preview the same border as the sections of the form. Payload only draws a line
+   * below the toolbar, which is wider than a preview with a reduced width. An outline, as a border
+   * would make the previewed page narrower than the width in the toolbar.
+   * The space is for that outline. Payload adds more as soon as the preview has a fixed size, so it
+   * jumped when changing its width. */
+  .live-preview-toolbar--static {
+    border-bottom: 0;
+  }
+  .live-preview-window .live-preview-window__main {
+    padding: 1px;
+  }
+  .live-preview-window .iframe-loader__iframe {
+    outline: 1px solid var(--theme-border-color);
+  }
 }

@@ -197,5 +197,10 @@
       "no": "No",
       "both": "Both"
     }
+  },
+  "preview": {
+    "draft": "You're viewing the latest version of {name}. Visitors don't see unpublished changes yet.",
+    "other": "You're viewing a preview. The page of a Repair Café or festival shows its latest version, as long as you're logged in.",
+    "stop": "Close preview"
   }
 }

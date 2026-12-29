@@ -2,6 +2,7 @@ import "server-only";
 import type { Config, Festival } from "@/cms/payload-types";
 import { getSampleFestivals } from "@/cms/sample-data/festivals";
 import { cached, getCms, getCmsLocale, hasDatabase } from "./database";
+import { getPreview } from "./preview";
 
 const findFestivals = cached(
   "festivals",
@@ -21,12 +22,18 @@ const findFestivals = cached(
   },
 );
 
-/** The festivals on the website, with their texts in the given language. */
+/**
+ * The festivals on the website, with their texts in the given language. While previewing, the one whose
+ * page is open is the latest draft.
+ */
 export async function getFestivals(locale: string): Promise<Festival[]> {
   const cmsLocale = getCmsLocale(locale);
-  return hasDatabase()
-    ? findFestivals(cmsLocale)
-    : getSampleFestivals(cmsLocale);
+  if (!hasDatabase()) return getSampleFestivals(cmsLocale);
+  const festivals = await findFestivals(cmsLocale);
+  const preview = await getPreview("festivals", cmsLocale);
+  return preview
+    ? [preview, ...festivals.filter(({ id }) => id !== preview.id)]
+    : festivals;
 }
 
 export async function getFestival(
