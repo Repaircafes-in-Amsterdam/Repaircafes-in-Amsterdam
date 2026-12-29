@@ -22,6 +22,10 @@ vi.mock("next/cache", () => ({
   revalidateTag: vi.fn(),
   unstable_cache: (getData: unknown) => getData,
 }));
+// Like for visitors, see preview.cms.test.ts for previews
+vi.mock("next/headers", () => ({
+  draftMode: async () => ({ isEnabled: false }),
+}));
 
 let payload: Payload;
 

@@ -12,6 +12,8 @@ import CSPostHogProvider from "../CSPostHogProvider";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import SuspendedPostHogTracker from "../components/PostHogTracker";
+import PreviewBar from "../components/PreviewBar";
+import { getPreviewBar } from "../data/preview";
 import { colors } from "@/colors.mjs";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -53,9 +55,11 @@ export default async function LocaleLayout(
     notFound();
   }
 
+  const preview = await getPreviewBar(locale);
+
   return (
     <html lang={locale}>
-      <CSPostHogProvider>
+      <CSPostHogProvider isPreview={!!preview}>
         <NextIntlClientProvider>
           <body
             // Prevent FOUC
@@ -66,6 +70,7 @@ export default async function LocaleLayout(
             )}
           >
             <SuspendedPostHogTracker locale={locale} />
+            {preview && <PreviewBar {...preview} />}
             <TopBar />
             <main className="flex min-h-px w-full shrink grow justify-center overflow-y-auto">
               {children}

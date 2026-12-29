@@ -2,7 +2,7 @@ type Address = { address: string; city: string };
 
 /** What visitors see: most are in Amsterdam, so it only mentions other cities. */
 export function getShortAddress({ address, city }: Address) {
-  return city === "Amsterdam" ? address : `${address}, ${city}`;
+  return !city || city === "Amsterdam" ? address : `${address}, ${city}`;
 }
 
 export function getFullAddress({ address, city }: Address) {
