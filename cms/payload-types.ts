@@ -132,15 +132,6 @@ export interface Cafe {
    */
   name: string;
   orgPage?: string | null;
-  /**
-   * Street and house number, for example: Kamperfoelieweg 207
-   */
-  address: string;
-  city: string;
-  postcode?: string | null;
-  district: 'Centrum' | 'Nieuw-West' | 'Noord' | 'Oost' | 'West' | 'Zuid' | 'Zuidoost' | 'Diemen' | 'Weesp';
-  latitude: number;
-  longitude: number;
   email?: string | null;
   website?: string | null;
   instagram?: string | null;
@@ -157,6 +148,15 @@ export interface Cafe {
    * Other things visitors should know
    */
   moreInfo?: string | null;
+  /**
+   * Street and house number, for example: Kamperfoelieweg 207
+   */
+  address: string;
+  city: string;
+  postcode?: string | null;
+  district: 'Centrum' | 'Nieuw-West' | 'Noord' | 'Oost' | 'West' | 'Zuid' | 'Zuidoost' | 'Diemen' | 'Weesp';
+  latitude: number;
+  longitude: number;
   openingTimes: {
     /**
      * Every Tuesday and Thursday: FREQ=WEEKLY;BYDAY=TU,TH. Every 1st Tuesday and last Saturday of the month: FREQ=MONTHLY;BYDAY=1TU,-1SA. Days: MO, TU, WE, TH, FR, SA, SU.
@@ -436,12 +436,6 @@ export interface PayloadMigration {
 export interface CafesSelect<T extends boolean = true> {
   name?: T;
   orgPage?: T;
-  address?: T;
-  city?: T;
-  postcode?: T;
-  district?: T;
-  latitude?: T;
-  longitude?: T;
   email?: T;
   website?: T;
   instagram?: T;
@@ -449,6 +443,12 @@ export interface CafesSelect<T extends boolean = true> {
   doRepair?: T;
   dontRepair?: T;
   moreInfo?: T;
+  address?: T;
+  city?: T;
+  postcode?: T;
+  district?: T;
+  latitude?: T;
+  longitude?: T;
   openingTimes?:
     | T
     | {

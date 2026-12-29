@@ -29,8 +29,6 @@ const publicFields: Field[] = [
     },
   },
   button("OrgPageLookup"),
-  ...addressFields,
-  ...coordinateFields,
   {
     type: "row",
     fields: [
@@ -212,6 +210,10 @@ export const Cafes: CollectionConfig = {
       type: "tabs",
       tabs: [
         { label: { nl: "Gegevens", en: "Details" }, fields: publicFields },
+        {
+          label: { nl: "Locatie", en: "Location" },
+          fields: [...addressFields, ...coordinateFields],
+        },
         {
           label: { nl: "Openingstijden", en: "Opening times" },
           fields: openingTimesFields,
