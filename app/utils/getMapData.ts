@@ -4,7 +4,12 @@ import hasOutOfOfficeHours from "./hasOutOfOfficeHours";
 
 export default async function getMapData(locale: string): Promise<MapRC[]> {
   const cafes = await getCafes(locale);
-  return cafes.map((rc) => ({
+  // A preview can miss its coordinates
+  const onMap = cafes.filter(
+    ({ latitude, longitude }) =>
+      typeof latitude === "number" && typeof longitude === "number",
+  );
+  return onMap.map((rc) => ({
     slug: rc.slug,
     latitude: rc.latitude,
     longitude: rc.longitude,

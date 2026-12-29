@@ -38,7 +38,7 @@ export default function UpcomingItem({ event }: { event: Event }) {
     >
       <div className="flex grow flex-col">
         <em className="font-semibold not-italic">{name}</em>
-        {getTimeRange(event)} {t("in")} {district}
+        {getTimeRange(event)} {district && `${t("in")} ${district}`}
       </div>
       {festival && <Calendar1 className="shrink-0" title={t("festival")} />}
       {!verified && (

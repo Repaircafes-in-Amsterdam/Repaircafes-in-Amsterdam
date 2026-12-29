@@ -24,6 +24,9 @@ export const dutchCorrections = {
     createNewLabel: "{{label}} toevoegen",
     creatingNewLabel: "{{label}} toevoegen",
     emailAddress: "E-mailadres",
+    // Was "Voorbeeld", the same as the link that opens it in a new tab
+    livePreview: "Livevoorbeeld",
+    exitLivePreview: "Livevoorbeeld sluiten",
     // The values of a checkbox, in the filters
     false: "Nee",
     true: "Ja",
@@ -50,6 +53,8 @@ export const dutchCorrections = {
     aboutToUnpublishIn:
       "U staat op het punt om de publicatie van dit document in {{locale}} ongedaan te maken. Weet u het zeker?",
     publishing: "Publiceren...",
+    // Was "Voorbeeld", the same as the live preview next to the form
+    preview: "Voorbeeld in nieuw tabblad",
     unpublishedSuccessfully: "Publicatie succesvol ongedaan gemaakt.",
     unpublishIn: "Publicatie in {{locale}} ongedaan maken",
   },

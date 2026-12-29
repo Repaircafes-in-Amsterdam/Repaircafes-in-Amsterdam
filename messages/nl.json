@@ -197,5 +197,10 @@
       "no": "Nee",
       "both": "Beide"
     }
+  },
+  "preview": {
+    "draft": "Je bekijkt de nieuwste versie van {name}. Bezoekers zien niet-gepubliceerde wijzigingen nog niet.",
+    "other": "Je bekijkt een voorbeeld. Op de pagina van een Repair Café of festival zie je de nieuwste versie, zolang je bent ingelogd.",
+    "stop": "Voorbeeld sluiten"
   }
 }

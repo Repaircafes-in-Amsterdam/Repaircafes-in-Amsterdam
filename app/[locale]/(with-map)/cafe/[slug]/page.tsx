@@ -7,6 +7,7 @@ import BasePage from "@/app/components/BasePage";
 import DetailsSection from "@/app/components/DetailsSection";
 import OpeningTimes from "@/app/components/OpeningTimes";
 import { getCafe, getCafes } from "@/app/data/cafes";
+import { getPreviewPath } from "@/app/data/preview";
 import { getMovedSlug } from "@/app/data/redirects";
 import { getPagePath } from "@/cms/pagePaths";
 import type { Cafe } from "@/cms/payload-types";
@@ -19,6 +20,7 @@ import getEvents from "@/app/actions/getEvents";
 import getAlternates from "@/app/utils/getAlternates";
 import Unconfirmed from "@/app/components/Unconfirmed";
 import LinksSection from "@/app/components/LinksSection";
+import { EnsurePreviewBar } from "@/app/components/PreviewBar";
 import { useLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -65,7 +67,12 @@ export default async function CafeServer(props: {
   });
   const next = describeNextOpening(events, locale);
 
-  return <CafeClient rc={rc} next={next} />;
+  return (
+    <>
+      <CafeClient rc={rc} next={next} />
+      {(await getPreviewPath()) && <EnsurePreviewBar />}
+    </>
+  );
 }
 
 function CafeClient({ rc, next }: { rc: Cafe; next?: string }) {
@@ -80,25 +87,29 @@ function CafeClient({ rc, next }: { rc: Cafe; next?: string }) {
       <ScrollToTop selector="main" />
       {!rc.verified && <Unconfirmed className="mb-1.5" />}
       <div className="flex grow flex-col gap-2 overflow-y-auto px-3 pb-3">
-        <DetailsSection title={t("open")}>
-          <OpeningTimes rc={rc} />
-        </DetailsSection>
+        {rc.openingTimes.length > 0 && (
+          <DetailsSection title={t("open")}>
+            <OpeningTimes rc={rc} />
+          </DetailsSection>
+        )}
         {next && <DetailsSection title={t("next")}>{next}</DetailsSection>}
         {closedText && (
           <DetailsSection title={t("closed")}>{closedText}</DetailsSection>
         )}
-        <DetailsSection title={t("address")}>
-          <Link
-            href={getMapsLink(rc)}
-            className="flex items-center gap-1"
-            rel="noreferrer"
-            target="_blank"
-            data-ph-capture-attribute-link-type="map"
-          >
-            <ExternalLink className="shrink-0" aria-hidden />
-            {getShortAddress(rc)}
-          </Link>
-        </DetailsSection>
+        {rc.address && (
+          <DetailsSection title={t("address")}>
+            <Link
+              href={getMapsLink(rc)}
+              className="flex items-center gap-1"
+              rel="noreferrer"
+              target="_blank"
+              data-ph-capture-attribute-link-type="map"
+            >
+              <ExternalLink className="shrink-0" aria-hidden />
+              {getShortAddress(rc)}
+            </Link>
+          </DetailsSection>
+        )}
         {doRepair && (
           <DetailsSection title={t("doRepair")}>{doRepair}</DetailsSection>
         )}

@@ -10,6 +10,7 @@ import { draftsOnlyForAssistant } from "../hooks/draftsOnlyForAssistant";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
+import { previewIn } from "../preview";
 
 const revalidate = revalidatePublishedHooks("festivals");
 
@@ -27,6 +28,7 @@ export const Festivals: CollectionConfig = {
     delete: manager,
   },
   admin: {
+    ...previewIn("festivals"),
     useAsTitle: "name",
     defaultColumns: ["name", "location", "district", "_status", "updatedAt"],
     pagination: { defaultLimit: 50 },

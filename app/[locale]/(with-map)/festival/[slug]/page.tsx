@@ -4,9 +4,11 @@ import ExternalLink from "@/app/icons/ExternalLink.svg?react";
 import BasePage from "@/app/components/BasePage";
 import DetailsSection from "@/app/components/DetailsSection";
 import { getFestival, getFestivals } from "@/app/data/festivals";
+import { getPreviewPath } from "@/app/data/preview";
 import { getMovedSlug } from "@/app/data/redirects";
 import type { Festival } from "@/cms/payload-types";
 import JsonLd from "@/app/components/JsonLd";
+import { EnsurePreviewBar } from "@/app/components/PreviewBar";
 import getFestivalJsonLd from "./getFestivalJsonLd";
 import getAlternates from "@/app/utils/getAlternates";
 import { useLocale, useTranslations } from "next-intl";
@@ -56,7 +58,12 @@ export default async function FestivalServer(props: {
     notFound();
   }
 
-  return <FestivalClient festival={festival} />;
+  return (
+    <>
+      <FestivalClient festival={festival} />
+      {(await getPreviewPath()) && <EnsurePreviewBar />}
+    </>
+  );
 }
 
 function FestivalClient({ festival }: { festival: Festival }) {
@@ -74,14 +81,20 @@ function FestivalClient({ festival }: { festival: Festival }) {
     <BasePage title={name} enableBackHome side>
       <ScrollToTop selector="main" />
       <div className="flex grow flex-col gap-2 overflow-y-auto px-3 pb-3">
-        <DetailsSection title={t("date")}>
-          <ul className="flex flex-col gap-1">
-            {dates.map((date) => (
-              <li key={date}>{date}</li>
-            ))}
-          </ul>
-        </DetailsSection>
-        <DetailsSection title={t("information")}>{description}</DetailsSection>
+        {dates.length > 0 && (
+          <DetailsSection title={t("date")}>
+            <ul className="flex flex-col gap-1">
+              {dates.map((date) => (
+                <li key={date}>{date}</li>
+              ))}
+            </ul>
+          </DetailsSection>
+        )}
+        {description && (
+          <DetailsSection title={t("information")}>
+            {description}
+          </DetailsSection>
+        )}
         {link && (
           <Link
             href={link}
@@ -93,20 +106,24 @@ function FestivalClient({ festival }: { festival: Festival }) {
             {t("moreInfo")}
           </Link>
         )}
-        <DetailsSection title={t("location")}>{location}</DetailsSection>
-        <DetailsSection title={t("address")}>
-          <Link
-            href={getMapsLink(festival)}
-            className="flex gap-1"
-            rel="noreferrer"
-            target="_blank"
-          >
-            <ExternalLink className="shrink-0" />
-            {getShortAddress(festival)}
-          </Link>
-        </DetailsSection>
+        {location && (
+          <DetailsSection title={t("location")}>{location}</DetailsSection>
+        )}
+        {festival.address && (
+          <DetailsSection title={t("address")}>
+            <Link
+              href={getMapsLink(festival)}
+              className="flex gap-1"
+              rel="noreferrer"
+              target="_blank"
+            >
+              <ExternalLink className="shrink-0" />
+              {getShortAddress(festival)}
+            </Link>
+          </DetailsSection>
+        )}
       </div>
-      <JsonLd jsonLd={getFestivalJsonLd(festival)} />
+      {dates.length > 0 && <JsonLd jsonLd={getFestivalJsonLd(festival)} />}
     </BasePage>
   );
 }

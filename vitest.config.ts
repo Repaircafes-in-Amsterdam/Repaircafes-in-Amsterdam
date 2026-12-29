@@ -12,6 +12,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Its import of "next/server" only works through Vite, for proxy.test.ts
+    server: { deps: { inline: ["next-intl"] } },
     // Playwright tests live in e2e/ and run with `npm run test:e2e`.
     // .claude/ can hold git worktrees of agent sessions: copies of the repo with their own tests.
     // *.cms.test.ts need a database, they run with `npm run test:cms`.
