@@ -9,7 +9,10 @@ export default function CSPostHogProvider({ children, isPreview }) {
     // drops everything from now on.
     if (isPreview) {
       posthog.set_config({ before_send: () => null });
-    } else if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {
+      // Starting it again doesn't undo this
+      return () => posthog.set_config({ before_send: null });
+    }
+    if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {
       posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY, {
         api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
         persistence: "memory",
