@@ -189,6 +189,7 @@ The Repair Café data is also available as a read-only API, if you'd like to bui
 - `perf` Build the site and measure the performance of the main pages with Lighthouse, compared with the baseline.
 - `perf:baseline` Same, but save the results as the new baseline.
 - `perf:live` Measure the deployed site (https://repaircafe.amsterdam).
+- `usage` Show how much we use of the free plans of Vercel and Neon, see [Usage of the free plans](#usage-of-the-free-plans).
 - `verify` Run all checks: lint, types, formatting, unit tests and browser tests (not the visual tests).
 
 ### Browser tests
@@ -215,6 +216,16 @@ Options (after `--`, for example `npm run perf -- --desktop --pages /,/events`):
 The numbers of a local build are better than those of PageSpeed Insights, since there's no real network and the computer is faster, so compare them with each other, not with PageSpeed Insights. `npm run perf:live` measures the deployed site, on this computer.
 
 Measurements don't end up in the analytics either: PostHog is turned off in the local build, and requests to `*.posthog.com` are blocked, also with `perf:live`. So PostHog's scripts aren't part of the numbers.
+
+### Usage of the free plans
+
+`npm run usage` shows how much of the limits of Vercel and Neon is used, and how much a month would use at the current pace. We check this every week. It only reads. Once, before using it:
+
+1. Log in to Vercel with `npx vercel@69 login`, with an account that's in our team.
+2. In Neon, open the organization and go to Settings > API keys. Create a project-scoped key for `repaircafes-production`, and optionally one for `repaircafes-test`.
+3. Put the keys and the ids of the projects in `.env.local`, see `.env.local.example`. The keys can also change the database, so keep them safe and never set them in Vercel.
+
+When a limit is reached, Neon suspends the database until the next month and Vercel can pause the website.
 
 ## Learn More
 
