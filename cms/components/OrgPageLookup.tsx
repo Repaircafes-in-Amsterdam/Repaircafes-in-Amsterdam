@@ -68,8 +68,8 @@ export default function OrgPageLookup() {
       <div className="field-description" role="status">
         {status === "idle" &&
           translate(
-            "Vult het adres, publieke e-mailadres en de website in, als die nog leeg zijn.",
-            "Fills in the address, public email address and website, if those are still empty.",
+            "Vult het publieke e-mailadres, de website en het adres (onder Locatie) in, als die nog leeg zijn.",
+            "Fills in the public email address, website and address (under Location), if those are still empty.",
           )}
         {status === "loading" && translate("Ophalen…", "Loading…")}
         {status === "invalid" &&
