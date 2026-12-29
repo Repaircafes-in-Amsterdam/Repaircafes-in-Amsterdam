@@ -55,6 +55,8 @@ The configuration is in `payload.config.ts` and `cms/`. While developing, the ta
 
 Admins add other users with "Uitnodigen" above the list of users. They get an email with a link to choose a password, which is valid for 7 days. The list shows who hasn't done that yet. See `cms/invite.ts`. On your own computer the email, with the link, is shown in the terminal.
 
+The role "Assistent" is for AI. It uses an API key, can only save drafts and doesn't see contact persons. See [An assistant for the CMS](docs/cms-assistant.md).
+
 Mistakes in Payload's own Dutch translations are corrected in `cms/translations.ts`.
 
 The admin has the look of the website thanks to [payload-theme](https://github.com/liderbektas/payload-theme), see `cms/theme.ts`. That's also where a new collection gets its icon.

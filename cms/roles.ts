@@ -4,6 +4,8 @@ export const roles = [
     value: "community-manager",
     label: { nl: "Communitymanager", en: "Community manager" },
   },
+  // For AI, see docs/cms-assistant.md
+  { value: "assistant", label: { nl: "Assistent", en: "Assistant" } },
 ] as const;
 
 export type Role = (typeof roles)[number]["value"];

@@ -19,6 +19,9 @@ const MESSAGES = {
     invalidRole: "Kies een rol.",
     alreadyActive:
       'Diegene heeft al een account. Met "Wachtwoord vergeten?" op de inlogpagina kan die een nieuw wachtwoord kiezen.',
+    exists: "Er is al een account met dit e-mailadres.",
+    created:
+      "Account aangemaakt, zonder e-mail. Open het om een API-sleutel te maken.",
     noEmail: "De website kan hier geen e-mails versturen.",
     failed: "Uitnodigen is niet gelukt. Probeer het later nog eens.",
     sendFailed:
@@ -38,6 +41,8 @@ const MESSAGES = {
     invalidRole: "Choose a role.",
     alreadyActive:
       'They already have an account. With "Forgot password?" on the login page they can choose a new password.',
+    exists: "There already is an account with this email address.",
+    created: "Account created, without an email. Open it to make an API key.",
     noEmail: "The website can't send emails here.",
     failed: "Inviting them didn't work. Try again later.",
     sendFailed:
@@ -71,10 +76,44 @@ function getAdminUrl({ url, payload }: PayloadRequest): string {
   return `${origin}${payload.config.routes.admin}`;
 }
 
+async function createAssistant(
+  req: PayloadRequest,
+  name: string,
+  email: string,
+): Promise<Response> {
+  const { payload } = req;
+  const t = MESSAGES[req.i18n.language === "nl" ? "nl" : "en"];
+  try {
+    const { totalDocs } = await payload.count({
+      collection: "users",
+      overrideAccess: true,
+      req,
+      where: { email: { equals: email } },
+    });
+    if (totalDocs) return Response.json({ error: t.exists }, { status: 409 });
+    await payload.create({
+      collection: "users",
+      data: {
+        name,
+        email,
+        role: "assistant",
+        // Nobody knows it, and nobody needs it
+        password: randomBytes(32).toString("base64url"),
+      },
+      overrideAccess: true,
+      req,
+    });
+  } catch (err) {
+    payload.logger.error({ err, msg: "Couldn't create an assistant" });
+    return Response.json({ error: t.failed }, { status: 500 });
+  }
+  return Response.json({ message: t.created });
+}
+
 /**
  * POST /api/users/invite with { name, email, role }. Creates an account with a password nobody knows, and
  * emails a link to choose one: the one of "Forgot password", but valid for longer. Inviting someone
- * again who hasn't logged in yet sends a new link.
+ * again who hasn't logged in yet sends a new link. An assistant only gets an account, it uses an API key.
  */
 export const inviteEndpoint: Endpoint = {
   path: "/invite",
@@ -96,6 +135,7 @@ export const inviteEndpoint: Endpoint = {
     if (!/^[^\s@<>",]+@[^\s@<>",]+\.[^\s@<>",]+$/.test(email))
       return refuse(t.invalidEmail, 400);
     if (!role) return refuse(t.invalidRole, 400);
+    if (role.value === "assistant") return createAssistant(req, name, email);
     // Payload would only log it, and say it's sent
     if (process.env.VERCEL_ENV && !getEmail(process.env))
       return refuse(t.noEmail, 503);

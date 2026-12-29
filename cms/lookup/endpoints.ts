@@ -1,5 +1,5 @@
 import type { Endpoint, PayloadRequest } from "payload";
-import { isManager } from "../access";
+import { isEditor } from "../access";
 import { findAddress } from "./address";
 import { findOnRepairCafeOrg, getOrgSlug } from "./repairCafeOrg";
 
@@ -13,7 +13,7 @@ const json = (body: unknown, status = 200) => Response.json(body, { status });
 const lookup =
   (find: (params: URLSearchParams) => Promise<unknown> | undefined) =>
   async (req: PayloadRequest) => {
-    if (!isManager(req.user)) return json({ error: "Forbidden" }, 403);
+    if (!isEditor(req.user)) return json({ error: "Forbidden" }, 403);
     try {
       const search = find(req.searchParams);
       if (!search) return json({ error: "Incomplete" }, 400);

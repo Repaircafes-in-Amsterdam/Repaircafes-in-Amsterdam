@@ -10,7 +10,7 @@ import {
   ValidationError,
   type ValidationFieldError,
 } from "payload";
-import { isManager, managerField } from "../access";
+import { isEditor, editorField } from "../access";
 import {
   findLocalizedFields,
   getByPath,
@@ -121,7 +121,7 @@ const findTexts: FieldHook = async ({
   req,
 }): Promise<TextsByLocale | undefined> => {
   // Only for the page of a document. The document itself just has the current language.
-  if (!collection || !data?.id || findMany || !isManager(req.user)) return;
+  if (!collection || !data?.id || findMany || !isEditor(req.user)) return;
 
   const saved = await findWithLocales(collection, data.id, req);
   return Object.fromEntries(
@@ -150,7 +150,7 @@ export const translations: JSONField = {
     }),
   ],
   label: { nl: "Vertalingen", en: "Translations" },
-  access: { read: managerField },
+  access: { read: editorField },
   admin: {
     position: "sidebar",
     readOnly: true,

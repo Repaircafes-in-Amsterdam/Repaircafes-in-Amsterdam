@@ -1,11 +1,12 @@
 import type { CollectionConfig } from "payload";
-import { manager, managerOrPublished } from "../access";
+import { editor, editorOrPublished, manager } from "../access";
 import { addressFields } from "../fields/address";
 import { localizedTextarea } from "../fields/localizedTextarea";
 import { slug } from "../fields/slug";
 import { timeFields } from "../fields/times";
 import { translations } from "../fields/translations";
 import { url } from "../fields/validators";
+import { draftsOnlyForAssistant } from "../hooks/draftsOnlyForAssistant";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
@@ -19,10 +20,10 @@ export const Festivals: CollectionConfig = {
     plural: { nl: "Festivals", en: "Festivals" },
   },
   access: {
-    create: manager,
-    read: managerOrPublished,
+    create: editor,
+    read: editorOrPublished,
     readVersions: manager,
-    update: manager,
+    update: editor,
     delete: manager,
   },
   admin: {
@@ -32,6 +33,7 @@ export const Festivals: CollectionConfig = {
   },
   versions: { drafts: true, maxPerDoc: 50 },
   hooks: {
+    beforeOperation: [draftsOnlyForAssistant],
     ...slugRedirectHooks,
     ...revalidate,
     beforeValidate: [validateDrafts],

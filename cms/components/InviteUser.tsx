@@ -129,13 +129,23 @@ export default function InviteUser() {
                 setRole(option.value as Role);
             }}
           />
+          {role === "assistant" && (
+            <p>
+              {translate(
+                "Voor AI. Een assistent kan alleen concepten opslaan en ziet geen contactpersonen. Er wordt geen e-mail verstuurd, het adres hoeft niet te bestaan.",
+                "For AI. An assistant can only save drafts and doesn't see contact persons. No email is sent, the address doesn't have to exist.",
+              )}
+            </p>
+          )}
           {error && (
             <p role="alert" className="invite-user__error">
               {error}
             </p>
           )}
           <Button type="submit" margin={false} disabled={isSending}>
-            {translate("Uitnodiging versturen", "Send invitation")}
+            {role === "assistant"
+              ? translate("Account aanmaken", "Create account")
+              : translate("Uitnodiging versturen", "Send invitation")}
           </Button>
         </form>
       </Drawer>
