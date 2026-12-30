@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getDatabaseUrl,
   getEmail,
   getOrigins,
   isLocalDatabase,
@@ -14,6 +15,26 @@ it.each([
   ["", false],
 ])("knows whether %s is on this computer", (DATABASE_URL, expected) => {
   expect(isLocalDatabase({ DATABASE_URL })).toBe(expected);
+});
+
+it.each([
+  ["?sslmode=require", "?sslmode=verify-full"],
+  [
+    "?sslmode=require&channel_binding=require",
+    "?sslmode=verify-full&channel_binding=require",
+  ],
+  [
+    "?channel_binding=require&sslmode=require",
+    "?channel_binding=require&sslmode=verify-full",
+  ],
+  ["?sslmode=verify-full", "?sslmode=verify-full"],
+  ["?sslmode=disable", "?sslmode=disable"],
+  ["", ""],
+])("checks the certificate of a database with %s", (search, expected) => {
+  const address = "postgresql://a:b@example.org/neondb";
+  expect(getDatabaseUrl({ DATABASE_URL: address + search })).toBe(
+    address + expected,
+  );
 });
 
 it("only trusts the address it runs at", () => {

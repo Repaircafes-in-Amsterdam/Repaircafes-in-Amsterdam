@@ -11,6 +11,17 @@ export function isLocalDatabase({ DATABASE_URL = "" }: Env): boolean {
 }
 
 /**
+ * The address of the database, always checking its certificate. Neon's addresses have sslmode=require,
+ * which pg treats the same for now, but it warns that a next version won't check the certificate.
+ */
+export function getDatabaseUrl({ DATABASE_URL = "" }: Env): string {
+  return DATABASE_URL.replace(
+    /([?&]sslmode=)(?:prefer|require|verify-ca)(?=&|$)/,
+    "$1verify-full",
+  );
+}
+
+/**
  * Where the admin can be used. Other websites can't use someone's login, and the link in a password
  * reset email always goes to one of these. Not limited on your own computer.
  */
