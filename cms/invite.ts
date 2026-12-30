@@ -6,7 +6,7 @@ import {
   type PayloadRequest,
 } from "payload";
 import { getOwnIds, isAdmin, isManager, isOrganiser } from "./access";
-import { getAdminUrl, getTitle, sendLines } from "./email";
+import { getAdminUrl, getTitle, LANGUAGES, sendLines } from "./email";
 import { getEmail } from "./environment";
 import { type CollectionWithPages, collectionsWithPages } from "./pagePaths";
 import type { User } from "./payload-types";
@@ -42,7 +42,7 @@ const MESSAGES = {
     sent: (email: string) => `Uitnodiging verstuurd naar ${email}`,
     added: (email: string) =>
       `Toegevoegd als organisator, ${email} krijgt daar een e-mail over`,
-    subject: "Uitnodiging voor Repair Cafés in Amsterdam",
+    subject: "Uitnodiging",
     greeting: (name: string) => `Hallo ${name},`,
     intro: (inviter: string, role: string, names: string) =>
       `${inviter} heeft je uitgenodigd als ${role.toLowerCase()} van ${names || "de website Repair Cafés in Amsterdam"}. ${names && "Op de website Repair Cafés in Amsterdam houd je de gegevens daarvan bij. "}Kies via deze link een wachtwoord, daarna ben je meteen ingelogd:`,
@@ -77,7 +77,7 @@ const MESSAGES = {
     sent: (email: string) => `Invitation sent to ${email}`,
     added: (email: string) =>
       `Added as an organiser, ${email} gets an email about it`,
-    subject: "Invitation for Repair Cafés in Amsterdam",
+    subject: "Invitation",
     greeting: (name: string) => `Hi ${name},`,
     intro: (inviter: string, role: string, names: string) =>
       `${inviter} invited you as ${role.toLowerCase()} of ${names || "the website Repair Cafés in Amsterdam"}. ${names && "On the website Repair Cafés in Amsterdam you keep its information up to date. "}Choose a password with this link, after that you're logged in:`,
@@ -115,13 +115,14 @@ function canInvite(user: User, role: Role, links: Links): boolean {
   );
 }
 
+type Names = Record<(typeof LANGUAGES)[number], string>;
+
 /** Like "Repair Café Jeltje en Het Ruilfestival". Undefined when one of them doesn't exist. */
 async function describeLinks(
   req: PayloadRequest,
   links: Links,
-): Promise<string | undefined> {
-  const language = req.i18n.language === "nl" ? "nl" : "en";
-  const names: string[] = [];
+): Promise<Names | undefined> {
+  const titles: Record<keyof Names, string[]> = { nl: [], en: [] };
   for (const collection of collectionsWithPages) {
     const ids = links[collection];
     if (!ids.length) continue;
@@ -138,9 +139,14 @@ async function describeLinks(
       where: { id: { in: ids } },
     });
     if (docs.length !== ids.length) return;
-    names.push(...docs.map(({ name }) => getTitle(collection, name, language)));
+    for (const language of LANGUAGES)
+      titles[language].push(
+        ...docs.map(({ name }) => getTitle(collection, name, language)),
+      );
   }
-  return new Intl.ListFormat(language).format(names);
+  const format = (language: keyof Names) =>
+    new Intl.ListFormat(language).format(titles[language]);
+  return { nl: format("nl"), en: format("en") };
 }
 
 /** Only adds, so it can't undo another invitation at the same moment */
@@ -174,7 +180,7 @@ async function addToActiveOrganiser(
   inviter: User,
   email: string,
   links: Links,
-  names: string,
+  names: Names,
 ): Promise<Response> {
   const { payload } = req;
   const t = MESSAGES[req.i18n.language === "nl" ? "nl" : "en"];
@@ -190,7 +196,7 @@ async function addToActiveOrganiser(
   });
   const organiser = docs[0];
   if (!isOrganiser(organiser)) return refuse(t.otherRole);
-  if (!names) return refuse(t.alreadyActive);
+  if (!names.nl) return refuse(t.alreadyActive);
   const isLinked = collectionsWithPages.every((collection) => {
     const own = getOwnIds(organiser, collection);
     return links[collection].every((id) => own.includes(id));
@@ -203,13 +209,16 @@ async function addToActiveOrganiser(
     await sendLines(
       req,
       email,
-      t.addedSubject,
-      [
-        t.greeting(organiser.name),
-        t.addedIntro(inviter.name || inviter.email, names),
-        adminUrl,
-        t.privacy,
-      ],
+      LANGUAGES.map((language) => MESSAGES[language].addedSubject).join(" / "),
+      LANGUAGES.map((language) => {
+        const texts = MESSAGES[language];
+        return [
+          texts.greeting(organiser.name),
+          texts.addedIntro(inviter.name || inviter.email, names[language]),
+          adminUrl,
+          texts.privacy,
+        ];
+      }),
       adminUrl,
     );
   } catch (err) {
@@ -266,8 +275,7 @@ export const inviteEndpoint: Endpoint = {
   method: "post",
   handler: async (req) => {
     const { payload, user } = req;
-    const language = req.i18n.language === "nl" ? "nl" : "en";
-    const t = MESSAGES[language];
+    const t = MESSAGES[req.i18n.language === "nl" ? "nl" : "en"];
     const refuse = (error: string, status: number) =>
       Response.json({ error }, { status });
 
@@ -295,7 +303,7 @@ export const inviteEndpoint: Endpoint = {
       return refuse(t.noEmail, 503);
 
     const token = randomBytes(20).toString("hex");
-    let names: string | undefined;
+    let names: Names | undefined;
     try {
       names = await describeLinks(req, links);
       if (names === undefined) return refuse(t.invalidLinks, 400);
@@ -361,16 +369,30 @@ export const inviteEndpoint: Endpoint = {
 
     const adminUrl = getAdminUrl(req);
     const resetUrl = `${adminUrl}${payload.config.admin.routes.reset}/${token}`;
-    const lines = [
-      t.greeting(name),
-      t.intro(user.name || user.email, role.label[language], names),
-      resetUrl,
-      t.expiration,
-      ...(isForOrganiser ? [t.privacy] : []),
-      `${t.login} ${adminUrl}`,
-    ];
+    const subject = LANGUAGES.map((language) => MESSAGES[language].subject);
+    const parts = LANGUAGES.map((language) => {
+      const texts = MESSAGES[language];
+      return [
+        texts.greeting(name),
+        texts.intro(
+          user.name || user.email,
+          role.label[language],
+          names[language],
+        ),
+        resetUrl,
+        texts.expiration,
+        ...(isForOrganiser ? [texts.privacy] : []),
+        `${texts.login} ${adminUrl}`,
+      ];
+    });
     try {
-      await sendLines(req, email, t.subject, lines, resetUrl);
+      await sendLines(
+        req,
+        email,
+        `${subject.join(" / ")}: Repair Cafés in Amsterdam`,
+        parts,
+        resetUrl,
+      );
     } catch (err) {
       payload.logger.error({ err, msg: "Couldn't send an invitation" });
       return refuse(t.sendFailed, 502);

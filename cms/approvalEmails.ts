@@ -1,5 +1,11 @@
 import type { PayloadRequest, Where } from "payload";
-import { getAdminUrl, getOrigin, getTitle, sendLines } from "./email";
+import {
+  getAdminUrl,
+  getOrigin,
+  getTitle,
+  LANGUAGES,
+  sendLines,
+} from "./email";
 import { type CollectionWithPages, getPagePath } from "./pagePaths";
 import type { Cafe, Festival, User } from "./payload-types";
 import isActive from "./utils/isActive";
@@ -11,11 +17,9 @@ export type ApprovalEvent = {
   isNew: boolean;
 };
 
-// In both languages, since we don't know the one of who gets it: Payload only keeps that in a cookie
-const LANGUAGES = ["nl", "en"] as const;
-
 const TEXTS = {
   nl: {
+    greeting: (name: string) => `Hallo ${name},`,
     changesTo: (title: string) => `wijzigingen aan ${title}`,
     theChangesTo: (title: string) => `de wijzigingen aan ${title}`,
     submitted: {
@@ -38,6 +42,7 @@ const TEXTS = {
       `Heb je een vraag? Beantwoord dan deze e-mail, je antwoord gaat naar ${who}.`,
   },
   en: {
+    greeting: (name: string) => `Hi ${name},`,
     changesTo: (title: string) => `changes to ${title}`,
     theChangesTo: (title: string) => `the changes to ${title}`,
     submitted: {
@@ -111,24 +116,21 @@ export async function sendApprovalEmails(
         ? getOrigin(req) + getPagePath(collection, doc.slug)
         : editUrl;
 
-    const inBoth = (
-      getText: (texts: (typeof TEXTS)["nl"], language: "nl" | "en") => string,
-    ) => LANGUAGES.map((language) => getText(TEXTS[language], language));
-    const subject = inBoth((t) => t[type].subject).join(" / ");
-    // The message and the link only once
-    const lines = [
-      ...inBoth((t, language) => {
-        const title = getTitle(collection, doc.name, language);
-        if (isNew) return t[type].intro(who, title);
-        const describe = type === "submitted" ? t.changesTo : t.theChangesTo;
-        return t[type].intro(who, describe(title));
-      }),
-      ...(type === "sent-back"
-        ? [message ?? "", ...inBoth((t) => t.resubmit)]
-        : []),
-      link,
-      ...inBoth((t) => t.reply(who)),
-    ];
+    const subject = LANGUAGES.map(
+      (language) => TEXTS[language][type].subject,
+    ).join(" / ");
+    const getLines = (language: "nl" | "en", name: string) => {
+      const t = TEXTS[language];
+      const title = getTitle(collection, doc.name, language);
+      const describe = type === "submitted" ? t.changesTo : t.theChangesTo;
+      return [
+        t.greeting(name),
+        t[type].intro(who, isNew ? title : describe(title)),
+        ...(type === "sent-back" ? [message ?? "", t.resubmit] : []),
+        link,
+        t.reply(who),
+      ];
+    };
 
     // Separately, so they don't get each other's address
     const results = await Promise.allSettled(
@@ -140,7 +142,7 @@ export async function sendApprovalEmails(
             req,
             email,
             `${subject}: ${getTitle(collection, doc.name, "nl")}`,
-            [`Hallo / Hi ${name},`, ...lines],
+            LANGUAGES.map((language) => getLines(language, name)),
             link,
             user.email,
           ),

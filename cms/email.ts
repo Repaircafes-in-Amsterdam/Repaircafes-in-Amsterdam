@@ -2,13 +2,19 @@ import type { PayloadRequest } from "payload";
 import { getOrigins } from "./environment";
 import type { CollectionWithPages } from "./pagePaths";
 
+// Emails have all of it in Dutch first and then in English, since we don't know the language of who gets it:
+// Payload only keeps that in a cookie
+export const LANGUAGES = ["nl", "en"] as const;
+
+type Language = (typeof LANGUAGES)[number];
+
 const UNNAMED = { nl: "zonder naam", en: "without a name" };
 
 /** What emails call a Repair Café or festival, like "Repair Café Jeltje" */
 export function getTitle(
   collection: CollectionWithPages,
   name: string | null | undefined,
-  language: "nl" | "en",
+  language: Language,
 ): string {
   const text = name || UNNAMED[language];
   return collection === "cafes" ? `Repair Café ${text}` : text;
@@ -34,12 +40,12 @@ export function getOrigin({ url }: PayloadRequest): string {
 export const getAdminUrl = (req: PayloadRequest): string =>
   getOrigin(req) + req.payload.config.routes.admin;
 
-/** With the text and the link on their own lines, and as HTML */
+/** With every text and the link on their own lines, and as HTML. A line separates the parts, like languages. */
 export async function sendLines(
   { payload }: PayloadRequest,
   to: string,
   subject: string,
-  lines: string[],
+  parts: string[][],
   link: string,
   replyTo?: string,
 ) {
@@ -47,13 +53,17 @@ export async function sendLines(
     to,
     ...(replyTo && { replyTo }),
     subject,
-    text: lines.join("\n\n"),
-    html: lines
-      .map((line) =>
-        line === link
-          ? `<p><a href="${link}">${link}</a></p>`
-          : `<p>${escapeHtml(line)}</p>`,
+    text: parts.map((lines) => lines.join("\n\n")).join("\n\n---\n\n"),
+    html: parts
+      .map((lines) =>
+        lines
+          .map((line) =>
+            line === link
+              ? `<p><a href="${link}">${link}</a></p>`
+              : `<p>${escapeHtml(line)}</p>`,
+          )
+          .join("\n"),
       )
-      .join("\n"),
+      .join("\n<hr>\n"),
   });
 }
