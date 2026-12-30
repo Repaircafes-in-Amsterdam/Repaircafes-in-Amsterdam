@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { en } from "@payloadcms/translations/languages/en";
 import { nl } from "@payloadcms/translations/languages/nl";
+import { attachDatabasePool } from "@vercel/functions";
 import { buildConfig } from "payload";
 import { Cafes } from "./cms/collections/Cafes";
 import { Festivals } from "./cms/collections/Festivals";
@@ -45,6 +46,8 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL || "",
       // Per server, and Vercel can run several at once.
       max: 5,
+      // Vercel keeps a server awake this long after using the database, see onInit.
+      idleTimeoutMillis: 5000,
     },
     migrationDir: path.resolve(dirname, "cms/migrations"),
   }),
@@ -68,6 +71,9 @@ export default buildConfig({
     defaultLocale: "nl",
     fallback: true,
   },
+  // Vercel pauses servers that have nothing to do, which also pauses the timer that closes unused
+  // connections. This waits for that timer first. It does nothing outside Vercel.
+  onInit: ({ db }) => attachDatabasePool(db.pool),
   plugins: [theme],
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
