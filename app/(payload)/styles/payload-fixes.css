@@ -1,4 +1,22 @@
 @layer payload {
+  /* payload-theme's colors of buttons also replaced those of disabled ones, so they looked like you
+   * could click them. Can go once payload-theme does this itself. */
+  .btn--style-primary.btn--disabled {
+    --bg-color: var(--theme-elevation-100);
+    --color: var(--theme-elevation-500);
+    --hover-bg: var(--bg-color);
+    --hover-color: var(--color);
+    box-shadow: none;
+  }
+  .btn--style-secondary.btn--disabled {
+    --color: var(--theme-elevation-400);
+    --btn-border: 1px solid var(--theme-elevation-100);
+    --hover-bg: transparent;
+    --hover-color: var(--color);
+    --hover-btn-border: var(--btn-border);
+    box-shadow: none;
+  }
+
   /* Below 1025px Payload stacks the fields of a row without any space in between, so toggles
    * touched each other. A grid stacks them too, but keeps the space other fields have. */
   @media (max-width: 1024px) {
