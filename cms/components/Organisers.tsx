@@ -7,7 +7,7 @@ import {
   useTranslation,
 } from "@payloadcms/ui";
 import { useEffect, useState } from "react";
-import { getOwnIds, isManager } from "../access";
+import { isManager } from "../access";
 import { userStatusOptions } from "../fields/userStatus";
 import type { CollectionWithPages } from "../pagePaths";
 import type { Cafe, User } from "../payload-types";
@@ -72,8 +72,9 @@ export default function Organisers() {
   if (!id || !collectionSlug) return null;
 
   const collection = collectionSlug as CollectionWithPages;
+  // Not what's on the account in the browser, that doesn't know about one they just added
   const canInvite =
-    isManager(user) || getOwnIds(user, collection).includes(Number(id));
+    isManager(user) || !!organisers?.some((one) => one.id === user?.id);
 
   return (
     <section className="field-type organisers">

@@ -24,7 +24,7 @@ export const isManager = (user: MaybeUser): boolean =>
 
 export const manager: Access = ({ req: { user } }) => isManager(user);
 
-/** Used by an AI assistant, with an API key. Can only save drafts, see draftsOnlyForAssistant. */
+/** Used by an AI assistant, with an API key. Can only save drafts, see draftsOnly. */
 export const isAssistant = (user: MaybeUser): boolean =>
   user?.role === "assistant";
 
@@ -65,6 +65,27 @@ export const isEditor = (user: MaybeUser): boolean =>
 
 export const editor: Access = ({ req: { user } }) => isEditor(user);
 
+/** Everyone who uses the form of a Repair Café or festival, organisers only for their own. */
+export const isEditorOrOrganiser = (user: MaybeUser): boolean =>
+  isEditor(user) || isOrganiser(user);
+
+export const editorOrOrganiser: Access = ({ req: { user } }) =>
+  isEditorOrOrganiser(user);
+
+/**
+ * Organisers can change their own, but not publish them: that's after approval, see
+ * cms/hooks/approval.ts. The admin uses this for which buttons it shows, draftsOnly refuses the rest.
+ */
+export const updateOwn =
+  (collection: CollectionWithPages): Access =>
+  ({ data, req: { user } }) => {
+    if (!isOrganiser(user)) return isEditor(user);
+    const ids = getOwnIds(user, collection);
+    return (
+      data?._status !== "published" && ids.length > 0 && { id: { in: ids } }
+    );
+  };
+
 // Visitors, and the public API, only get what's published
 export const editorOrPublished: Access = ({ req: { user } }) =>
   isEditor(user) || { _status: { equals: "published" } };
@@ -104,6 +125,27 @@ export const readFestivals = orOwn("festivals", editorOrPublished);
 export const managerField: FieldAccess = ({ req: { user } }) => isManager(user);
 
 export const editorField: FieldAccess = ({ req: { user } }) => isEditor(user);
+
+// Without an id it's about the field itself, like for the columns of a list
+const isOwn = (
+  user: MaybeUser,
+  collection: CollectionWithPages,
+  id?: number | string,
+): boolean =>
+  isOrganiser(user) &&
+  (id === undefined || getOwnIds(user, collection).includes(Number(id)));
+
+/** Also for organisers, but only of their own Repair Cafés or festivals. */
+export const editorOrOwnField =
+  (collection: CollectionWithPages): FieldAccess =>
+  ({ id, req: { user } }) =>
+    isEditor(user) || isOwn(user, collection, id);
+
+/** The same, but not for an assistant. */
+export const managerOrOwnField =
+  (collection: CollectionWithPages): FieldAccess =>
+  ({ id, req: { user } }) =>
+    isManager(user) || isOwn(user, collection, id);
 
 export const adminField: FieldAccess = ({ req: { user } }) => isAdmin(user);
 

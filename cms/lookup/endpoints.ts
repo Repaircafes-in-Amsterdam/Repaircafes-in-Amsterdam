@@ -1,19 +1,20 @@
 import type { Endpoint, PayloadRequest } from "payload";
-import { isEditor } from "../access";
+import { isEditorOrOrganiser } from "../access";
 import { findAddress } from "./address";
 import { findOnRepairCafeOrg, getOrgSlug } from "./repairCafeOrg";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
 /**
- * Only for people who can edit cafés and festivals, otherwise anyone could use our server for this.
+ * Only for people who can edit cafés or festivals, otherwise anyone could use our server for this.
  * Responds with 400 when something is missing, 404 when nothing is found and 502 when the other
  * service doesn't work.
  */
 const lookup =
   (find: (params: URLSearchParams) => Promise<unknown> | undefined) =>
   async (req: PayloadRequest) => {
-    if (!isEditor(req.user)) return json({ error: "Forbidden" }, 403);
+    if (!isEditorOrOrganiser(req.user))
+      return json({ error: "Forbidden" }, 403);
     try {
       const search = find(req.searchParams);
       if (!search) return json({ error: "Incomplete" }, 400);

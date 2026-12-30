@@ -1,13 +1,15 @@
 import type { CollectionConfig, Field } from "payload";
 import {
-  editor,
+  editorOrOrganiser,
   editorField,
   isEditor,
   manager,
   managerField,
   onlyOwnForOrganisers,
+  updateOwn,
   readCafes,
 } from "../access";
+import { approvalComponents, approvalFields } from "../fields/approval";
 import { addressFields } from "../fields/address";
 import { button } from "../fields/button";
 import { coordinateFields } from "../fields/coordinates";
@@ -18,13 +20,16 @@ import { slug } from "../fields/slug";
 import { facebook, instagram, orgPage, url } from "../fields/validators";
 import { translations } from "../fields/translations";
 import { websiteStatus } from "../fields/websiteStatus";
-import { draftsOnlyForAssistant } from "../hooks/draftsOnlyForAssistant";
+import { approvalHooks } from "../hooks/approval";
+import { draftsOnly } from "../hooks/draftsOnly";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
 import { lookupEndpoints } from "../lookup/endpoints";
 import { openingTimesEndpoints } from "../openingTimesEndpoints";
 import { previewIn } from "../preview";
+import { changesEndpoint } from "../changesEndpoint";
+import { revertEndpoint } from "../revertEndpoint";
 
 const revalidate = revalidatePublishedHooks("cafes");
 
@@ -185,20 +190,22 @@ export const Cafes: CollectionConfig = {
     plural: { nl: "Repair Cafés", en: "Repair Cafés" },
   },
   access: {
-    create: editor,
+    create: editorOrOrganiser,
     read: readCafes,
     // Also holds old versions of the contact persons
     readVersions: manager,
-    update: editor,
+    update: updateOwn("cafes"),
     delete: manager,
   },
   admin: {
     ...previewIn("cafes"),
     useAsTitle: "name",
+    components: approvalComponents("cafes"),
     defaultColumns: [
       "name",
       "district",
       "websiteStatus",
+      "approval",
       "organisers",
       "updatedAt",
     ],
@@ -206,20 +213,31 @@ export const Cafes: CollectionConfig = {
     baseFilter: onlyOwnForOrganisers("cafes"),
   },
   defaultSort: "name",
-  endpoints: [...lookupEndpoints, ...openingTimesEndpoints],
+  endpoints: [
+    ...lookupEndpoints,
+    ...openingTimesEndpoints,
+    changesEndpoint("cafes"),
+    revertEndpoint("cafes"),
+  ],
   versions: { drafts: true, maxPerDoc: 50 },
   hooks: {
-    beforeOperation: [draftsOnlyForAssistant],
+    beforeOperation: [draftsOnly, ...approvalHooks.beforeOperation],
     ...slugRedirectHooks,
     ...revalidate,
     beforeValidate: [validateDrafts],
     beforeChange: [
+      ...approvalHooks.beforeChange,
       ...slugRedirectHooks.beforeChange,
       ...revalidate.beforeChange,
     ],
-    afterChange: [...slugRedirectHooks.afterChange, ...revalidate.afterChange],
+    afterChange: [
+      ...slugRedirectHooks.afterChange,
+      ...revalidate.afterChange,
+      ...approvalHooks.afterChange,
+    ],
   },
   fields: [
+    ...approvalFields("cafes"),
     {
       name: "name",
       type: "text",
@@ -252,7 +270,7 @@ export const Cafes: CollectionConfig = {
         },
       ],
     },
-    translations,
+    translations("cafes"),
     websiteStatus,
     organisers("cafes"),
     slug,
@@ -261,6 +279,8 @@ export const Cafes: CollectionConfig = {
       type: "checkbox",
       label: { nl: "Bevestigd", en: "Confirmed" },
       defaultValue: false,
+      // For organisers a community manager confirms it, when approving
+      access: { create: editorField, update: editorField },
       admin: {
         position: "sidebar",
         description: {

@@ -10,7 +10,9 @@ import {
   ValidationError,
   type ValidationFieldError,
 } from "payload";
-import { isEditor, editorField } from "../access";
+import { editorOrOwnField } from "../access";
+import { isSubmitting } from "../hooks/approval";
+import type { CollectionWithPages } from "../pagePaths";
 import {
   findLocalizedFields,
   getByPath,
@@ -61,7 +63,7 @@ const findWithLocales = (
   });
 
 /**
- * Refuses to publish a text that's only there in one language. Payload itself only validates the
+ * Refuses to publish a text that's only there in one language, or to submit it for approval. Payload itself only validates the
  * language that's being edited. This is a hook of a field, since only those get the other languages,
  * also when an older version is restored.
  */
@@ -72,8 +74,9 @@ const requireTranslations: FieldHook = async ({
   req,
   siblingDocWithLocales,
 }) => {
-  if (!collection || (data?._status ?? originalDoc?._status) !== "published")
-    return;
+  if (!collection) return;
+  const isPublishing = (data?._status ?? originalDoc?._status) === "published";
+  if (!isPublishing && !isSubmitting(req)) return;
 
   // "Publish in Dutch" leaves the other language on the website as it is, instead of using the draft
   const onlyOneLocale = !!req.query?.publishSpecificLocale;
@@ -121,7 +124,9 @@ const findTexts: FieldHook = async ({
   req,
 }): Promise<TextsByLocale | undefined> => {
   // Only for the page of a document. The document itself just has the current language.
-  if (!collection || !data?.id || findMany || !isEditor(req.user)) return;
+  if (!collection || !data?.id || findMany) return;
+  const canRead = editorOrOwnField(collection.slug as CollectionWithPages);
+  if (!(await canRead({ id: data.id, req }))) return;
 
   const saved = await findWithLocales(collection, data.id, req);
   return Object.fromEntries(
@@ -133,10 +138,10 @@ const findTexts: FieldHook = async ({
 };
 
 /**
- * Requires translations when publishing, and has the texts in all languages for the notices of
+ * Requires translations when publishing or submitting, and has the texts in all languages for the notices of
  * localizedTextarea. Not stored. The form shows a link to the other language instead.
  */
-export const translations: JSONField = {
+export const translations = (collection: CollectionWithPages): JSONField => ({
   name: "translations",
   type: "json",
   virtual: true,
@@ -150,7 +155,7 @@ export const translations: JSONField = {
     }),
   ],
   label: { nl: "Vertalingen", en: "Translations" },
-  access: { read: editorField },
+  access: { read: editorOrOwnField(collection) },
   admin: {
     position: "sidebar",
     readOnly: true,
@@ -160,4 +165,4 @@ export const translations: JSONField = {
     components: { Field: "/cms/components/Translations#TranslationLink" },
   },
   hooks: { beforeChange: [requireTranslations], afterRead: [findTexts] },
-};
+});

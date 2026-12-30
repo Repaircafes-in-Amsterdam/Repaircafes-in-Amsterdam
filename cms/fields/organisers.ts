@@ -1,4 +1,4 @@
-import type { Field, JoinField } from "payload";
+import type { Field, FieldHook, JoinField } from "payload";
 import {
   isAssistant,
   managerField,
@@ -48,6 +48,22 @@ export const organisesFields: Field[] = [
   }),
 ];
 
+/**
+ * Payload lists someone again for every festival they organise, since readUsers looks at those too.
+ * Works because all organisers are loaded at once, a limit would count the double ones.
+ */
+const withoutDoubles: FieldHook = ({ value }) => {
+  if (!Array.isArray(value?.docs)) return value;
+  // Still objects with an id, or ids
+  const docs = new Map(
+    value.docs.map((one: number | { id: number }) => [
+      typeof one === "object" ? one.id : one,
+      one,
+    ]),
+  );
+  return { ...value, docs: [...docs.values()] };
+};
+
 /** The other way around, for the page and the list of a Repair Café or festival. Not stored. */
 export const organisers = (on: CollectionWithPages): JoinField => ({
   name: "organisers",
@@ -59,6 +75,7 @@ export const organisers = (on: CollectionWithPages): JoinField => ({
   defaultLimit: 0,
   defaultSort: "name",
   access: { read: managerOrOrganiserField },
+  hooks: { afterRead: [withoutDoubles] },
   admin: {
     position: "sidebar",
     allowCreate: false,

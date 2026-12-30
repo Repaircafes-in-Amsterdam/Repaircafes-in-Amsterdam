@@ -8,8 +8,9 @@ import { localizedTextarea } from "./localizedTextarea";
 import { rrule } from "./rrule";
 import { timeFields } from "./times";
 
-const dayOnly = {
+export const dayOnly = {
   date: { pickerAppearance: "dayOnly", displayFormat: "d MMM yyyy" },
+  components: { Diff: "/cms/components/Diffs#DayDiff" },
 } as const;
 
 /** For a last day, which can't be before the first day in the field with this name. */
@@ -83,7 +84,10 @@ export const openingTimesFields: Field[] = [
           ],
         },
         admin: {
-          components: { Field: "/cms/components/RRuleInput" },
+          components: {
+            Diff: "/cms/components/Diffs#OpeningDaysDiff",
+            Field: "/cms/components/RRuleInput",
+          },
           // These are only for rules that aren't possible without knowing about RRules
           placeholder: "FREQ=WEEKLY;BYDAY=TU,TH",
           description: {
