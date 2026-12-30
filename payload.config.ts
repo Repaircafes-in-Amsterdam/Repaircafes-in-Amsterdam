@@ -10,7 +10,12 @@ import { Festivals } from "./cms/collections/Festivals";
 import { Redirects } from "./cms/collections/Redirects";
 import { Users } from "./cms/collections/Users";
 import { consoleEmail } from "./cms/consoleEmail";
-import { getEmail, getOrigins, isLocalDatabase } from "./cms/environment";
+import {
+  getDatabaseUrl,
+  getEmail,
+  getOrigins,
+  isLocalDatabase,
+} from "./cms/environment";
 import { passwordTexts } from "./cms/password";
 import { theme } from "./cms/theme";
 import { dutchCorrections, englishCorrections } from "./cms/translations";
@@ -46,7 +51,7 @@ export default buildConfig({
   db: postgresAdapter({
     push: isLocalDatabase(process.env),
     pool: {
-      connectionString: process.env.DATABASE_URL || "",
+      connectionString: getDatabaseUrl(process.env),
       // Per server, and Vercel can run several at once.
       max: 5,
       // Vercel keeps a server awake this long after using the database, see onInit.
