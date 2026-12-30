@@ -1,7 +1,19 @@
-import type { CollectionBeforeChangeHook, CollectionConfig } from "payload";
-import { admin, adminField, adminOrSelf, isAdmin } from "../access";
+import type {
+  CollectionBeforeChangeHook,
+  CollectionConfig,
+  FieldAccess,
+} from "payload";
+import {
+  admin,
+  adminOrSelf,
+  adminOrSelfUnlessAssistant,
+  adminField,
+  isAdmin,
+  isAssistant,
+} from "../access";
 import { userStatusFields } from "../fields/userStatus";
 import { acceptInvitation, inviteEndpoint } from "../invite";
+import type { User } from "../payload-types";
 import { DEFAULT_ROLE, roles } from "../roles";
 
 // The first user is created on the "create first user" screen of the admin.
@@ -21,6 +33,20 @@ const makeFirstUserAdmin: CollectionBeforeChangeHook = async ({
   return totalDocs === 0 ? { ...data, role: "admin" } : data;
 };
 
+// A key works until it's revoked, so there are none with more rights than an assistant has
+// Payload also uses this for whether the form shows there is one, and then the user is in data.
+const apiKeyAccess: FieldAccess<User> = ({ data, doc, req: { user } }) =>
+  isAdmin(user) && isAssistant((doc ?? data) as User | undefined);
+
+// Otherwise the key would get more rights when an assistant gets another role
+const onlyAssistantsHaveKeys: CollectionBeforeChangeHook = ({
+  data,
+  originalDoc,
+}) =>
+  (data.role ?? originalDoc?.role) === "assistant"
+    ? data
+    : { ...data, enableAPIKey: false, apiKey: null, apiKeyIndex: null };
+
 export const Users: CollectionConfig = {
   slug: "users",
   labels: {
@@ -30,14 +56,17 @@ export const Users: CollectionConfig = {
   auth: {
     // A month, instead of 2 hours. Using the admin extends it.
     tokenExpiration: 30 * 24 * 60 * 60,
+    // Only for assistants, see apiKeyAccess
+    useAPIKey: true,
   },
   access: {
-    admin: ({ req: { user } }) => Boolean(user),
+    // The assistant only uses the API
+    admin: ({ req: { user } }) => Boolean(user) && !isAssistant(user),
     // Admins invite people instead of making up a password for them, see inviteEndpoint. That one, the
     // "create first user" screen and create-admin don't go through these checks.
     create: () => false,
     read: adminOrSelf,
-    update: adminOrSelf,
+    update: adminOrSelfUnlessAssistant,
     delete: admin,
     unlock: admin,
   },
@@ -69,10 +98,30 @@ export const Users: CollectionConfig = {
       access: { create: adminField, update: adminField },
       saveToJWT: true,
     },
+    {
+      // Added by useAPIKey, this only changes who can set it
+      name: "apiKey",
+      type: "text",
+      label: { nl: "API-sleutel", en: "API key" },
+      access: { create: () => false, update: apiKeyAccess },
+    },
+    // Also added by it, for its own part of the form. Without this the form gets extra checkboxes, and
+    // saving with "enableAPIKey" off revokes the key.
+    {
+      name: "enableAPIKey",
+      type: "checkbox",
+      admin: { hidden: true },
+    },
+    {
+      name: "hasAPIKey",
+      type: "checkbox",
+      virtual: true,
+      admin: { hidden: true },
+    },
     ...userStatusFields,
   ],
   hooks: {
-    beforeChange: [makeFirstUserAdmin],
+    beforeChange: [makeFirstUserAdmin, onlyAssistantsHaveKeys],
     afterLogin: [acceptInvitation],
   },
 };

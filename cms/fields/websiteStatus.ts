@@ -1,5 +1,5 @@
 import type { FieldHook, PayloadRequest, TextField } from "payload";
-import { isManager, managerField } from "../access";
+import { isEditor, editorField } from "../access";
 import type { Cafe } from "../payload-types";
 import { formatDay, getToday, toDay } from "../utils/today";
 
@@ -57,7 +57,7 @@ async function findPublished(
 }
 
 const describe: FieldHook<Cafe> = async ({ data, findMany, req }) => {
-  if (!data?.id || !isManager(req.user)) return undefined;
+  if (!data?.id || !isEditor(req.user)) return undefined;
 
   // One query for a whole list
   let list: Promise<Published[]>;
@@ -82,7 +82,7 @@ export const websiteStatus: TextField = {
   type: "text",
   virtual: true,
   label: { nl: "Op de website", en: "On the website" },
-  access: { read: managerField },
+  access: { read: editorField },
   admin: {
     position: "sidebar",
     readOnly: true,

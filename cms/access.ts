@@ -15,18 +15,28 @@ export const isManager = (user: MaybeUser): boolean =>
 
 export const manager: Access = ({ req: { user } }) => isManager(user);
 
+/** Used by an AI assistant, with an API key. Can only save drafts, see draftsOnlyForAssistant. */
+export const isAssistant = (user: MaybeUser): boolean =>
+  user?.role === "assistant";
+
+// Everyone who can edit the Repair Cafés and festivals
+export const isEditor = (user: MaybeUser): boolean =>
+  isManager(user) || isAssistant(user);
+
+export const editor: Access = ({ req: { user } }) => isEditor(user);
+
 // Visitors, and the public API, only get what's published
-export const managerOrPublished: Access = ({ req: { user } }) =>
-  isManager(user) || { _status: { equals: "published" } };
+export const editorOrPublished: Access = ({ req: { user } }) =>
+  isEditor(user) || { _status: { equals: "published" } };
 
 // Lets our own code also get the published ones outside their start and end date. Requests from
 // outside can't set this.
 export const ANY_DATE = { anyDate: true };
 
-// Like managerOrPublished, but also only between the start and end date
-export const managerOrOnWebsite: Access = ({ req }) => {
-  if (isManager(req.user)) return true;
-  if (req.context?.anyDate) return managerOrPublished({ req });
+// Like editorOrPublished, but also only between the start and end date
+export const editorOrOnWebsite: Access = ({ req }) => {
+  if (isEditor(req.user)) return true;
+  if (req.context?.anyDate) return editorOrPublished({ req });
   const today = getToday().toString();
   const isOnWebsite: Where = {
     and: [
@@ -50,6 +60,8 @@ export const managerOrOnWebsite: Access = ({ req }) => {
 
 export const managerField: FieldAccess = ({ req: { user } }) => isManager(user);
 
+export const editorField: FieldAccess = ({ req: { user } }) => isEditor(user);
+
 export const adminField: FieldAccess = ({ req: { user } }) => isAdmin(user);
 
 // Admins can access every user, others only their own account.
@@ -59,3 +71,7 @@ export const adminOrSelf: Access = ({ req: { user } }) => {
   if (isAdmin(user)) return true;
   return { id: { equals: user.id } };
 };
+
+// An assistant can't change its own account, so not its password or API key either
+export const adminOrSelfUnlessAssistant: Access = (args) =>
+  !isAssistant(args.req.user) && adminOrSelf(args);

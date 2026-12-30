@@ -1,5 +1,11 @@
 import type { CollectionConfig, Field } from "payload";
-import { manager, managerField, managerOrOnWebsite } from "../access";
+import {
+  editor,
+  editorField,
+  editorOrOnWebsite,
+  manager,
+  managerField,
+} from "../access";
 import { addressFields } from "../fields/address";
 import { button } from "../fields/button";
 import { coordinateFields } from "../fields/coordinates";
@@ -9,6 +15,7 @@ import { slug } from "../fields/slug";
 import { facebook, instagram, orgPage, url } from "../fields/validators";
 import { translations } from "../fields/translations";
 import { websiteStatus } from "../fields/websiteStatus";
+import { draftsOnlyForAssistant } from "../hooks/draftsOnlyForAssistant";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
@@ -112,14 +119,14 @@ const internalFields: Field[] = [
     type: "group",
     label: false,
     access: {
-      create: managerField,
-      read: managerField,
-      update: managerField,
+      create: editorField,
+      read: editorField,
+      update: editorField,
     },
     admin: {
       description: {
-        nl: "Alleen zichtbaar voor beheerders en communitymanagers.",
-        en: "Only visible to admins and community managers.",
+        nl: "Niet zichtbaar voor bezoekers van de website.",
+        en: "Not visible to visitors of the website.",
       },
     },
     fields: [
@@ -150,10 +157,16 @@ const internalFields: Field[] = [
         name: "contact",
         type: "textarea",
         label: { nl: "Contactpersonen", en: "Contact persons" },
+        // Not for the assistant, what that reads goes to an AI company
+        access: {
+          create: managerField,
+          read: managerField,
+          update: managerField,
+        },
         admin: {
           description: {
-            nl: "Namen, e-mailadressen en telefoonnummers van de organisatoren",
-            en: "Names, email addresses and phone numbers of the organisers",
+            nl: "Namen, e-mailadressen en telefoonnummers van de organisatoren. Niet zichtbaar voor een assistent (AI), de andere velden hierboven wel.",
+            en: "Names, email addresses and phone numbers of the organisers. Not visible to an assistant (AI), the other fields above are.",
           },
           rows: 6,
         },
@@ -169,11 +182,11 @@ export const Cafes: CollectionConfig = {
     plural: { nl: "Repair Cafés", en: "Repair Cafés" },
   },
   access: {
-    create: manager,
-    read: managerOrOnWebsite,
-    // Also holds old versions of the internal fields
+    create: editor,
+    read: editorOrOnWebsite,
+    // Also holds old versions of the contact persons
     readVersions: manager,
-    update: manager,
+    update: editor,
     delete: manager,
   },
   admin: {
@@ -186,6 +199,7 @@ export const Cafes: CollectionConfig = {
   endpoints: [...lookupEndpoints, ...openingTimesEndpoints],
   versions: { drafts: true, maxPerDoc: 50 },
   hooks: {
+    beforeOperation: [draftsOnlyForAssistant],
     ...slugRedirectHooks,
     ...revalidate,
     beforeValidate: [validateDrafts],

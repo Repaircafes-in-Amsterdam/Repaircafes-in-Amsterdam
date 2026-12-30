@@ -204,7 +204,7 @@ export interface Cafe {
       }[]
     | null;
   /**
-   * Only visible to admins and community managers.
+   * Not visible to visitors of the website.
    */
   internal?: {
     /**
@@ -216,7 +216,7 @@ export interface Cafe {
      */
     notes?: string | null;
     /**
-     * Names, email addresses and phone numbers of the organisers
+     * Names, email addresses and phone numbers of the organisers. Not visible to an assistant (AI), the other fields above are.
      */
     contact?: string | null;
   };
@@ -321,7 +321,7 @@ export interface Redirect {
 export interface User {
   id: number;
   name: string;
-  role: 'admin' | 'community-manager';
+  role: 'admin' | 'community-manager' | 'assistant';
   /**
    * Becomes active on the first login. When the invitation has expired, invite them again.
    */
@@ -329,6 +329,10 @@ export interface User {
   invitedUntil?: string | null;
   updatedAt: string;
   createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
@@ -551,6 +555,10 @@ export interface UsersSelect<T extends boolean = true> {
   invitedUntil?: T;
   updatedAt?: T;
   createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
   email?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
