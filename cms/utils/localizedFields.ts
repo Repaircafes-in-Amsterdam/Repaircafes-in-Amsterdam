@@ -118,13 +118,26 @@ export function findLocalizedFields<T extends AnyField>(
   });
 }
 
-/** Gets something like group.closedText out of a document. Rows can be found by their index or id. */
+/** Gets something like group.closedText out of a document. Rows are found by their position. */
 export const getByPath = (data: unknown, path: string): unknown =>
-  path.split(".").reduce<unknown>((value, name) => {
-    if (Array.isArray(value) && !/^\d{1,6}$/.test(name))
-      return value.find((row: Row) => row?.id === name);
-    return (value as Record<string, unknown> | null)?.[name];
-  }, data ?? undefined);
+  path
+    .split(".")
+    .reduce<unknown>(
+      (value, name) => (value as Record<string, unknown> | null)?.[name],
+      data ?? undefined,
+    );
+
+/** The same for an idPath, so rows are found by their id. That can be a number too. */
+export const getByIdPath = (data: unknown, idPath: string): unknown =>
+  idPath
+    .split(".")
+    .reduce<unknown>(
+      (value, name) =>
+        Array.isArray(value)
+          ? value.find((row: Row) => row?.id === name)
+          : (value as Record<string, unknown> | null)?.[name],
+      data ?? undefined,
+    );
 
 /** Turns a path with the indexes of rows into one with their ids, see LocalizedField. */
 export const toIdPath = (

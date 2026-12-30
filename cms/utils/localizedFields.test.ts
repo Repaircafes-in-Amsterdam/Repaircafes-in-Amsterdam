@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { paragraph, richText } from "../pageContents/richText";
 import {
   findLocalizedFields,
+  getByIdPath,
   getByPath,
   getMissingLocales,
   isFilledIn,
@@ -105,10 +106,16 @@ it("gets values by their path", () => {
 });
 
 it("gets values of rows by their position or id", () => {
-  const data = { rows: [{ id: "a" }, { id: "64b7", text: "b" }] };
+  const data = {
+    rows: [
+      { id: "1", text: "a" },
+      { id: "64b7", text: "b" },
+    ],
+  };
   expect(getByPath(data, "rows.1.text")).toBe("b");
-  expect(getByPath(data, "rows.64b7.text")).toBe("b");
-  expect(getByPath(data, "rows.removed.text")).toBeUndefined();
+  expect(getByIdPath(data, "rows.64b7.text")).toBe("b");
+  expect(getByIdPath(data, "rows.1.text")).toBe("a");
+  expect(getByIdPath(data, "rows.removed.text")).toBeUndefined();
 });
 
 it("replaces positions of rows by their ids", () => {

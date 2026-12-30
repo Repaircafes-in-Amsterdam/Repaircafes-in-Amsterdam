@@ -1,4 +1,6 @@
 import {
+  type CollectionBeforeValidateHook,
+  type FieldAccess,
   type FieldHook,
   slugField,
   type TextField,
@@ -23,6 +25,8 @@ export const validateSlug = emptyWhileEditing(text);
 const slugFrom = (
   useAsSlug: string,
   override: (field: TextField) => Partial<TextField>,
+  /** Who can change it afterwards, by hand or by generating it again */
+  update?: FieldAccess,
 ) =>
   slugField({
     useAsSlug,
@@ -33,11 +37,14 @@ const slugFrom = (
     overrides: (row) => ({
       ...row,
       admin: { ...row.admin, condition: notForOrganisers },
-      fields: row.fields.map((field) =>
-        "name" in field && field.name === "slug" && field.type === "text"
-          ? ({ ...field, ...override(field) } as typeof field)
-          : field,
-      ),
+      fields: row.fields.map((field) => {
+        // The other one is generateSlug
+        if (field.type !== "text" && field.type !== "checkbox") return field;
+        const access = update ? { update } : field.access;
+        return field.type === "text"
+          ? ({ ...field, access, ...override(field) } as typeof field)
+          : { ...field, access };
+      }),
     }),
   });
 
@@ -63,9 +70,25 @@ const refuseUnusable: FieldHook = ({ collection, req, value }) => {
 };
 
 // Pages are at the root of the website, next to its other pages
-export const pageSlug = slugFrom("title", ({ admin }) => ({
-  access: { update: adminField },
-  validate: emptyWhileEditing(validatePageSlug),
-  hooks: { beforeChange: [refuseUnusable] },
-  admin: { ...admin, components: { Field: "/cms/components/PageSlugInput" } },
-}));
+export const pageSlug = slugFrom(
+  "title",
+  ({ admin }) => ({
+    validate: emptyWhileEditing(validatePageSlug),
+    hooks: { beforeChange: [refuseUnusable] },
+    admin: { ...admin, components: { Field: "/cms/components/PageSlugInput" } },
+  }),
+  adminField,
+);
+
+/**
+ * Keeps the current slug when someone who can't change it restores a version. Payload removes it then,
+ * and refuses to restore something without a slug.
+ */
+export const keepSlugWhenRestoring: CollectionBeforeValidateHook = ({
+  data,
+  originalDoc,
+  req,
+}) =>
+  req.context.isRestoringVersion && data && data.slug === undefined
+    ? { ...data, slug: originalDoc?.slug }
+    : data;

@@ -17,6 +17,24 @@ const withIds = (blocks: Block[], saved: Block[]): Block[] =>
     return { ...block, id, items };
   });
 
+type Request = { transactionID?: number | string };
+
+/** Saves everything or nothing, so an import that failed halfway can be done again. */
+async function inTransaction<Result>(
+  payload: Payload,
+  save: (req: Request) => Promise<Result>,
+): Promise<Result> {
+  const transactionID = (await payload.db.beginTransaction()) ?? undefined;
+  try {
+    const result = await save({ transactionID });
+    if (transactionID) await payload.db.commitTransaction(transactionID);
+    return result;
+  } catch (error) {
+    if (transactionID) await payload.db.rollbackTransaction(transactionID);
+    throw error;
+  }
+}
+
 /** Publishes the pages of cms/pageContents. Skips the ones that are already there, and returns their slugs. */
 export async function addPages(payload: Payload): Promise<string[]> {
   const ids = new Map<string, number>();
@@ -49,29 +67,41 @@ export async function addPages(payload: Payload): Promise<string[]> {
       description: description[locale],
       content: pickLocale(content, locale) as Block[],
     });
-    const page = await payload.create({
-      collection: "pages",
-      depth: 0,
-      locale: "nl",
-      // Publishing also needs the translation below
-      draft: true,
-      overrideAccess: true,
-      // Otherwise the slug is generated from the title
-      data: { ...getData("nl"), slug, generateSlug: false, _status: "draft" },
-    });
-    const english = getData("en");
-    await payload.update({
-      collection: "pages",
-      id: page.id,
-      locale: "en",
-      overrideAccess: true,
-      data: {
-        ...english,
-        content: withIds(english.content, page.content),
-        _status: "published",
-      },
-    });
-    ids.set(slug, page.id);
+    ids.set(
+      slug,
+      await inTransaction(payload, async (req) => {
+        const page = await payload.create({
+          req,
+          collection: "pages",
+          depth: 0,
+          locale: "nl",
+          // Publishing also needs the translation below
+          draft: true,
+          overrideAccess: true,
+          // Otherwise the slug is generated from the title
+          data: {
+            ...getData("nl"),
+            slug,
+            generateSlug: false,
+            _status: "draft",
+          },
+        });
+        const english = getData("en");
+        await payload.update({
+          req,
+          collection: "pages",
+          id: page.id,
+          locale: "en",
+          overrideAccess: true,
+          data: {
+            ...english,
+            content: withIds(english.content, page.content),
+            _status: "published",
+          },
+        });
+        return page.id;
+      }),
+    );
   }
   return skipped;
 }

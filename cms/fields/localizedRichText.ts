@@ -10,8 +10,15 @@ import {
   ParagraphFeature,
   UnorderedListFeature,
 } from "@payloadcms/richtext-lexical";
-import type { Block, RichTextField, TextField } from "payload";
+import type {
+  Block,
+  RichTextField,
+  RichTextFieldValidation,
+  TextField,
+} from "payload";
+import { richText } from "payload/shared";
 import { collectionsWithPages } from "../pagePaths";
+import { isFilledIn } from "../utils/localizedFields";
 import { translationComponents } from "./localizedTextarea";
 import { textLink } from "./validators";
 
@@ -43,6 +50,13 @@ const link = LinkFeature({
       ),
 });
 
+/** Payload also accepts a required text with only spaces. */
+const validate: RichTextFieldValidation = async (value, options) => {
+  const result = await richText(value, options);
+  if (result !== true || !options.required || isFilledIn(value)) return result;
+  return options.req.t("validation:required");
+};
+
 /** A text with formatting, per language. */
 export const localizedRichText = ({
   headings = false,
@@ -53,6 +67,7 @@ export const localizedRichText = ({
   ...field,
   type: "richText",
   localized: true,
+  validate,
   admin: { ...field.admin, components: translationComponents },
   editor: lexicalEditor({
     admin: { hideGutter: true },

@@ -20,6 +20,8 @@ import {
 } from "vitest";
 import { getPage, getPages } from "@/app/data/pages";
 import { getMovedSlug } from "@/app/data/redirects";
+import { addPages } from "./import/addPages";
+import { pageContents } from "./pageContents";
 import { link, paragraph, richText } from "./pageContents/richText";
 import type { FaqBlock, Page } from "./payload-types";
 
@@ -170,6 +172,30 @@ describe("publishing", () => {
     ]);
   });
 
+  it("refuses a required text without words in both languages", async () => {
+    const { id, content } = await createPage();
+    const withText = (block: Block) => [block, ...content.slice(1)];
+    const empty = { ...content[0], text: words(" ") } as Block;
+    await update(id, "en", {
+      content: [empty, ...translate(content).slice(1)],
+      _status: "draft",
+    });
+    expect(
+      await getErrors(update(id, "nl", { content: withText(empty) })),
+    ).toHaveLength(1);
+  });
+
+  it("accepts any id of a block", async () => {
+    const [text] = getContent("nl");
+    const { id } = await createDraft({ content: [{ ...text, id: "1" }] });
+    const english = {
+      title: "Title",
+      description: "Description",
+      content: [{ ...getContent("en")[0], id: "1" }],
+    };
+    expect(await getErrors(update(id, "en", english))).toBeUndefined();
+  });
+
   it("finds the translation of blocks and questions that were moved", async () => {
     const { id } = await createPage();
     const { content } = await payload.findByID({
@@ -294,6 +320,57 @@ describe("a slug", () => {
     expect((await change("community-manager", "two")).slug).toBe("one");
     expect((await change("admin", "two")).slug).toBe("two");
   });
+});
+
+describe("community managers", () => {
+  const manager = as("community-manager");
+
+  it("can't change the slug by generating it again", async () => {
+    const { id } = await createPage();
+    const page = await payload.update({
+      collection: "pages",
+      id,
+      overrideAccess: false,
+      user: manager,
+      data: { title: "Changed", generateSlug: true, _status: "published" },
+    });
+    expect(page).toMatchObject({ title: "Changed", slug: "one" });
+  });
+
+  it("can restore a version, which keeps the current slug", async () => {
+    const { id } = await createPage();
+    await update(id, "nl", { title: "Changed", slug: "two" });
+    const { docs } = await payload.findVersions({
+      collection: "pages",
+      overrideAccess: true,
+      where: {
+        parent: { equals: id },
+        "version.slug": { equals: "one" },
+        "version._status": { equals: "published" },
+      },
+    });
+    const restore = (user: TypedUser) =>
+      payload.restoreVersion({
+        collection: "pages",
+        id: docs[0].id,
+        overrideAccess: false,
+        user,
+      });
+    expect(await restore(manager)).toMatchObject({
+      title: "Title nl",
+      slug: "two",
+    });
+    expect((await restore(as("admin"))).slug).toBe("one");
+  });
+});
+
+it("doesn't leave a half page when the import fails", async () => {
+  const update = vi.spyOn(payload, "update").mockRejectedValueOnce(new Error());
+  await expect(addPages(payload)).rejects.toThrow();
+  update.mockRestore();
+  expect(await addPages(payload)).toEqual([]);
+  expect(await getPages("en")).toHaveLength(pageContents.length);
+  expect(await addPages(payload)).toHaveLength(pageContents.length);
 });
 
 it("can't be changed or added by organisers, and they don't see drafts", async () => {

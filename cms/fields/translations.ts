@@ -15,6 +15,7 @@ import { isSubmitting } from "../hooks/approval";
 import type { CollectionWithPages } from "../pagePaths";
 import {
   findLocalizedFields,
+  getByIdPath,
   getByPath,
   getMissingLocales,
   isFilledIn,
@@ -100,7 +101,7 @@ const requireTranslations: FieldHook = async ({
         req.locale === "all"
           ? (value as Texts)
           : {
-              ...(getByPath(saved, idPath) as Texts),
+              ...(getByIdPath(saved, idPath) as Texts),
               [req.locale ?? "nl"]: value,
             };
       const missing = getMissingLocales(getLocales(req), (locale) =>

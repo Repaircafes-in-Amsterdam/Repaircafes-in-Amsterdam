@@ -9,7 +9,7 @@ import {
 import { pageBlocks } from "../blocks";
 import { localizedText } from "../fields/localizedText";
 import { localizedTextarea } from "../fields/localizedTextarea";
-import { pageSlug } from "../fields/slug";
+import { keepSlugWhenRestoring, pageSlug } from "../fields/slug";
 import { translations } from "../fields/translations";
 import { draftsOnly } from "../hooks/draftsOnly";
 import { explainTakenName } from "../hooks/explainTakenName";
@@ -65,7 +65,7 @@ export const Pages: CollectionConfig = {
     beforeOperation: [draftsOnly],
     ...slugRedirectHooks,
     ...revalidate,
-    beforeValidate: [validateDrafts],
+    beforeValidate: [keepSlugWhenRestoring, validateDrafts],
     afterError: [explainTakenName],
     beforeChange: [
       ...slugRedirectHooks.beforeChange,
