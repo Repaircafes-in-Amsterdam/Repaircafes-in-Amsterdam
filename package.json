@@ -12,7 +12,7 @@
     "start": "next start",
     "check": "npm run lint && npm run typecheck && npm run prettier && npm test",
     "lint": "eslint .",
-    "typecheck": "tsc",
+    "typecheck": "rm -rf .next/types && next typegen && tsc",
     "prettier": "prettier --check --config .prettierrc '{app,cms}/**/*.{ts,tsx}' '!cms/payload-types.ts' '!cms/migrations/**'",
     "test": "vitest run",
     "test:watch": "vitest watch",
