@@ -2,19 +2,27 @@ import {
   type FieldHook,
   slugField,
   type TextField,
+  type TextFieldSingleValidation,
   ValidationError,
 } from "payload";
+import { text } from "payload/shared";
 import slugify from "slugify";
-import { adminField } from "../access";
+import { adminField, notForOrganisers } from "../access";
 import { pageSlug as validatePageSlug } from "./validators";
 
-type SlugFieldOptions = NonNullable<Parameters<typeof slugField>[0]>;
+/** While editing it can still be empty, it's generated when saving. Without this the form asks for it. */
+const emptyWhileEditing =
+  (validate: TextFieldSingleValidation): TextFieldSingleValidation =>
+  (value, options) =>
+    !value && options.event === "onChange" ? true : validate(value, options);
+
+export const validateSlug = emptyWhileEditing(text);
 
 // Generated from the name when something is first saved. After that it only
 // changes when edited by hand, so renaming doesn't break the URL.
 const slugFrom = (
   useAsSlug: string,
-  overrides?: SlugFieldOptions["overrides"],
+  override: (field: TextField) => Partial<TextField>,
 ) =>
   slugField({
     useAsSlug,
@@ -22,10 +30,18 @@ const slugFrom = (
     slugify: ({ valueToSlugify }) =>
       slugify(String(valueToSlugify ?? ""), { lower: true, strict: true }) ||
       undefined,
-    overrides,
+    overrides: (row) => ({
+      ...row,
+      admin: { ...row.admin, condition: notForOrganisers },
+      fields: row.fields.map((field) =>
+        "name" in field && field.name === "slug" && field.type === "text"
+          ? ({ ...field, ...override(field) } as typeof field)
+          : field,
+      ),
+    }),
   });
 
-export const slug = slugFrom("name");
+export const slug = slugFrom("name", () => ({ validate: validateSlug }));
 
 /**
  * Refuses a slug that can't be used, also in a draft. A generated one isn't there yet when the draft is
@@ -47,22 +63,9 @@ const refuseUnusable: FieldHook = ({ collection, req, value }) => {
 };
 
 // Pages are at the root of the website, next to its other pages
-export const pageSlug = slugFrom("title", (row) => {
-  const [generateSlug, field] = row.fields as [TextField, TextField];
-  return {
-    ...row,
-    fields: [
-      generateSlug,
-      {
-        ...field,
-        access: { update: adminField },
-        validate: validatePageSlug,
-        hooks: { beforeChange: [refuseUnusable] },
-        admin: {
-          ...field.admin,
-          components: { Field: "/cms/components/PageSlugInput" },
-        },
-      } as TextField,
-    ],
-  };
-});
+export const pageSlug = slugFrom("title", ({ admin }) => ({
+  access: { update: adminField },
+  validate: emptyWhileEditing(validatePageSlug),
+  hooks: { beforeChange: [refuseUnusable] },
+  admin: { ...admin, components: { Field: "/cms/components/PageSlugInput" } },
+}));

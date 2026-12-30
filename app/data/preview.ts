@@ -3,7 +3,7 @@ import { draftMode, headers } from "next/headers";
 import type { Where } from "payload";
 import { cache } from "react";
 import { PATH_HEADER } from "@/app/constants";
-import { type PreviewedCollection, parsePagePath } from "@/cms/pagePaths";
+import { type OrganisedCollection, parsePagePath } from "@/cms/pagePaths";
 import type { Cafe, Config, Festival } from "@/cms/payload-types";
 import { getCms, getCmsLocale, hasDatabase } from "./database";
 
@@ -25,7 +25,7 @@ const getUser = cache(async () => {
  * for visitors, and for users who can't read this draft.
  */
 export const getPreview = cache(
-  async <Collection extends PreviewedCollection>(
+  async <Collection extends OrganisedCollection>(
     collection: Collection,
     locale: Config["locale"],
   ): Promise<Docs[Collection] | undefined> => {
@@ -38,7 +38,7 @@ export const getPreview = cache(
     const cms = await getCms();
     const find = async (draft: boolean, where: Where) => {
       const { docs } = await cms.find({
-        collection: collection as PreviewedCollection,
+        collection: collection as OrganisedCollection,
         depth: 0,
         draft,
         limit: 1,
@@ -46,8 +46,14 @@ export const getPreview = cache(
         // With the access rules of this user
         overrideAccess: false,
         user,
-        // Managers can read these, but they don't belong on the website
-        select: { internal: false },
+        // The user can read some of these, but they don't belong on the website
+        select: {
+          approval: false,
+          approvalMessage: false,
+          internal: false,
+          organisers: false,
+        },
+        joins: false,
         where,
       });
       return docs[0] as Docs[Collection] | undefined;

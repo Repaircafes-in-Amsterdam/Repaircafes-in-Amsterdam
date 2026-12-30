@@ -6,8 +6,13 @@ const PATHS = { cafes: "/cafe", festivals: "/festival", pages: "" } as const;
 
 export type CollectionWithPages = keyof typeof PATHS;
 
-/** The ones with drafts that can be previewed on the website. */
-export type PreviewedCollection = Exclude<CollectionWithPages, "pages">;
+/** The ones with organisers, approval and previews. */
+export type OrganisedCollection = Exclude<CollectionWithPages, "pages">;
+
+export const organisedCollections: OrganisedCollection[] = [
+  "cafes",
+  "festivals",
+];
 
 export const collectionsWithPages = Object.keys(PATHS) as CollectionWithPages[];
 
@@ -31,12 +36,12 @@ export const getPagePath = (collection: CollectionWithPages, slug: string) =>
 /** What a path is the page of, in any language. Only for what can be previewed, undefined for other pages. */
 export function parsePagePath(
   path: string,
-): { collection: PreviewedCollection; slug: string } | undefined {
+): { collection: OrganisedCollection; slug: string } | undefined {
   const parts = path.split("/").slice(1);
   if (routing.locales.some((locale) => locale === parts[0])) parts.shift();
   const [base, slug, ...rest] = parts;
   const collection = collectionsWithPages.find(
-    (collection): collection is PreviewedCollection =>
+    (collection): collection is OrganisedCollection =>
       PATHS[collection] === `/${base}`,
   );
   if (collection && slug && !rest.length) return { collection, slug };

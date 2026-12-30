@@ -295,6 +295,19 @@
           "primaryKey": true,
           "notNull": true
         },
+        "approval": {
+          "name": "approval",
+          "type": "enum_cafes_approval",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "approval_message": {
+          "name": "approval_message",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "name": {
           "name": "name",
           "type": "varchar",
@@ -977,6 +990,19 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_approval": {
+          "name": "version_approval",
+          "type": "enum__cafes_v_version_approval",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_approval_message": {
+          "name": "version_approval_message",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "version_name": {
           "name": "version_name",
           "type": "varchar",
@@ -1569,6 +1595,19 @@
           "primaryKey": true,
           "notNull": true
         },
+        "approval": {
+          "name": "approval",
+          "type": "enum_festivals_approval",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "approval_message": {
+          "name": "approval_message",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "name": {
           "name": "name",
           "type": "varchar",
@@ -1920,6 +1959,19 @@
         "parent_id": {
           "name": "parent_id",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_approval": {
+          "name": "version_approval",
+          "type": "enum__festivals_v_version_approval",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_approval_message": {
+          "name": "version_approval_message",
+          "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
@@ -5011,6 +5063,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "phone": {
+          "name": "phone",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "role": {
           "name": "role",
           "type": "enum_users_role",
@@ -5155,6 +5213,171 @@
         }
       },
       "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.users_rels": {
+      "name": "users_rels",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path": {
+          "name": "path",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cafes_id": {
+          "name": "cafes_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "festivals_id": {
+          "name": "festivals_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "users_rels_order_idx": {
+          "name": "users_rels_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_rels_parent_idx": {
+          "name": "users_rels_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_rels_path_idx": {
+          "name": "users_rels_path_idx",
+          "columns": [
+            {
+              "expression": "path",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_rels_cafes_id_idx": {
+          "name": "users_rels_cafes_id_idx",
+          "columns": [
+            {
+              "expression": "cafes_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_rels_festivals_id_idx": {
+          "name": "users_rels_festivals_id_idx",
+          "columns": [
+            {
+              "expression": "festivals_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "users_rels_parent_fk": {
+          "name": "users_rels_parent_fk",
+          "tableFrom": "users_rels",
+          "tableTo": "users",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "users_rels_cafes_fk": {
+          "name": "users_rels_cafes_fk",
+          "tableFrom": "users_rels",
+          "tableTo": "cafes",
+          "columnsFrom": [
+            "cafes_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "users_rels_festivals_fk": {
+          "name": "users_rels_festivals_fk",
+          "tableFrom": "users_rels",
+          "tableTo": "festivals",
+          "columnsFrom": [
+            "festivals_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -5868,6 +6091,14 @@
         "en"
       ]
     },
+    "public.enum_cafes_approval": {
+      "name": "enum_cafes_approval",
+      "schema": "public",
+      "values": [
+        "submitted",
+        "sent-back"
+      ]
+    },
     "public.enum_cafes_district": {
       "name": "enum_cafes_district",
       "schema": "public",
@@ -5889,6 +6120,14 @@
       "values": [
         "draft",
         "published"
+      ]
+    },
+    "public.enum__cafes_v_version_approval": {
+      "name": "enum__cafes_v_version_approval",
+      "schema": "public",
+      "values": [
+        "submitted",
+        "sent-back"
       ]
     },
     "public.enum__cafes_v_version_district": {
@@ -5922,6 +6161,14 @@
         "en"
       ]
     },
+    "public.enum_festivals_approval": {
+      "name": "enum_festivals_approval",
+      "schema": "public",
+      "values": [
+        "submitted",
+        "sent-back"
+      ]
+    },
     "public.enum_festivals_district": {
       "name": "enum_festivals_district",
       "schema": "public",
@@ -5943,6 +6190,14 @@
       "values": [
         "draft",
         "published"
+      ]
+    },
+    "public.enum__festivals_v_version_approval": {
+      "name": "enum__festivals_v_version_approval",
+      "schema": "public",
+      "values": [
+        "submitted",
+        "sent-back"
       ]
     },
     "public.enum__festivals_v_version_district": {
@@ -6006,6 +6261,7 @@
       "values": [
         "admin",
         "community-manager",
+        "organiser",
         "assistant"
       ]
     }
@@ -6020,6 +6276,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "f6d3daff-a5d2-4c78-9aa7-9cb7bb236a54",
+  "id": "000c389f-9b7e-4de2-b564-7e59d3740d71",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

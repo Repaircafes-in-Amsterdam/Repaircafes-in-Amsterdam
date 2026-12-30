@@ -1,6 +1,7 @@
 import type { TextFieldSingleValidation } from "payload";
 import { describe, expect, it } from "vitest";
 import {
+  atLeastOne,
   endTime,
   facebook,
   instagram,
@@ -22,6 +23,24 @@ const options = ({ required = true, startTime = "10:00" } = {}) =>
     siblingData: { startTime },
     req: { i18n: { language: "en" }, t: (key: string) => key },
   }) as unknown as Options;
+
+describe("atLeastOne", () => {
+  const validate = atLeastOne("Voeg er één toe", "Add one");
+  const run = (value: unknown) =>
+    validate(
+      value as Parameters<typeof validate>[0],
+      options() as unknown as Parameters<typeof validate>[1],
+    );
+
+  // The admin only has the number of rows
+  it.each([[[{}]], [1], [2]])("accepts %j", (value) => {
+    expect(run(value)).toBe(true);
+  });
+
+  it.each([[[]], [0], [undefined], [null]])("refuses %j", (value) => {
+    expect(run(value)).toBe("Add one");
+  });
+});
 
 describe("time", () => {
   it.each(["00:00", "09:30", "9:30", "9.30", "23:59"])(
@@ -83,12 +102,12 @@ describe("url", () => {
     "https://example.com/a?b=c",
     "http://example.com",
     "https://www.facebook.com/profile.php?id=1",
+    "example.com",
   ])("accepts %s", (value) => {
     expect(url(value, options())).toBe(true);
   });
 
   it.each([
-    "example.com",
     "@example",
     "javascript:alert(1)",
     "https://",
@@ -108,6 +127,7 @@ describe("instagram and facebook", () => {
   it("accept pages on their own site", () => {
     expect(instagram("https://instagram.com/example", options())).toBe(true);
     expect(instagram("https://www.instagram.com/a.b/", options())).toBe(true);
+    expect(instagram("instagram.com/example", options())).toBe(true);
     expect(
       facebook("https://www.facebook.com/profile.php?id=1", options()),
     ).toBe(true);
@@ -120,7 +140,6 @@ describe("instagram and facebook", () => {
     "https://instagram.com.example.org/example",
     "https://www.facebook.com/example",
     "https://www.instagram.com/",
-    "instagram.com/example",
     "@example",
   ])("instagram refuses %s", (value) => {
     expect(instagram(value, options())).toBe("Enter a link to Instagram");
@@ -141,6 +160,7 @@ describe("orgPage", () => {
   it.each([
     "https://www.repaircafe.org/cafe/repair-cafe-diemen",
     "https://www.repaircafe.org/en/cafe/repair-cafe-diemen/",
+    "www.repaircafe.org/cafe/repair-cafe-diemen",
   ])("accepts %s", (value) => {
     expect(orgPage(value, options())).toBe(true);
   });
@@ -149,7 +169,6 @@ describe("orgPage", () => {
     "https://www.repaircafe.org/",
     "https://www.repaircafe.org/cafe/",
     "https://example.com/cafe/repair-cafe-diemen",
-    "www.repaircafe.org/cafe/repair-cafe-diemen",
   ])("refuses %s", (value) => {
     expect(orgPage(value, options())).toMatch(/café's page/);
   });

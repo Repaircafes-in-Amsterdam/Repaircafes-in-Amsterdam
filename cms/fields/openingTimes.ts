@@ -7,9 +7,11 @@ import { getToday } from "../utils/today";
 import { localizedTextarea } from "./localizedTextarea";
 import { rrule } from "./rrule";
 import { timeFields } from "./times";
+import { atLeastOne } from "./validators";
 
-const dayOnly = {
+export const dayOnly = {
   date: { pickerAppearance: "dayOnly", displayFormat: "d MMM yyyy" },
+  components: { Diff: "/cms/components/Diffs#DayDiff" },
 } as const;
 
 /** For a last day, which can't be before the first day in the field with this name. */
@@ -68,6 +70,10 @@ export const openingTimesFields: Field[] = [
     },
     required: true,
     minRows: 1,
+    validate: atLeastOne(
+      "Voeg minstens één openingstijd toe",
+      "Add at least one opening time",
+    ),
     admin: collapsedRows("OpeningTimeLabel"),
     fields: [
       {
@@ -83,7 +89,10 @@ export const openingTimesFields: Field[] = [
           ],
         },
         admin: {
-          components: { Field: "/cms/components/RRuleInput" },
+          components: {
+            Diff: "/cms/components/Diffs#OpeningDaysDiff",
+            Field: "/cms/components/RRuleInput",
+          },
           // These are only for rules that aren't possible without knowing about RRules
           placeholder: "FREQ=WEEKLY;BYDAY=TU,TH",
           description: {
@@ -124,8 +133,8 @@ export const openingTimesFields: Field[] = [
         label: { nl: "Gesloten tijdens", en: "Closed during" },
         admin: {
           description: {
-            nl: "Op officiële feestdagen en oudejaarsdag zijn ze altijd gesloten, behalve op extra data. Bij elke vakantie staat wanneer die de eerstvolgende keer is.",
-            en: "They're always closed on public holidays and New Year's Eve, except on extra dates. Each holiday shows when it's next.",
+            nl: "Op officiële feestdagen en oudejaarsdag is het altijd gesloten, behalve op extra data. Bij elke vakantie staat wanneer die de eerstvolgende keer is.",
+            en: "It's always closed on public holidays and New Year's Eve, except on extra dates. Each holiday shows when it's next.",
           },
         },
         fields: [
@@ -203,8 +212,8 @@ export const openingTimesFields: Field[] = [
     admin: {
       ...collapsedRows("DateLabel"),
       description: {
-        nl: "Dagen waarop ze ook open zijn. Gaan voor op sluitingen. Zonder tijden gelden die van de eerste openingstijd.",
-        en: "Days on which they're also open. These win from closures. Without times, those of the first opening time are used.",
+        nl: "Dagen waarop het ook open is, zelfs als het dan eigenlijk gesloten is. Zonder tijden gelden die van de eerste openingstijd.",
+        en: "Days on which it's also open, even if it would be closed then. Without times, those of the first opening time are used.",
       },
     },
     fields: [
@@ -259,8 +268,8 @@ export const activePeriodFields: Field[] = [
       ...dayOnly,
       position: "sidebar",
       description: {
-        nl: "Alleen als ze stoppen. Daarna staat het Repair Café niet meer op de website.",
-        en: "Only when they stop. After that the Repair Café is no longer on the website.",
+        nl: "Alleen als het Repair Café stopt. Daarna staat het Repair Café niet meer op de website.",
+        en: "Only when the Repair Café stops. After that the Repair Café is no longer on the website.",
       },
     },
   },

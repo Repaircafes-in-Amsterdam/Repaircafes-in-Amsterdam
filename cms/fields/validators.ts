@@ -1,7 +1,12 @@
-import type { TextFieldSingleValidation } from "payload";
+import type { ArrayFieldValidation, TextFieldSingleValidation } from "payload";
 import { getOrgSlug } from "../lookup/repairCafeOrg";
 import { RESERVED_SLUGS } from "../pagePaths";
-import { isPostcode, toTime } from "../utils/formatInput";
+import {
+  formatLink,
+  isPostcode,
+  isWebLink,
+  toTime,
+} from "../utils/formatInput";
 import { getYouTubeId } from "../utils/youtube";
 
 const isEmpty = (value: unknown): value is null | undefined | "" => !value;
@@ -20,6 +25,14 @@ export const time: TextFieldSingleValidation = (
     message(i18n.language, "Vul een tijd in als 9:30", "Enter a time like 9:30")
   );
 };
+
+/** For a required list. Payload's own message is about rows. */
+export const atLeastOne =
+  (nl: string, en: string): ArrayFieldValidation =>
+  (value, { req: { i18n } }) =>
+    // The admin only has the number of rows
+    (Array.isArray(value) ? value.length : Number(value ?? 0)) > 0 ||
+    message(i18n.language, nl, en);
 
 // For an end time next to a field called startTime
 export const endTime: TextFieldSingleValidation = (value, options) => {
@@ -69,20 +82,14 @@ export const postcode: TextFieldSingleValidation = (
   );
 };
 
-const isWebLink = (value: string): boolean => {
-  // Not only URL.parse: that also accepts things like javascript: and spaces between two links
-  if (!/^https?:\/\/\S+\s*$/.test(value)) return false;
-  // A domain has a dot, so not https://instagram
-  return /[^.]\.[^.]+$/.test(URL.parse(value)?.hostname ?? "");
-};
-
+// Links also without https://, it's added when saving, see webLink
 export const url: TextFieldSingleValidation = (
   value,
   { required, req: { i18n, t } },
 ) => {
   if (isEmpty(value)) return required ? t("validation:required") : true;
   return (
-    isWebLink(value) ||
+    isWebLink(formatLink(value)) ||
     message(
       i18n.language,
       "Vul een link in als https://naam.nl",
@@ -96,7 +103,8 @@ const linkTo =
   (site: string, domains: string[]): TextFieldSingleValidation =>
   (value, { required, req: { i18n, t } }) => {
     if (isEmpty(value)) return required ? t("validation:required") : true;
-    const link = isWebLink(value) ? URL.parse(value) : null;
+    const text = formatLink(value);
+    const link = isWebLink(text) ? URL.parse(text) : null;
     const isOnSite = domains.some(
       (domain) =>
         // Also subdomains, like www. and m.
@@ -121,8 +129,9 @@ export const orgPage: TextFieldSingleValidation = (
   { required, req: { i18n, t } },
 ) => {
   if (isEmpty(value)) return required ? t("validation:required") : true;
+  const link = formatLink(value);
   return (
-    (isWebLink(value) && !!getOrgSlug(value)) ||
+    (isWebLink(link) && !!getOrgSlug(link)) ||
     message(
       i18n.language,
       "Vul de link naar een cafépagina in",

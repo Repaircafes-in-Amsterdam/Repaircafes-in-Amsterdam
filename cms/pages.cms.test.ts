@@ -2,6 +2,7 @@
 import config from "@payload-config";
 import { revalidateTag } from "next/cache";
 import {
+  createLocalReq,
   getPayload,
   type Payload,
   type TypedUser,
@@ -112,7 +113,7 @@ const getErrors = async (saving: Promise<unknown>) => {
   return error?.data.errors.map(({ label }) => label);
 };
 
-const as = (role: "admin" | "community-manager" | "assistant") =>
+const as = (role: "admin" | "community-manager" | "assistant" | "organiser") =>
   ({ id: 1, collection: "users", role }) as unknown as TypedUser;
 
 beforeAll(async () => {
@@ -293,6 +294,46 @@ describe("a slug", () => {
     expect((await change("community-manager", "two")).slug).toBe("one");
     expect((await change("admin", "two")).slug).toBe("two");
   });
+});
+
+it("can't be changed or added by organisers, and they don't see drafts", async () => {
+  const { id } = await createPage();
+  await update(id, "nl", { title: "Edit", _status: "draft" });
+  const access = { overrideAccess: false, user: as("organiser") } as const;
+  const collection = "pages";
+  const data = { title: "Mine", _status: "draft" } as Partial<Page>;
+  await expect(
+    payload.update({ collection, id, draft: true, data, ...access }),
+  ).rejects.toThrow();
+  await expect(
+    payload.create({ collection, draft: true, data: data as Page, ...access }),
+  ).rejects.toThrow();
+  await expect(
+    payload.findByID({ collection, id, draft: true, ...access }),
+  ).rejects.toThrow();
+  const page = await payload.findByID({ collection, id, ...access });
+  expect(page.title).toBe("Title nl");
+  expect(page).not.toHaveProperty("translations");
+});
+
+it("goes back to the published version in both languages", async () => {
+  const { id } = await createPage();
+  await update(id, "nl", { title: "Edit nl", _status: "draft" });
+  await update(id, "en", { title: "Edit en", _status: "draft" });
+  const { endpoints } = payload.collections.pages.config;
+  const revert = (endpoints || []).find(({ path }) => path.includes("revert"))!;
+  const req = await createLocalReq({ user: as("community-manager") }, payload);
+  req.routeParams = { id: String(id) };
+  expect((await revert.handler(req)).status).toBe(200);
+  const { title, content } = await payload.findByID({
+    collection: "pages",
+    id,
+    draft: true,
+    locale: "all",
+    overrideAccess: true,
+  });
+  expect(title).toEqual({ nl: "Title nl", en: "Title en" });
+  expect(content).toHaveLength(3);
 });
 
 it("can only be deleted by admins", async () => {

@@ -16,6 +16,49 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### Demo of the CMS
+
+To try or work on the CMS, without any settings or real data (requires [Docker](https://docs.docker.com/get-started/get-docker/)):
+
+```bash
+npm install
+npm run demo
+```
+
+This starts a database, fills it with made-up Repair Cafés and festivals and the pages of `cms/pageContents`, and starts the website like `npm run dev` does. It shows the addresses when it's ready. The first one is [http://localhost:3200](http://localhost:3200), or the next free port. Everyone has the password `demodemo`:
+
+| Account                  | Role                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `admin@example.test`     | Admin                                                                                                   |
+| `manager@example.test`   | Community manager                                                                                       |
+| `organiser@example.test` | Organiser of four Repair Cafés and two festivals: published, draft and with unpublished changes         |
+| `fellow@example.test`    | Organiser, shares the Repair Café Bibliotheek Fictie with the one above                                 |
+| `other@example.test`     | Organiser of only Buurthuis De Schets                                                                   |
+| `invited@example.test`   | Invited as an organiser. Has no password yet, the terminal shows the link to choose one. It works once. |
+| `assistant@example.test` | [Assistant](docs/cms-assistant.md), only for the API, with the key `demo-assistant-key`                 |
+
+Logins on `localhost` are shared between all ports, so a new login replaces the previous one. That's why the terminal shows a separate address for every account, like `http://admin-3200.localhost:3200/admin`. If your browser doesn't open those, use a private window per account.
+
+- Your changes are kept. `npm run demo -- --reset` starts over with new data. Do that too after switching to a branch with other fields, or when the festivals are in the past.
+- Emails are never sent, they're shown in the terminal.
+- `.env.local` isn't needed. The demo doesn't use its database, email or analytics settings, so it can't touch real data.
+- Only your own computer can open it. To try it on your phone, use `npm run demo -- --host`: the terminal then also shows an address for others on the same network. If it doesn't load, a firewall may be blocking it.
+- If it stops with "Too many open files" on Linux, other programs use up the file watchers. Raise the limit with `sudo sysctl fs.inotify.max_user_instances=1024`.
+
+To review a branch without disturbing your own work, use a [worktree](https://git-scm.com/docs/git-worktree). Each one has its own demo database and port, so several can run at the same time:
+
+```bash
+git fetch
+git worktree add ../review-something origin/some-branch
+cd ../review-something
+npm install
+npm run demo
+```
+
+Remove it with `git worktree remove ../review-something`, the next `npm run demo` anywhere removes its database. They all share one database server, so `npm run db:stop` stops it for all of them.
+
+To change the example data see `cms/demo` and `scripts/demo/accounts.mjs`. The Repair Cafés and festivals themselves come from `cms/sample-data`.
+
 ### CMS (optional)
 
 We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcms.com/), step by step (see [#96](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/96)). The website gets its Repair Cafés, festivals and pages with only content (like [/about](https://repaircafe.amsterdam/about)) from it. Without a database the website works too, with the made-up Repair Cafés and festivals of `cms/sample-data` and the pages of `cms/pageContents`. That's also what the browser tests and preview deployments use, so you only need this to work on the CMS itself. It requires [Docker](https://docs.docker.com/get-started/get-docker/) for the database.
@@ -33,18 +76,18 @@ The website remembers what it gets from the database, and forgets it when someth
 
 When editing a Repair Café, a button looks up the postcode, district and coordinates of its address with [PDOK](https://www.pdok.nl/), the address service of the Dutch government. Another one fills in the empty fields with what [repaircafe.org](https://www.repaircafe.org/) knows. Festivals have the first button too, for the postcode and district. Everything can be corrected by hand. See `cms/lookup`.
 
-Drafts of Repair Cafés and festivals can be previewed on the website: next to the form with the eye button, or in a new tab with the button beside it. Both show the last saved draft, in the language that's being edited, and the one next to the form refreshes after saving. Only the Repair Café or festival whose page is open shows its draft, also on the map and in the agenda, everything else is what visitors see. A bar at the top of the website says so and has a button to stop. It uses the [Draft Mode](https://nextjs.org/docs/app/guides/draft-mode) of Next.js, but that alone doesn't show any drafts: they're only for users who can read them in the CMS. Previews don't count as visits in PostHog. See `app/data/preview.ts` and `cms/preview.ts`.
+Drafts of Repair Cafés and festivals can be previewed on the website: next to the form with the eye button (not on phones), or in a new tab with the button beside it. Both show the last saved draft, in the language that's being edited, and the one next to the form refreshes after saving. Only the Repair Café or festival whose page is open shows its draft, also on the map and in the agenda, everything else is what visitors see. A bar at the top of the website says so and has a button to stop. It uses the [Draft Mode](https://nextjs.org/docs/app/guides/draft-mode) of Next.js, but that alone doesn't show any drafts: they're only for users who can read them in the CMS. Previews don't count as visits in PostHog. See `app/data/preview.ts` and `cms/preview.ts`.
 
-Texts that differ per language can only be published in both languages, or empty in both. Below a text without a translation there's a link to the same field in the other language, which saves a draft first. The sidebar has a link to the whole document in the other language. See `cms/fields/translations.ts`.
+Texts that differ per language can only be published or submitted for approval in both languages, or empty in both. Below a text without a translation there's a link to the same field in the other language, which saves a draft first. The sidebar has a link to the whole document in the other language. See `cms/fields/translations.ts`.
 
-The pages under "Pagina's" are made of blocks: texts, videos, frequently asked questions and contact details. Both languages have the same blocks, only the texts in them are translated, so moving a block moves it in both. A link in a text to something on our own website is best chosen from the list, then it follows the language of the visitor and a new slug. A new page doesn't get into the menu by itself, that's still in the code. Only admins can delete a page or change its slug, and a page can't get a slug the website already uses (see `RESERVED_SLUGS` in `cms/pagePaths.ts`, which a test compares with the folders in `app/[locale]`). To add a kind of block: define it in `cms/blocks`, give it an icon in `cms/theme.ts`, show it in `app/components/PageContent.tsx` and add a migration. The pages in `cms/pageContents` are how they were when they moved to the CMS, changing those doesn't change the website.
+The pages under "Pagina's" are made of blocks: texts, videos, frequently asked questions and contact details. Both languages have the same blocks, only the texts in them are translated, so moving a block moves it in both. A link in a text to something on our own website is best chosen from the list, then it follows the language of the visitor and a new slug. A new page doesn't get into the menu by itself, that's still in the code. Organisers can't edit pages, and only admins can delete a page or change its slug, and a page can't get a slug the website already uses (see `RESERVED_SLUGS` in `cms/pagePaths.ts`, which a test compares with the folders in `app/[locale]`). To add a kind of block: define it in `cms/blocks`, give it an icon in `cms/theme.ts`, show it in `app/components/PageContent.tsx` and add a migration. The pages in `cms/pageContents` are how they were when they moved to the CMS, changing those doesn't change the website.
 
 The live website runs on Vercel, with a database at [Neon](https://neon.com/) (free plan, Frankfurt). Set these environment variables in Vercel, for Production only:
 
 - `DATABASE_URL`: Neon's connection string with "Connection pooling" on. Without it a production build fails.
 - `DATABASE_URL_UNPOOLED`: the same with "Connection pooling" off, for the migrations.
 - `PAYLOAD_SECRET`: a different one than on your own computer.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM`: for invitations and password reset emails, the same as for the mailing (see `.env.local.example`). On your own computer those emails are only shown in the terminal.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM`: for invitations, approvals and password reset emails, the same as for the mailing (see `.env.local.example`). On your own computer those emails are only shown in the terminal.
 
 Previews shouldn't have the ones of the live database, so they never show or change the real data. To try something with a database on a preview, use the separate Neon project `repaircafes-test`, which only has made-up data, and set the variables for just that Git branch.
 
@@ -57,7 +100,19 @@ To run something on the live database from your own computer, set `LIVE_DATABASE
 
 The configuration is in `payload.config.ts` and `cms/`. While developing, the tables of your local database follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
 
-Admins add other users with "Uitnodigen" above the list of users. They get an email with a link to choose a password, which is valid for 7 days. The list shows who hasn't done that yet. See `cms/invite.ts`. On your own computer the email, with the link, is shown in the terminal.
+Admins and community managers add other users with "Uitnodigen" above the list of users, community managers only organisers. They get an email with a link to choose a password, which is valid for 7 days. The list shows who hasn't done that yet. See `cms/invite.ts`. On your own computer the email, with the link, is shown in the terminal.
+
+The role "Organisator" is for the organisers of Repair Cafés and festivals (see [#97](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/97)). What they organise is stored on their account. They see and edit their own Repair Cafés and festivals, and can add new ones, which links them to it. They never see the internal fields. The page of a Repair Café or festival shows who organises it, with a button to invite someone, which organisers can use too. Inviting an organiser who already has an account adds it to that account. The start page of community managers lists what doesn't have an organiser yet. Visitors and the public API never get the organisers. See `cms/access.ts` and `cms/fields/organisers.ts`.
+
+Organisers only save drafts, what's on the website stays the same until a community manager or admin approves it:
+
+- An organiser submits the draft with "Indienen ter goedkeuring", which takes the place of the publish button. All community managers get an email, or the admins when there are no community managers.
+- The lists of Repair Cafés and festivals have a link "Wacht op goedkeuring" that shows only what's waiting.
+- At the top of the page, "Bekijk wat er veranderd is" compares it with what's on the website.
+- Publishing approves it. "Commentaar sturen" sends it back with feedback, which the organisers see at the top of the page until they submit it again. They get an email about both, and replying to it goes to the manager who did it.
+- "Terugdraaien naar gepubliceerde versie" drops the changes in both languages, without an email.
+
+See `cms/hooks/approval.ts` for the steps, `cms/hooks/draftsOnly.ts` for what's refused and `cms/approvalEmails.ts` for the emails. They're in both Dutch and English, since the language someone chose in the admin is only in a cookie of their browser. On your own computer the emails are shown in the terminal. All messages and emails are written out in [Approval, step by step](docs/approval-scenario.md).
 
 The role "Assistent" is for AI. It uses an API key, can only save drafts and doesn't see contact persons. See [An assistant for the CMS](docs/cms-assistant.md).
 
@@ -179,6 +234,7 @@ The Repair Café data is also available as a read-only API, if you'd like to bui
 ## Other scripts
 
 - `dev` Start in development mode.
+- `demo` Start in development mode with made-up data and accounts, see [Demo of the CMS](#demo-of-the-cms).
 - `build` Build for production usage.
 - `build:analyze` Build for production usage and analyze the bundle.
 - `start` Start a Next.js production server, using build code.

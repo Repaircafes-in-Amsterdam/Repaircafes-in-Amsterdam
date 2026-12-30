@@ -36,6 +36,8 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "next-env.d.ts",
+    ".next-demo/types/**/*.ts",
+    ".next-demo/dev/types/**/*.ts",
     ".next-e2e/types/**/*.ts",
     ".next-lighthouse/types/**/*.ts",
     ".next-e2e/dev/types/**/*.ts",
@@ -44,6 +46,7 @@
   ],
   "exclude": [
     "node_modules",
+    ".next-demo",
     ".next-e2e",
     ".next-lighthouse"
   ]

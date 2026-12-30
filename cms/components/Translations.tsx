@@ -32,6 +32,7 @@ import {
   toIdPath,
 } from "../utils/localizedFields";
 import { isRichText } from "../utils/richText";
+import { useSaveDraft } from "./useSaveDraft";
 
 const TEXTS = {
   nl: {
@@ -122,36 +123,20 @@ function useTranslations(path: string) {
 
 /** Opens the document in the other language, at the text with this path if there is one. Saves a draft first. */
 function useOpenOther(path?: string) {
-  const { config } = useConfig();
-  const { collectionSlug, id } = useDocumentInfo();
-  const { submit } = useForm();
+  const { id } = useDocumentInfo();
+  const saveDraft = useSaveDraft();
   const isModified = useFormModified();
   const isRefused = useFormSubmitted();
   const router = useRouter();
   const { startRouteTransition } = useRouteTransition();
-  const { locale, other } = useLocales();
+  const { other } = useLocales();
 
   return async () => {
     const url = `?locale=${other}${path ? `#${getInputId(path)}` : ""}`;
     // After a refused publication Payload no longer knows whether something was changed
     if (isModified || isRefused) {
-      const params = new URLSearchParams({
-        locale,
-        depth: "0",
-        "fallback-locale": "null",
-        draft: "true",
-      });
-      // Like Payload's own button to save a draft
       if (!id) afterCreating = url;
-      const result = await submit({
-        action: `${config.serverURL}${config.routes.api}/${collectionSlug}${id ? `/${id}` : ""}?${params}`,
-        method: id ? "PATCH" : "POST",
-        overrides: { _status: "draft" },
-        skipValidation: true,
-      });
-      // There's no result when it's refused, but there is one for an unexpected answer, like of a proxy.
-      // Payload shows what went wrong.
-      if (!result?.res.ok) {
+      if (!(await saveDraft())) {
         afterCreating = undefined;
         return;
       }

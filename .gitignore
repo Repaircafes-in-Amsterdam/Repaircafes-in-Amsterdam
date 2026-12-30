@@ -12,6 +12,7 @@
 # next.js
 /.next/
 /.next-e2e/
+/.next-demo/
 /out/
 
 # production

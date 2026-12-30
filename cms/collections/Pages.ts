@@ -1,14 +1,22 @@
 import type { CollectionConfig } from "payload";
-import { admin, editor, editorOrPublished, manager } from "../access";
+import {
+  admin,
+  editor,
+  editorOrPublished,
+  isOrganiser,
+  manager,
+} from "../access";
 import { pageBlocks } from "../blocks";
 import { localizedText } from "../fields/localizedText";
 import { localizedTextarea } from "../fields/localizedTextarea";
 import { pageSlug } from "../fields/slug";
 import { translations } from "../fields/translations";
-import { draftsOnlyForAssistant } from "../hooks/draftsOnlyForAssistant";
+import { draftsOnly } from "../hooks/draftsOnly";
+import { explainTakenName } from "../hooks/explainTakenName";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
+import { revertEndpoint } from "../revertEndpoint";
 
 const revalidate = revalidatePublishedHooks("pages");
 
@@ -28,6 +36,19 @@ export const Pages: CollectionConfig = {
     delete: admin,
   },
   admin: {
+    // It could put Dutch texts in the English version, and then nothing says a translation is missing
+    disableCopyToLocale: true,
+    // Goes back to the published version in both languages
+    components: {
+      edit: {
+        Status: {
+          path: "/cms/components/Status",
+          serverProps: { collection: "pages" },
+        },
+      },
+    },
+    hidden: ({ user }) =>
+      isOrganiser(user as Parameters<typeof isOrganiser>[0]),
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "_status", "updatedAt"],
     pagination: { defaultLimit: 50 },
@@ -36,12 +57,14 @@ export const Pages: CollectionConfig = {
       en: "A new page isn't added to the menu, but can be found through links and search engines.",
     },
   },
+  endpoints: [revertEndpoint("pages")],
   versions: { drafts: true, maxPerDoc: 50 },
   hooks: {
-    beforeOperation: [draftsOnlyForAssistant],
+    beforeOperation: [draftsOnly],
     ...slugRedirectHooks,
     ...revalidate,
     beforeValidate: [validateDrafts],
+    afterError: [explainTakenName],
     beforeChange: [
       ...slugRedirectHooks.beforeChange,
       ...revalidate.beforeChange,
@@ -78,7 +101,7 @@ export const Pages: CollectionConfig = {
       minRows: 1,
       blocks: pageBlocks,
     },
-    translations,
+    translations("pages"),
     pageSlug,
   ],
 };
