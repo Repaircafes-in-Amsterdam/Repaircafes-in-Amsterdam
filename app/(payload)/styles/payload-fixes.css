@@ -1,7 +1,8 @@
 @layer payload {
   /* payload-theme's colors of buttons also replaced those of disabled ones, so they looked like you
    * could click them. Can go once payload-theme does this itself. */
-  .btn--style-primary.btn--disabled {
+  .btn--style-primary.btn--disabled,
+  .btn--style-pill.btn--disabled {
     --bg-color: var(--theme-elevation-100);
     --color: var(--theme-elevation-500);
     --hover-bg: var(--bg-color);
@@ -14,6 +15,18 @@
     --hover-bg: transparent;
     --hover-color: var(--color);
     --hover-btn-border: var(--btn-border);
+    box-shadow: none;
+  }
+  /* Above a list payload-theme draws pills like secondary buttons, with a more specific selector */
+  .list-header__title-actions
+    .btn--style-pill.btn--disabled:not(
+      .list-create-new-doc__create-new-button
+    ) {
+    --bg-color: transparent;
+    --color: var(--theme-elevation-400);
+    --btn-border: 1px solid var(--theme-elevation-100);
+    --hover-bg: transparent;
+    --hover-color: var(--color);
     box-shadow: none;
   }
 
