@@ -180,7 +180,7 @@ export interface Cafe {
    */
   closedText?: string | null;
   /**
-   * They're always closed on public holidays and New Year's Eve, except on extra dates. Each holiday shows when it's next.
+   * It's always closed on public holidays and New Year's Eve, except on extra dates. Each holiday shows when it's next.
    */
   closedDuring?: {
     autumnHolidays?: boolean | null;
@@ -202,7 +202,7 @@ export interface Cafe {
       }[]
     | null;
   /**
-   * Days on which they're also open. These win from closures. Without times, those of the first opening time are used.
+   * Days on which it's also open, even if it would be closed then. Without times, those of the first opening time are used.
    */
   extraDates?:
     | {
@@ -254,7 +254,7 @@ export interface Cafe {
    */
   startDate?: string | null;
   /**
-   * Only when they stop. After that the Repair Café is no longer on the website.
+   * Only when the Repair Café stops. After that the Repair Café is no longer on the website.
    */
   endDate?: string | null;
   updatedAt: string;

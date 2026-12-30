@@ -119,6 +119,34 @@ it("lets someone choose a password, which makes them active", async () => {
   expect(await login(INVITEE.email, "chosen-by-invitee")).toBeTruthy();
 });
 
+it("refuses a password of fewer than 6 characters", async () => {
+  await invite();
+  const choose = (password: string) =>
+    request("/users/reset-password", undefined, {
+      token: getResetToken(),
+      password,
+    });
+
+  const refused = await choose("12345");
+  expect(refused.status).toBe(400);
+  expect(JSON.stringify(refused.body)).toContain("6");
+  expect((await getInvitee()).status).toBe("invited");
+
+  expect((await choose("123456")).status).toBe(200);
+
+  // The same on the account page
+  const { id } = await getInvitee();
+  const change = (password: string) =>
+    payload.update({
+      collection: "users",
+      id,
+      data: { password },
+      overrideAccess: true,
+    });
+  await expect(change("12345")).rejects.toThrow();
+  await expect(change("654321")).resolves.toBeTruthy();
+});
+
 it("gives them a week", async () => {
   await invite();
   const user = await payload.db.findOne<{

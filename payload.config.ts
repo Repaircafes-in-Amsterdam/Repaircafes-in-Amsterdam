@@ -11,8 +11,9 @@ import { Redirects } from "./cms/collections/Redirects";
 import { Users } from "./cms/collections/Users";
 import { consoleEmail } from "./cms/consoleEmail";
 import { getEmail, getOrigins, isLocalDatabase } from "./cms/environment";
+import { passwordTexts } from "./cms/password";
 import { theme } from "./cms/theme";
-import { dutchCorrections } from "./cms/translations";
+import { dutchCorrections, englishCorrections } from "./cms/translations";
 
 // Not import.meta.dirname, Turbopack leaves that undefined
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,6 +24,8 @@ export default buildConfig({
     // Initials. By default Payload asks Gravatar for a picture, which shares a hash of the email address.
     avatar: "default",
     dateFormat: "d MMM yyyy, HH:mm",
+    // Twice as long as normal, since a message can list everything that's still wrong
+    toast: { duration: 8000 },
     importMap: {
       baseDir: dirname,
       importMapFile: path.resolve(dirname, "app/(payload)/admin/importMap.js"),
@@ -60,7 +63,10 @@ export default buildConfig({
   i18n: {
     supportedLanguages: { nl, en },
     fallbackLanguage: "nl",
-    translations: { nl: dutchCorrections },
+    translations: {
+      nl: { ...dutchCorrections, validation: passwordTexts.nl },
+      en: { ...englishCorrections, validation: passwordTexts.en },
+    },
   },
   // The languages of the content. A text without a translation is shown in Dutch.
   localization: {

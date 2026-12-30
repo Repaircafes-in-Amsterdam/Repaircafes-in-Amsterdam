@@ -1,6 +1,6 @@
 // The accounts of the demo. Everyone can read these, so they should never exist anywhere else.
 
-export const PASSWORD = "demo";
+export const PASSWORD = "demodemo";
 export const INVITATION_TOKEN = "demo-invitation";
 export const ASSISTANT_KEY = "demo-assistant-key";
 

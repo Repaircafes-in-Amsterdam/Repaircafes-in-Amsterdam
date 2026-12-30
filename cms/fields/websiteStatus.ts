@@ -88,6 +88,8 @@ export const websiteStatus: TextField = {
   admin: {
     position: "sidebar",
     readOnly: true,
+    // There's nothing to tell while adding one
+    condition: (_, __, { operation }) => operation !== "create",
     disableListFilter: true,
     components: { Cell: "/cms/components/WebsiteStatusCell" },
   },

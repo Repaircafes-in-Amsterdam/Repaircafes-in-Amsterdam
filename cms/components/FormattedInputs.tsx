@@ -3,9 +3,9 @@
 import { TextInput, type TextInputProps, useField } from "@payloadcms/ui";
 import { mergeFieldStyles } from "@payloadcms/ui/shared";
 import type { TextFieldClientProps } from "payload";
-import { useState } from "react";
+import { type InputHTMLAttributes, useState } from "react";
 import { showTime } from "@/app/utils/getTimeRange";
-import { formatPostcode, formatTime } from "../utils/formatInput";
+import { formatLink, formatPostcode, formatTime } from "../utils/formatInput";
 
 /**
  * A text field that corrects what's typed when leaving it. The server does the same when saving, since
@@ -14,6 +14,7 @@ import { formatPostcode, formatTime } from "../utils/formatInput";
 function createFormattedInput(
   format: (value: string) => string,
   show = (value: string) => value,
+  attributes: InputHTMLAttributes<HTMLInputElement> = {},
 ) {
   return function FormattedInput({
     field,
@@ -39,7 +40,11 @@ function createFormattedInput(
         description={field.admin?.description}
         // The input gets all of these, but the type only knows autoComplete
         htmlAttributes={
-          { autoComplete: "off", onBlur } as TextInputProps["htmlAttributes"]
+          {
+            autoComplete: "off",
+            ...attributes,
+            onBlur,
+          } as TextInputProps["htmlAttributes"]
         }
         label={field.label || undefined}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
@@ -62,3 +67,8 @@ function createFormattedInput(
 export const TimeInput = createFormattedInput(formatTime, showTime);
 
 export const PostcodeInput = createFormattedInput(formatPostcode);
+
+export const LinkInput = createFormattedInput(formatLink, undefined, {
+  autoCapitalize: "none",
+  inputMode: "url",
+});

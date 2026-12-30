@@ -160,4 +160,72 @@
   .live-preview-window .iframe-loader__iframe {
     outline: 1px solid var(--theme-border-color);
   }
+
+  /* Payload hides the messages of errors below 1025px, so fields only turned red. Show them between the
+   * label and the field, since there's no room above it. */
+  @media (max-width: 1024px) {
+    .tooltip.field-error {
+      display: block;
+      position: static;
+      width: fit-content;
+      max-width: 100%;
+      margin-bottom: 4px;
+      transform: none;
+      white-space: normal;
+    }
+    /* A list already has its own message */
+    .tooltip.field-error::after,
+    .array-field > .tooltip.field-error {
+      display: none;
+    }
+  }
+
+  /* Payload's thin grey numbers are hard to read */
+  .react-datepicker {
+    font-weight: 400;
+  }
+
+  /* On the smallest phones the weekend and the button to the next month were off the screen */
+  @media (max-width: 350px) {
+    .react-datepicker-popper {
+      margin-inline-start: -40px;
+    }
+  }
+
+  /* On phones there's no room for a preview next to the form. It replaced the form, also for everything
+   * you opened after that. The button to preview it in a new tab stays. */
+  @media (max-width: 768px) {
+    #live-preview-toggler,
+    .live-preview-window {
+      display: none;
+    }
+  }
+
+  /* Room for a finger */
+  @media (pointer: coarse) {
+    .btn--size-small:not(.lock-button) {
+      min-height: 36px;
+    }
+    .array-field__header-actions .popup-button,
+    .blocks-field__header-actions .popup-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      min-height: 36px;
+    }
+  }
+
+  /* Something in here is wider than the smallest phones, so the whole page could be moved sideways */
+  @media (max-width: 400px) {
+    .payload-settings {
+      overflow: clip;
+      overflow-clip-margin: 4px;
+    }
+  }
+
+  /* "Duplicate selected locales", next to the normal "Duplicate". Payload can only turn off both. */
+  #action-duplicate-locales {
+    display: none;
+  }
 }

@@ -25,7 +25,7 @@ npm install
 npm run demo
 ```
 
-This starts a database, fills it with made-up Repair Cafés and festivals, and starts the website like `npm run dev` does. It shows the addresses when it's ready. The first one is [http://localhost:3200](http://localhost:3200), or the next free port. Everyone has the password `demo`:
+This starts a database, fills it with made-up Repair Cafés and festivals, and starts the website like `npm run dev` does. It shows the addresses when it's ready. The first one is [http://localhost:3200](http://localhost:3200), or the next free port. Everyone has the password `demodemo`:
 
 | Account                  | Role                                                                                                    |
 | ------------------------ | ------------------------------------------------------------------------------------------------------- |
@@ -76,7 +76,7 @@ The website remembers what it gets from the database, and forgets it when someth
 
 When editing a Repair Café, a button looks up the postcode, district and coordinates of its address with [PDOK](https://www.pdok.nl/), the address service of the Dutch government. Another one fills in the empty fields with what [repaircafe.org](https://www.repaircafe.org/) knows. Festivals have the first button too, for the postcode and district. Everything can be corrected by hand. See `cms/lookup`.
 
-Drafts of Repair Cafés and festivals can be previewed on the website: next to the form with the eye button, or in a new tab with the button beside it. Both show the last saved draft, in the language that's being edited, and the one next to the form refreshes after saving. Only the Repair Café or festival whose page is open shows its draft, also on the map and in the agenda, everything else is what visitors see. A bar at the top of the website says so and has a button to stop. It uses the [Draft Mode](https://nextjs.org/docs/app/guides/draft-mode) of Next.js, but that alone doesn't show any drafts: they're only for users who can read them in the CMS. Previews don't count as visits in PostHog. See `app/data/preview.ts` and `cms/preview.ts`.
+Drafts of Repair Cafés and festivals can be previewed on the website: next to the form with the eye button (not on phones), or in a new tab with the button beside it. Both show the last saved draft, in the language that's being edited, and the one next to the form refreshes after saving. Only the Repair Café or festival whose page is open shows its draft, also on the map and in the agenda, everything else is what visitors see. A bar at the top of the website says so and has a button to stop. It uses the [Draft Mode](https://nextjs.org/docs/app/guides/draft-mode) of Next.js, but that alone doesn't show any drafts: they're only for users who can read them in the CMS. Previews don't count as visits in PostHog. See `app/data/preview.ts` and `cms/preview.ts`.
 
 Texts that differ per language can only be published or submitted for approval in both languages, or empty in both. Below a text without a translation there's a link to the same field in the other language, which saves a draft first. The sidebar has a link to the whole document in the other language. See `cms/fields/translations.ts`.
 

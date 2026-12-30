@@ -5,6 +5,7 @@ import {
   isEditor,
   manager,
   managerField,
+  notForOrganisers,
   onlyOwnForOrganisers,
   updateOwn,
   readCafes,
@@ -19,9 +20,11 @@ import { organisers } from "../fields/organisers";
 import { slug } from "../fields/slug";
 import { facebook, instagram, orgPage, url } from "../fields/validators";
 import { translations } from "../fields/translations";
+import { webLink } from "../fields/webLink";
 import { websiteStatus } from "../fields/websiteStatus";
 import { approvalHooks } from "../hooks/approval";
 import { draftsOnly } from "../hooks/draftsOnly";
+import { explainTakenName } from "../hooks/explainTakenName";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
@@ -35,15 +38,12 @@ const revalidate = revalidatePublishedHooks("cafes");
 
 const publicFields: Field[] = [
   // First, since it can fill in most of the others
-  {
+  webLink({
     name: "orgPage",
-    type: "text",
     label: { nl: "Pagina op repaircafe.org", en: "Repaircafe.org page" },
     validate: orgPage,
-    admin: {
-      placeholder: "https://www.repaircafe.org/cafe/repair-cafe-diemen",
-    },
-  },
+    placeholder: "https://www.repaircafe.org/cafe/repair-cafe-diemen",
+  }),
   button("OrgPageLookup"),
   {
     type: "row",
@@ -57,32 +57,29 @@ const publicFields: Field[] = [
           components: { Field: "/cms/components/PublicEmailInput" },
         },
       },
-      {
+      webLink({
         name: "website",
-        type: "text",
         label: "Website",
         validate: url,
-        admin: { placeholder: "https://repaircafejeltje.nl" },
-      },
+        placeholder: "https://repaircafejeltje.nl",
+      }),
     ],
   },
   {
     type: "row",
     fields: [
-      {
+      webLink({
         name: "instagram",
-        type: "text",
         label: "Instagram",
         validate: instagram,
-        admin: { placeholder: "https://www.instagram.com/voorbeeld" },
-      },
-      {
+        placeholder: "https://www.instagram.com/voorbeeld",
+      }),
+      webLink({
         name: "facebook",
-        type: "text",
         label: "Facebook",
         validate: facebook,
-        admin: { placeholder: "https://www.facebook.com/voorbeeld" },
-      },
+        placeholder: "https://www.facebook.com/voorbeeld",
+      }),
     ],
   },
   localizedTextarea({
@@ -198,6 +195,8 @@ export const Cafes: CollectionConfig = {
     delete: manager,
   },
   admin: {
+    // It could put Dutch texts in the English version, and then nothing says a translation is missing
+    disableCopyToLocale: true,
     ...previewIn("cafes"),
     useAsTitle: "name",
     components: approvalComponents("cafes"),
@@ -225,6 +224,7 @@ export const Cafes: CollectionConfig = {
     ...slugRedirectHooks,
     ...revalidate,
     beforeValidate: [validateDrafts],
+    afterError: [explainTakenName],
     beforeChange: [
       ...approvalHooks.beforeChange,
       ...slugRedirectHooks.beforeChange,
@@ -283,6 +283,7 @@ export const Cafes: CollectionConfig = {
       access: { create: editorField, update: editorField },
       admin: {
         position: "sidebar",
+        condition: notForOrganisers,
         description: {
           nl: "Zonder vinkje staat op de website dat de informatie nog niet bevestigd is.",
           en: "When unchecked, the website says the information isn't confirmed yet.",

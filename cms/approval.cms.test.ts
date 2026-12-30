@@ -822,3 +822,30 @@ describe("the helpers of the form", () => {
     expect(theirs.websiteStatus).toBeUndefined();
   });
 });
+
+describe("adding one with a name that's taken", () => {
+  const add = async (name?: string) => {
+    const { status, body } = await request(
+      "POST",
+      "/cafes?draft=true",
+      name,
+      // The same slug
+      { name: "published!" },
+    );
+    return { status, errors: body.errors };
+  };
+
+  it("tells organisers to ask for access", async () => {
+    const { status, errors } = await add("organiser");
+    expect(status).toBe(400);
+    expect(errors[0].message).toContain("ask a community manager");
+    expect(errors[0].data.errors[0].path).toBe("name");
+  });
+
+  it("tells community managers it's the name or slug", async () => {
+    const { errors } = await add("manager");
+    expect(errors[0].message).toBe(
+      "There's already a Repair Café with this name or slug.",
+    );
+  });
+});

@@ -1,4 +1,10 @@
-import type { Access, FieldAccess, PayloadRequest, Where } from "payload";
+import type {
+  Access,
+  Condition,
+  FieldAccess,
+  PayloadRequest,
+  Where,
+} from "payload";
 import type { CollectionWithPages } from "./pagePaths";
 import { getToday } from "./utils/today";
 
@@ -30,6 +36,10 @@ export const isAssistant = (user: MaybeUser): boolean =>
 
 export const isOrganiser = (user: MaybeUser): boolean =>
   user?.role === "organiser";
+
+/** Condition for a field that organisers can't change or don't need. Only hides it, isn't what protects it. */
+export const notForOrganisers: Condition = (_, __, { user }) =>
+  !isOrganiser(user);
 
 /** The ids of the Repair Cafés or festivals someone organises. */
 export function getOwnIds(

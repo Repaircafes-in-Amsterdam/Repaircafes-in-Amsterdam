@@ -14,9 +14,11 @@ import { organisers } from "../fields/organisers";
 import { slug } from "../fields/slug";
 import { timeFields } from "../fields/times";
 import { translations } from "../fields/translations";
-import { url } from "../fields/validators";
+import { atLeastOne, url } from "../fields/validators";
+import { webLink } from "../fields/webLink";
 import { approvalHooks } from "../hooks/approval";
 import { draftsOnly } from "../hooks/draftsOnly";
+import { explainTakenName } from "../hooks/explainTakenName";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
@@ -40,6 +42,8 @@ export const Festivals: CollectionConfig = {
     delete: manager,
   },
   admin: {
+    // It could put Dutch texts in the English version, and then nothing says a translation is missing
+    disableCopyToLocale: true,
     ...previewIn("festivals"),
     useAsTitle: "name",
     components: approvalComponents("festivals"),
@@ -62,6 +66,7 @@ export const Festivals: CollectionConfig = {
     ...slugRedirectHooks,
     ...revalidate,
     beforeValidate: [validateDrafts],
+    afterError: [explainTakenName],
     beforeChange: [
       ...approvalHooks.beforeChange,
       ...slugRedirectHooks.beforeChange,
@@ -97,6 +102,10 @@ export const Festivals: CollectionConfig = {
       },
       required: true,
       minRows: 1,
+      validate: atLeastOne(
+        "Voeg minstens één datum toe",
+        "Add at least one date",
+      ),
       admin: {
         components: { RowLabel: "/cms/components/RowLabels#DateLabel" },
       },
@@ -134,13 +143,12 @@ export const Festivals: CollectionConfig = {
       required: true,
       admin: { rows: 10 },
     }),
-    {
+    webLink({
       name: "link",
-      type: "text",
       label: { nl: "Link naar meer info", en: "Link to more info" },
       validate: url,
-      admin: { placeholder: "https://www.voorbeeld.nl/festival" },
-    },
+      placeholder: "https://www.voorbeeld.nl/festival",
+    }),
     translations("festivals"),
     organisers("festivals"),
     slug,
