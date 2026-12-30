@@ -46,8 +46,13 @@ export const getPreview = cache(
         // With the access rules of this user
         overrideAccess: false,
         user,
-        // Managers can read these, but they don't belong on the website
-        select: { internal: false, organisers: false },
+        // The user can read some of these, but they don't belong on the website
+        select: {
+          approval: false,
+          approvalMessage: false,
+          internal: false,
+          organisers: false,
+        },
         joins: false,
         where,
       });

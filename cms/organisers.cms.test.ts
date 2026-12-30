@@ -213,20 +213,6 @@ describe("an organiser", () => {
     expect((await get("/cafes/versions", "organiser")).status).toBe(403);
   });
 
-  // Until they can submit changes for approval
-  it("can't change anything yet", async () => {
-    for (const [method, path, data] of [
-      ["PATCH", `/cafes/${own.id}`, { name: "x" }],
-      ["PATCH", `/cafes/${own.id}?draft=true`, { name: "x" }],
-      ["POST", "/cafes?draft=true", { name: "x" }],
-      ["DELETE", `/cafes/${own.id}`],
-    ] as [string, string, object?][])
-      expect(
-        (await request(method, path, "organiser", data)).status,
-        `${method} ${path}`,
-      ).toBe(403);
-  });
-
   it("only sees who they organise something with", async () => {
     const { body, text } = await get("/users", "organiser");
     expect(emails(body.docs)).toEqual(at("fellow", "organiser"));
@@ -279,6 +265,25 @@ describe("who organises something", () => {
     expect(emails((await getOrganisers(other.id, "manager")).docs)).toEqual(
       at("fellow", "linked"),
     );
+  });
+
+  it("lists someone who organises several festivals once", async () => {
+    const second = await payload.create({
+      collection: "festivals",
+      overrideAccess: true,
+      draft: true,
+      data: { name: "Second", slug: "", _status: "draft" } as Festival,
+    });
+    await payload.update({
+      collection: "users",
+      id: users.fellow.id,
+      overrideAccess: true,
+      data: { festivals: [festival.id, second.id] },
+    });
+    for (const name of ["admin", "manager", "organiser", "fellow"])
+      expect(emails((await getOrganisers(shared.id, name)).docs), name).toEqual(
+        at("fellow", "organiser"),
+      );
   });
 
   it("isn't visible to visitors or other organisers", async () => {
@@ -430,6 +435,10 @@ describe("inviting", () => {
     expect(to).toBe(data.email);
     expect(text).toContain("organiser of Repair Café Own");
     expect(text).not.toContain("/reset/");
+    // They stay logged in
+    expect((await get("/users/me", "stranger")).body.user).toMatchObject({
+      email: data.email,
+    });
 
     sendEmail.mockClear();
     expect((await invite("organiser", data)).status).toBe(409);

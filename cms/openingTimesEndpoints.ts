@@ -1,5 +1,5 @@
 import type { Endpoint, PayloadRequest } from "payload";
-import { isEditor } from "./access";
+import { isEditorOrOrganiser } from "./access";
 import { describeRRuleProblem } from "./fields/rrule";
 import { previewOpenings } from "./utils/previewOpenings";
 import { getToday } from "./utils/today";
@@ -7,7 +7,7 @@ import { getToday } from "./utils/today";
 const forEditors =
   (respond: (req: PayloadRequest) => unknown) =>
   async (req: PayloadRequest) => {
-    if (!isEditor(req.user))
+    if (!isEditorOrOrganiser(req.user))
       return Response.json({ error: "Forbidden" }, { status: 403 });
     try {
       return Response.json(await respond(req));

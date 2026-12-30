@@ -1,3 +1,4 @@
+import { default as default_7b7bb03e33162d99a1eb9e5f188dbfc8 } from '../../../cms/components/ApprovalNotice'
 import { default as default_9f6d41b0c46fa1e626ff5d88e92eeb7a } from '../../../cms/components/OrgPageLookup'
 import { default as default_e67d8ccabb71e90c23ccfab3c0a8231b } from '../../../cms/components/PublicEmailInput'
 import { TranslationError as TranslationError_1ad1a05798dad658e66b881fe1a0cb3a } from '../../../cms/components/Translations'
@@ -5,10 +6,12 @@ import { TranslationNotice as TranslationNotice_1ad1a05798dad658e66b881fe1a0cb3a
 import { default as default_b0b54aa27af39963c654009162f746fb } from '../../../cms/components/AddressLookup'
 import { PostcodeInput as PostcodeInput_ef5cc7b885fda9ee50ddd9db99858545 } from '../../../cms/components/FormattedInputs'
 import { default as default_02b9785707757abf0720823f62518a78 } from '../../../cms/components/RRuleInput'
+import { OpeningDaysDiff as OpeningDaysDiff_a4714b039e8ea433dec097648433efb3 } from '../../../cms/components/Diffs'
 import { TimeInput as TimeInput_ef5cc7b885fda9ee50ddd9db99858545 } from '../../../cms/components/FormattedInputs'
 import { default as default_aa65a50161c08a8101430b513886c9bc } from '../../../cms/components/NextOpenings'
 import { default as default_205ba70053094ba5b2f7a03d7a1a9946 } from '../../../cms/components/KeepRowsOpen'
 import { OpeningTimeLabel as OpeningTimeLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
+import { DayDiff as DayDiff_a4714b039e8ea433dec097648433efb3 } from '../../../cms/components/Diffs'
 import { PeriodLabel as PeriodLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { ClosedLabel as ClosedLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { default as default_437a70067ad8839c7d748f2863d46fed } from '../../../cms/components/ExtraDateTimes'
@@ -20,6 +23,9 @@ import { default as default_b83343ea53497b7de08ce392103d5a8a } from '../../../cm
 import { default as default_735637039e75f73d18aee228901a5f30 } from '../../../cms/components/Organisers'
 import { BoolCell as BoolCell_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { default as default_7f22bbada1ae1168739633552d823673 } from '../../../cms/components/WaitingForApproval'
+import { default as default_3a9e0cac250a39634cec641f19e2fd99 } from '../../../cms/components/SubmitOrPublishButton'
+import { default as default_d8c234ab94bf1cc01ec56d2d84299039 } from '../../../cms/components/Status'
 import { default as default_2eaddaede3f41939d00a985d860fbb86 } from '../../../cms/components/InviteUser'
 import { Nav as Nav_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
 import { HeaderActions as HeaderActions_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
@@ -35,6 +41,7 @@ import { default as default_89a0bd1308c4d27c2e4643c39c594cfc } from '../../../cm
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/cms/components/ApprovalNotice#default": default_7b7bb03e33162d99a1eb9e5f188dbfc8,
   "/cms/components/OrgPageLookup#default": default_9f6d41b0c46fa1e626ff5d88e92eeb7a,
   "/cms/components/PublicEmailInput#default": default_e67d8ccabb71e90c23ccfab3c0a8231b,
   "/cms/components/Translations#TranslationError": TranslationError_1ad1a05798dad658e66b881fe1a0cb3a,
@@ -42,10 +49,12 @@ export const importMap = {
   "/cms/components/AddressLookup#default": default_b0b54aa27af39963c654009162f746fb,
   "/cms/components/FormattedInputs#PostcodeInput": PostcodeInput_ef5cc7b885fda9ee50ddd9db99858545,
   "/cms/components/RRuleInput#default": default_02b9785707757abf0720823f62518a78,
+  "/cms/components/Diffs#OpeningDaysDiff": OpeningDaysDiff_a4714b039e8ea433dec097648433efb3,
   "/cms/components/FormattedInputs#TimeInput": TimeInput_ef5cc7b885fda9ee50ddd9db99858545,
   "/cms/components/NextOpenings#default": default_aa65a50161c08a8101430b513886c9bc,
   "/cms/components/KeepRowsOpen#default": default_205ba70053094ba5b2f7a03d7a1a9946,
   "/cms/components/RowLabels#OpeningTimeLabel": OpeningTimeLabel_57387859062ec255e6e97149380ddb35,
+  "/cms/components/Diffs#DayDiff": DayDiff_a4714b039e8ea433dec097648433efb3,
   "/cms/components/RowLabels#PeriodLabel": PeriodLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/RowLabels#ClosedLabel": ClosedLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/ExtraDateTimes#default": default_437a70067ad8839c7d748f2863d46fed,
@@ -57,6 +66,9 @@ export const importMap = {
   "/cms/components/Organisers#default": default_735637039e75f73d18aee228901a5f30,
   "payload-theme/client#BoolCell": BoolCell_f436cf2a4719114d9e44505773a04007,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
+  "/cms/components/WaitingForApproval#default": default_7f22bbada1ae1168739633552d823673,
+  "/cms/components/SubmitOrPublishButton#default": default_3a9e0cac250a39634cec641f19e2fd99,
+  "/cms/components/Status#default": default_d8c234ab94bf1cc01ec56d2d84299039,
   "/cms/components/InviteUser#default": default_2eaddaede3f41939d00a985d860fbb86,
   "payload-theme/client#Nav": Nav_f436cf2a4719114d9e44505773a04007,
   "payload-theme/client#HeaderActions": HeaderActions_f436cf2a4719114d9e44505773a04007,

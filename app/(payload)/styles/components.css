@@ -69,6 +69,45 @@
     color: var(--theme-error-500);
   }
 
+  /* What's waiting for approval, see cms/components/ApprovalNotice.tsx */
+  .approval-notice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--base) * 0.6);
+    margin-bottom: var(--base);
+    padding: calc(var(--base) * 0.6) calc(var(--base) * 0.8);
+    border-inline-start: 3px solid var(--theme-warning-500);
+    background: var(--theme-warning-50);
+  }
+  .approval-notice :is(p, blockquote) {
+    margin: 0;
+    max-width: 45rem;
+  }
+  .approval-notice blockquote {
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  /* When comparing versions: always different, but not what someone changed. The versions above it
+   * already show their date and status. */
+  .view-version
+    .render-field-diffs__field:is(
+      [data-field-path="approval"],
+      [data-field-path="approvalMessage"],
+      [data-field-path="_status"],
+      [data-field-path="updatedAt"]
+    ) {
+    display: none;
+  }
+  .waiting-for-approval {
+    margin: 0 0 calc(var(--base) * 0.6);
+  }
+  .collection-list:has(.without-delete) .pt-actions__btn--danger {
+    display: none;
+  }
+
   /* The overview on the start page, see cms/components/WithoutOrganiser.tsx */
   .without-organiser :is(h2, p) {
     margin: 0 0 calc(var(--base) * 0.4);

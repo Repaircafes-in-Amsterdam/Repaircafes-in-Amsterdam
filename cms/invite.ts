@@ -6,7 +6,8 @@ import {
   type PayloadRequest,
 } from "payload";
 import { getOwnIds, isAdmin, isManager, isOrganiser } from "./access";
-import { getEmail, getOrigins } from "./environment";
+import { getAdminUrl, getTitle, sendLines } from "./email";
+import { getEmail } from "./environment";
 import { type CollectionWithPages, collectionsWithPages } from "./pagePaths";
 import type { User } from "./payload-types";
 import { roles, type Role } from "./roles";
@@ -43,7 +44,6 @@ const MESSAGES = {
       `Toegevoegd als organisator, ${email} krijgt daar een e-mail over`,
     subject: "Uitnodiging voor Repair Cafés in Amsterdam",
     greeting: (name: string) => `Hallo ${name},`,
-    unnamed: "zonder naam",
     intro: (inviter: string, role: string, names: string) =>
       `${inviter} heeft je uitgenodigd als ${role.toLowerCase()} van ${names || "de website Repair Cafés in Amsterdam"}. ${names && "Op de website Repair Cafés in Amsterdam houd je de gegevens daarvan bij. "}Kies via deze link een wachtwoord, daarna ben je meteen ingelogd:`,
     addedSubject: "Je bent toegevoegd als organisator",
@@ -79,7 +79,6 @@ const MESSAGES = {
       `Added as an organiser, ${email} gets an email about it`,
     subject: "Invitation for Repair Cafés in Amsterdam",
     greeting: (name: string) => `Hi ${name},`,
-    unnamed: "without a name",
     intro: (inviter: string, role: string, names: string) =>
       `${inviter} invited you as ${role.toLowerCase()} of ${names || "the website Repair Cafés in Amsterdam"}. ${names && "On the website Repair Cafés in Amsterdam you keep its information up to date. "}Choose a password with this link, after that you're logged in:`,
     addedSubject: "You've been added as an organiser",
@@ -92,24 +91,8 @@ const MESSAGES = {
   },
 };
 
-const escapeHtml = (text: string) =>
-  text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-
 const asText = (value: unknown) =>
   typeof value === "string" ? value.trim() : "";
-
-/** Never the address of a request that pretends to be for another website, see getOrigins. */
-function getAdminUrl({ url, payload }: PayloadRequest): string {
-  const origins = getOrigins(process.env);
-  const requested = new URL(url!).origin;
-  const origin =
-    !origins.length || origins.includes(requested) ? requested : origins[0];
-  return `${origin}${payload.config.routes.admin}`;
-}
 
 /** What someone becomes an organiser of */
 type Links = Record<CollectionWithPages, number[]>;
@@ -155,51 +138,33 @@ async function describeLinks(
       where: { id: { in: ids } },
     });
     if (docs.length !== ids.length) return;
-    names.push(
-      ...docs.map(({ name }) => {
-        const text = name || MESSAGES[language].unnamed;
-        return collection === "cafes" ? `Repair Café ${text}` : text;
-      }),
-    );
+    names.push(...docs.map(({ name }) => getTitle(collection, name, language)));
   }
   return new Intl.ListFormat(language).format(names);
 }
 
 /** Only adds, so it can't undo another invitation at the same moment */
-async function addLinks(req: PayloadRequest, id: number, links: Links) {
+export async function addLinks(req: PayloadRequest, id: number, links: Links) {
   const added = collectionsWithPages.filter(
     (collection) => links[collection].length,
   );
   if (!added.length) return;
+  // Adding links replaces the lists of an account too, and without its sessions they'd be logged out
+  const user = await req.payload.db.findOne<User>({
+    collection: "users",
+    req,
+    where: { id: { equals: id } },
+  });
   await req.payload.db.updateOne({
     collection: "users",
     id,
-    data: Object.fromEntries(
-      added.map((collection) => [collection, { $push: links[collection] }]),
-    ),
+    data: {
+      ...Object.fromEntries(
+        added.map((collection) => [collection, { $push: links[collection] }]),
+      ),
+      sessions: user?.sessions ?? [],
+    },
     req,
-  });
-}
-
-/** With the text and the link on their own lines, and as HTML */
-async function sendLines(
-  { payload }: PayloadRequest,
-  to: string,
-  subject: string,
-  lines: string[],
-  link: string,
-) {
-  await payload.sendEmail({
-    to,
-    subject,
-    text: lines.join("\n\n"),
-    html: lines
-      .map((line) =>
-        line === link
-          ? `<p><a href="${link}">${link}</a></p>`
-          : `<p>${escapeHtml(line)}</p>`,
-      )
-      .join("\n"),
   });
 }
 

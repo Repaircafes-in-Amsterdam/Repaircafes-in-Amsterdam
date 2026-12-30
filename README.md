@@ -35,14 +35,14 @@ When editing a Repair Café, a button looks up the postcode, district and coordi
 
 Drafts of Repair Cafés and festivals can be previewed on the website: next to the form with the eye button, or in a new tab with the button beside it. Both show the last saved draft, in the language that's being edited, and the one next to the form refreshes after saving. Only the Repair Café or festival whose page is open shows its draft, also on the map and in the agenda, everything else is what visitors see. A bar at the top of the website says so and has a button to stop. It uses the [Draft Mode](https://nextjs.org/docs/app/guides/draft-mode) of Next.js, but that alone doesn't show any drafts: they're only for users who can read them in the CMS. Previews don't count as visits in PostHog. See `app/data/preview.ts` and `cms/preview.ts`.
 
-Texts that differ per language can only be published in both languages, or empty in both. Below a text without a translation there's a link to the same field in the other language, which saves a draft first. The sidebar has a link to the whole document in the other language. See `cms/fields/translations.ts`.
+Texts that differ per language can only be published or submitted for approval in both languages, or empty in both. Below a text without a translation there's a link to the same field in the other language, which saves a draft first. The sidebar has a link to the whole document in the other language. See `cms/fields/translations.ts`.
 
 The live website runs on Vercel, with a database at [Neon](https://neon.com/) (free plan, Frankfurt). Set these environment variables in Vercel, for Production only:
 
 - `DATABASE_URL`: Neon's connection string with "Connection pooling" on. Without it a production build fails.
 - `DATABASE_URL_UNPOOLED`: the same with "Connection pooling" off, for the migrations.
 - `PAYLOAD_SECRET`: a different one than on your own computer.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM`: for invitations and password reset emails, the same as for the mailing (see `.env.local.example`). On your own computer those emails are only shown in the terminal.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM`: for invitations, approvals and password reset emails, the same as for the mailing (see `.env.local.example`). On your own computer those emails are only shown in the terminal.
 
 Previews shouldn't have the ones of the live database, so they never show or change the real data. To try something with a database on a preview, use the separate Neon project `repaircafes-test`, which only has made-up data, and set the variables for just that Git branch.
 
@@ -57,7 +57,17 @@ The configuration is in `payload.config.ts` and `cms/`. While developing, the ta
 
 Admins and community managers add other users with "Uitnodigen" above the list of users, community managers only organisers. They get an email with a link to choose a password, which is valid for 7 days. The list shows who hasn't done that yet. See `cms/invite.ts`. On your own computer the email, with the link, is shown in the terminal.
 
-The role "Organisator" is for the organisers of Repair Cafés and festivals (see [#97](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/97)). What they organise is stored on their account. They see their own Repair Cafés and festivals, also drafts, but can't edit them yet. They never see the internal fields. The page of a Repair Café or festival shows who organises it, with a button to invite someone, which organisers can use too. Inviting an organiser who already has an account adds it to that account. The start page of community managers lists what doesn't have an organiser yet. Visitors and the public API never get the organisers. See `cms/access.ts` and `cms/fields/organisers.ts`.
+The role "Organisator" is for the organisers of Repair Cafés and festivals (see [#97](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/97)). What they organise is stored on their account. They see and edit their own Repair Cafés and festivals, and can add new ones, which links them to it. They never see the internal fields. The page of a Repair Café or festival shows who organises it, with a button to invite someone, which organisers can use too. Inviting an organiser who already has an account adds it to that account. The start page of community managers lists what doesn't have an organiser yet. Visitors and the public API never get the organisers. See `cms/access.ts` and `cms/fields/organisers.ts`.
+
+Organisers only save drafts, what's on the website stays the same until a community manager or admin approves it:
+
+- An organiser submits the draft with "Indienen ter goedkeuring", which takes the place of the publish button. All community managers get an email, or the admins when there are no community managers.
+- The lists of Repair Cafés and festivals have a link "Wacht op goedkeuring" that shows only what's waiting.
+- At the top of the page, "Bekijk wat er veranderd is" compares it with what's on the website.
+- Publishing approves it. "Commentaar sturen" sends it back with feedback, which the organisers see at the top of the page until they submit it again. They get an email about both, and replying to it goes to the manager who did it.
+- "Terugdraaien naar gepubliceerde versie" drops the changes in both languages, without an email.
+
+See `cms/hooks/approval.ts` for the steps, `cms/hooks/draftsOnly.ts` for what's refused and `cms/approvalEmails.ts` for the emails. They're in both Dutch and English, since the language someone chose in the admin is only in a cookie of their browser. On your own computer the emails are shown in the terminal. All messages and emails are written out in [Approval, step by step](docs/approval-scenario.md).
 
 The role "Assistent" is for AI. It uses an API key, can only save drafts and doesn't see contact persons. See [An assistant for the CMS](docs/cms-assistant.md).
 

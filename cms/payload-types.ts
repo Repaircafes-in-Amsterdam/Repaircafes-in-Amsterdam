@@ -134,6 +134,8 @@ export interface UserAuthOperations {
  */
 export interface Cafe {
   id: number;
+  approval?: ('submitted' | 'sent-back') | null;
+  approvalMessage?: string | null;
   /**
    * Without "Repair Café" or "Amsterdam", for example: Jeltje, Oud-Noord, De Meevaart
    */
@@ -314,6 +316,8 @@ export interface User {
  */
 export interface Festival {
   id: number;
+  approval?: ('submitted' | 'sent-back') | null;
+  approvalMessage?: string | null;
   /**
    * For example: Het Ruilfestival, Cinekid Speelgoed Repair Café. If it's part of a larger festival, use that name.
    */
@@ -467,6 +471,8 @@ export interface PayloadMigration {
  * via the `definition` "cafes_select".
  */
 export interface CafesSelect<T extends boolean = true> {
+  approval?: T;
+  approvalMessage?: T;
   name?: T;
   orgPage?: T;
   email?: T;
@@ -541,6 +547,8 @@ export interface CafesSelect<T extends boolean = true> {
  * via the `definition` "festivals_select".
  */
 export interface FestivalsSelect<T extends boolean = true> {
+  approval?: T;
+  approvalMessage?: T;
   name?: T;
   dates?:
     | T
