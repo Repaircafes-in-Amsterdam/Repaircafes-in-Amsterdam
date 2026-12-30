@@ -16,6 +16,7 @@ import { explainTakenName } from "../hooks/explainTakenName";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
+import { previewIn } from "../preview";
 import { revertEndpoint } from "../revertEndpoint";
 
 const revalidate = revalidatePublishedHooks("pages");
@@ -49,6 +50,7 @@ export const Pages: CollectionConfig = {
     },
     hidden: ({ user }) =>
       isOrganiser(user as Parameters<typeof isOrganiser>[0]),
+    ...previewIn("pages"),
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "_status", "updatedAt"],
     pagination: { defaultLimit: 50 },

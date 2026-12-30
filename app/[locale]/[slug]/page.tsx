@@ -3,7 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { notFound, permanentRedirect } from "next/navigation";
 import BasePage from "@/app/components/BasePage";
 import PageContent from "@/app/components/PageContent";
-import { getPage, getPages } from "@/app/data/pages";
+import { EnsurePreviewBar } from "@/app/components/PreviewBar";
+import { getPage, getPages, getPublishedPages } from "@/app/data/pages";
+import { getPreviewPath } from "@/app/data/preview";
 import { getMovedSlug } from "@/app/data/redirects";
 import getAlternates from "@/app/utils/getAlternates";
 import { getPagePath } from "@/cms/pagePaths";
@@ -18,7 +20,7 @@ export const revalidate = 3600;
 
 // The other ones, like a page that's added later, are made on their first visit
 export async function generateStaticParams() {
-  const pages = await getPages(routing.defaultLocale);
+  const pages = await getPublishedPages(routing.defaultLocale);
   return pages.map(({ slug }) => ({ slug }));
 }
 
@@ -51,6 +53,7 @@ export default async function Page({ params }: Props) {
   return (
     <BasePage title={page.title}>
       <PageContent content={page.content} locale={locale} />
+      {(await getPreviewPath()) && <EnsurePreviewBar />}
     </BasePage>
   );
 }

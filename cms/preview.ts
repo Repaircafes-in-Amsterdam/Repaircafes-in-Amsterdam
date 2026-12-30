@@ -1,13 +1,13 @@
 import type { CollectionAdminOptions } from "payload";
 import { routing } from "@/i18n/routing";
-import { type OrganisedCollection, getPagePath } from "./pagePaths";
+import { type CollectionWithPages, getPagePath } from "./pagePaths";
 
 export const START_PREVIEW_PATH = "/api/preview/start";
 export const STOP_PREVIEW_PATH = "/api/preview/stop";
 
 /** Where to preview the latest draft. There's no page yet without a slug, so without a name. */
 export function getPreviewUrl(
-  collection: OrganisedCollection,
+  collection: CollectionWithPages,
   slug: unknown,
   locale: string,
 ): string | null {
@@ -19,7 +19,7 @@ export function getPreviewUrl(
 
 /** Next to the form and in its own tab, in the language that's being edited. */
 export const previewIn = (
-  collection: OrganisedCollection,
+  collection: CollectionWithPages,
 ): Pick<CollectionAdminOptions, "livePreview" | "preview"> => ({
   livePreview: {
     url: ({ data, locale }) =>

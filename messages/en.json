@@ -180,7 +180,7 @@
   },
   "preview": {
     "draft": "You're viewing the latest version of {name}. Visitors don't see unpublished changes yet.",
-    "other": "You're viewing a preview. The page of a Repair Café or festival shows its latest version, as long as you're logged in.",
+    "other": "You're viewing a preview. Open a Repair Café, festival or page of the CMS to see its latest version, as long as you're logged in.",
     "stop": "Close preview"
   }
 }

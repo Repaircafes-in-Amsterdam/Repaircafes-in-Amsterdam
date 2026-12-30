@@ -34,7 +34,7 @@ it("reserves the slugs of all other pages", () => {
 
 it("has pages at the root of the website", () => {
   expect(getPagePath("pages", "about")).toBe("/about");
-  // Only cafés and festivals can be previewed
-  expect(parsePagePath("/about")).toBeUndefined();
-  expect(parsePagePath("/en/about")).toBeUndefined();
+  const page = { collection: "pages", slug: "about" };
+  expect(parsePagePath("/about")).toEqual(page);
+  expect(parsePagePath("/en/about")).toEqual(page);
 });
