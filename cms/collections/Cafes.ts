@@ -2,15 +2,18 @@ import type { CollectionConfig, Field } from "payload";
 import {
   editor,
   editorField,
-  editorOrOnWebsite,
+  isEditor,
   manager,
   managerField,
+  onlyOwnForOrganisers,
+  readCafes,
 } from "../access";
 import { addressFields } from "../fields/address";
 import { button } from "../fields/button";
 import { coordinateFields } from "../fields/coordinates";
 import { localizedTextarea } from "../fields/localizedTextarea";
 import { activePeriodFields, openingTimesFields } from "../fields/openingTimes";
+import { organisers } from "../fields/organisers";
 import { slug } from "../fields/slug";
 import { facebook, instagram, orgPage, url } from "../fields/validators";
 import { translations } from "../fields/translations";
@@ -183,7 +186,7 @@ export const Cafes: CollectionConfig = {
   },
   access: {
     create: editor,
-    read: editorOrOnWebsite,
+    read: readCafes,
     // Also holds old versions of the contact persons
     readVersions: manager,
     update: editor,
@@ -192,8 +195,15 @@ export const Cafes: CollectionConfig = {
   admin: {
     ...previewIn("cafes"),
     useAsTitle: "name",
-    defaultColumns: ["name", "district", "websiteStatus", "updatedAt"],
+    defaultColumns: [
+      "name",
+      "district",
+      "websiteStatus",
+      "organisers",
+      "updatedAt",
+    ],
     pagination: { defaultLimit: 100 },
+    baseFilter: onlyOwnForOrganisers("cafes"),
   },
   defaultSort: "name",
   endpoints: [...lookupEndpoints, ...openingTimesEndpoints],
@@ -234,11 +244,17 @@ export const Cafes: CollectionConfig = {
           label: { nl: "Openingstijden", en: "Opening times" },
           fields: openingTimesFields,
         },
-        { label: { nl: "Intern", en: "Internal" }, fields: internalFields },
+        {
+          label: { nl: "Intern", en: "Internal" },
+          // Only hides the tab, the access of the field is what keeps it private
+          admin: { condition: (_, __, { user }) => isEditor(user) },
+          fields: internalFields,
+        },
       ],
     },
     translations,
     websiteStatus,
+    organisers("cafes"),
     slug,
     {
       name: "verified",

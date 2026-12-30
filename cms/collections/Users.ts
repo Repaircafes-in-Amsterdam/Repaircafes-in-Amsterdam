@@ -5,12 +5,14 @@ import type {
 } from "payload";
 import {
   admin,
-  adminOrSelf,
-  adminOrSelfUnlessAssistant,
   adminField,
   isAdmin,
   isAssistant,
+  isManager,
+  readUsers,
+  updateUsers,
 } from "../access";
+import { organisesFields } from "../fields/organisers";
 import { userStatusFields } from "../fields/userStatus";
 import { acceptInvitation, inviteEndpoint } from "../invite";
 import type { User } from "../payload-types";
@@ -62,20 +64,20 @@ export const Users: CollectionConfig = {
   access: {
     // The assistant only uses the API
     admin: ({ req: { user } }) => Boolean(user) && !isAssistant(user),
-    // Admins invite people instead of making up a password for them, see inviteEndpoint. That one, the
+    // People are invited instead of making up a password for them, see inviteEndpoint. That one, the
     // "create first user" screen and create-admin don't go through these checks.
     create: () => false,
-    read: adminOrSelf,
-    update: adminOrSelfUnlessAssistant,
+    read: readUsers,
+    update: updateUsers,
     delete: admin,
     unlock: admin,
   },
   admin: {
     useAsTitle: "name",
-    defaultColumns: ["name", "email", "role", "status"],
+    defaultColumns: ["name", "email", "role", "cafes", "festivals", "status"],
     components: { Description: "/cms/components/InviteUser" },
     // Others reach their own account through the account menu
-    hidden: ({ user }) => !isAdmin(user as Parameters<typeof isAdmin>[0]),
+    hidden: ({ user }) => !isManager(user as Parameters<typeof isManager>[0]),
   },
   endpoints: [inviteEndpoint],
   // The status is calculated from it
@@ -88,6 +90,18 @@ export const Users: CollectionConfig = {
       required: true,
     },
     {
+      name: "phone",
+      type: "text",
+      label: { nl: "Telefoonnummer", en: "Phone number" },
+      admin: {
+        autoComplete: "tel",
+        description: {
+          nl: "Alleen zichtbaar voor beheerders, communitymanagers en mede-organisatoren.",
+          en: "Only visible to admins, community managers and fellow organisers.",
+        },
+      },
+    },
+    {
       name: "role",
       type: "select",
       label: { nl: "Rol", en: "Role" },
@@ -98,6 +112,7 @@ export const Users: CollectionConfig = {
       access: { create: adminField, update: adminField },
       saveToJWT: true,
     },
+    ...organisesFields,
     {
       // Added by useAPIKey, this only changes who can set it
       name: "apiKey",

@@ -1,15 +1,24 @@
-import type { Access, FieldAccess, Where } from "payload";
+import type { Access, FieldAccess, PayloadRequest, Where } from "payload";
+import type { CollectionWithPages } from "./pagePaths";
 import { getToday } from "./utils/today";
 
 // Both the user on the server and the one in the admin's browser code fit this
-type MaybeUser = { id: number | string; role?: unknown } | null | undefined;
+type MaybeUser =
+  | {
+      id: number | string;
+      role?: unknown;
+      cafes?: unknown;
+      festivals?: unknown;
+    }
+  | null
+  | undefined;
 
 export const isAdmin = (user: MaybeUser): boolean => user?.role === "admin";
 
 export const admin: Access = ({ req: { user } }) => isAdmin(user);
 
 // Admins and community managers. Not just everyone who's logged in, since
-// organisers will get an account too (#97).
+// organisers have an account too.
 export const isManager = (user: MaybeUser): boolean =>
   isAdmin(user) || user?.role === "community-manager";
 
@@ -18,6 +27,37 @@ export const manager: Access = ({ req: { user } }) => isManager(user);
 /** Used by an AI assistant, with an API key. Can only save drafts, see draftsOnlyForAssistant. */
 export const isAssistant = (user: MaybeUser): boolean =>
   user?.role === "assistant";
+
+export const isOrganiser = (user: MaybeUser): boolean =>
+  user?.role === "organiser";
+
+/** The ids of the Repair Cafés or festivals someone organises. */
+export function getOwnIds(
+  user: MaybeUser,
+  collection: CollectionWithPages,
+): number[] {
+  const own = user?.[collection];
+  if (!Array.isArray(own)) return [];
+  // Depending on the depth these are ids or whole documents
+  return own.map((item) => (typeof item === "object" ? item.id : item));
+}
+
+/** In the admin organisers only see their own, not everything that's on the website. */
+export const onlyOwnForOrganisers =
+  (collection: CollectionWithPages) =>
+  ({ req: { user } }: { req: PayloadRequest }): Where | null =>
+    isOrganiser(user) ? { id: { in: getOwnIds(user, collection) } } : null;
+
+/** Adds the drafts of their own Repair Cafés or festivals to what visitors can see. */
+const orOwn =
+  (collection: CollectionWithPages, access: Access): Access =>
+  async (args) => {
+    const result = await access(args);
+    const { user } = args.req;
+    if (typeof result === "boolean" || !isOrganiser(user)) return result;
+    const ids = getOwnIds(user, collection);
+    return ids.length ? { or: [{ id: { in: ids } }, result] } : result;
+  };
 
 // Everyone who can edit the Repair Cafés and festivals
 export const isEditor = (user: MaybeUser): boolean =>
@@ -58,20 +98,60 @@ export const editorOrOnWebsite: Access = ({ req }) => {
   return isOnWebsite;
 };
 
+export const readCafes = orOwn("cafes", editorOrOnWebsite);
+export const readFestivals = orOwn("festivals", editorOrPublished);
+
 export const managerField: FieldAccess = ({ req: { user } }) => isManager(user);
 
 export const editorField: FieldAccess = ({ req: { user } }) => isEditor(user);
 
 export const adminField: FieldAccess = ({ req: { user } }) => isAdmin(user);
 
-// Admins can access every user, others only their own account.
-// Once there are organisers (#97), community managers get access to those too.
-export const adminOrSelf: Access = ({ req: { user } }) => {
+// Who organises a Repair Café or festival, so not for visitors or an assistant
+export const managerOrOrganiserField: FieldAccess = ({ req: { user } }) =>
+  isManager(user) || isOrganiser(user);
+
+// Someone's own account, and for managers all of them. Fellow organisers don't see what else someone
+// organises. By id, since a form doesn't pass the document.
+export const managerOrSelfField: FieldAccess = ({ id, req: { user } }) =>
+  isManager(user) || (!!user && id === user.id);
+
+/**
+ * Admins can see every user. Community managers see everyone who organises something, and organisers
+ * see the people they organise something with. Everyone sees their own account.
+ */
+export const readUsers: Access = ({ req: { user } }) => {
   if (!user) return false;
   if (isAdmin(user)) return true;
-  return { id: { equals: user.id } };
+  const self: Where = { id: { equals: user.id } };
+  if (isManager(user))
+    return {
+      or: [
+        self,
+        { role: { equals: "organiser" } },
+        { cafes: { exists: true } },
+        { festivals: { exists: true } },
+      ],
+    };
+  if (!isOrganiser(user)) return self;
+  const fellows = (["cafes", "festivals"] as const).flatMap(
+    (collection): Where[] => {
+      const ids = getOwnIds(user, collection);
+      return ids.length ? [{ [collection]: { in: ids } }] : [];
+    },
+  );
+  return { or: [self, ...fellows] };
 };
 
-// An assistant can't change its own account, so not its password or API key either
-export const adminOrSelfUnlessAssistant: Access = (args) =>
-  !isAssistant(args.req.user) && adminOrSelf(args);
+/**
+ * Admins can change every user, community managers only organisers, and everyone their own account.
+ * Except an assistant, so it can't change its password or API key either.
+ */
+export const updateUsers: Access = ({ req: { user } }) => {
+  if (!user || isAssistant(user)) return false;
+  if (isAdmin(user)) return true;
+  const self: Where = { id: { equals: user.id } };
+  return isManager(user)
+    ? { or: [self, { role: { equals: "organiser" } }] }
+    : self;
+};
