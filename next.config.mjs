@@ -1,10 +1,7 @@
 /** @type {import('next').NextConfig} */
 import createNextIntlPlugin from "next-intl/plugin";
-import createMDX from "@next/mdx";
 import { withPayload } from "@payloadcms/next/withPayload";
 const withNextIntl = createNextIntlPlugin();
-
-const withMDX = createMDX({});
 
 // Without a database the website shows made-up data, which visitors should never see.
 if (process.env.VERCEL_ENV === "production" && !process.env.DATABASE_URL)
@@ -18,7 +15,6 @@ const nextConfig = {
   allowedDevOrigins: process.env.DEMO_ADDRESSES
     ? process.env.DEMO_ADDRESSES.split(",")
     : [],
-  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   images: {
     // AVIF first (smallest), WebP as fallback; browsers without either get the original
     formats: ["image/avif", "image/webp"],
@@ -54,7 +50,7 @@ const nextConfig = {
   },
 };
 
-const config = withPayload(withMDX(withNextIntl(nextConfig)));
+const config = withPayload(withNextIntl(nextConfig));
 
 // Payload asks every page for the visitor's color scheme, for the theme of the
 // admin. That makes Chrome request a visitor's first page twice, so only let

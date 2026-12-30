@@ -6,10 +6,13 @@ import {
   facebook,
   instagram,
   orgPage,
+  pageSlug,
   postcode,
+  textLink,
   time,
   url,
   withSibling,
+  youTubeLink,
 } from "./validators";
 
 type Options = Parameters<TextFieldSingleValidation>[1];
@@ -172,5 +175,64 @@ describe("orgPage", () => {
 
   it("can be empty", () => {
     expect(orgPage(null, options({ required: false }))).toBe(true);
+  });
+});
+
+describe("youTubeLink", () => {
+  it("needs the link to a video", () => {
+    const link = "https://www.youtube.com/watch?v=xPXX7aFAVdY";
+    expect(youTubeLink(link, options())).toBe(true);
+    for (const value of ["https://www.youtube.com/", "https://vimeo.com/1"])
+      expect(youTubeLink(value, options())).toBe(
+        "Enter the link to a video on YouTube",
+      );
+    expect(youTubeLink("", options())).toBe("validation:required");
+  });
+});
+
+describe("textLink", () => {
+  it.each([
+    "https://example.com/page",
+    "mailto:info@example.com",
+    "tel:+31-20-1234567",
+    "/map",
+  ])("accepts %s", (value) => {
+    expect(textLink(value, options())).toBe(true);
+  });
+
+  it.each([
+    "javascript:alert(1)",
+    "data:text/html,a",
+    "//example.com",
+    "example.com",
+    "mailto:info",
+  ])("refuses %s", (value) => {
+    expect(textLink(value, options())).toBe(
+      "Enter a link like https://name.com or mailto:info@name.com",
+    );
+  });
+
+  it("isn't used when something is chosen from a list", () => {
+    const internal = {
+      ...options(),
+      siblingData: { linkType: "internal" },
+    } as Options;
+    expect(textLink("", internal)).toBe(true);
+    expect(textLink("", options())).toBe("validation:required");
+  });
+});
+
+describe("pageSlug", () => {
+  it("refuses what the website already uses, and other characters", () => {
+    expect(pageSlug("about", options())).toBe(true);
+    expect(pageSlug("join-as-boardmember", options())).toBe(true);
+    for (const slug of ["map", "en", "admin"])
+      expect(pageSlug(slug, options())).toBe(
+        `The website already has another page at /${slug}`,
+      );
+    for (const slug of ["About", "a b", "a/b", "-a", "a.xml"])
+      expect(pageSlug(slug, options())).toBe(
+        "Only use lowercase letters, numbers and hyphens",
+      );
   });
 });

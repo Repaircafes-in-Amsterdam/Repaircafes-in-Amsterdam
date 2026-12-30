@@ -5,7 +5,9 @@ import describeRRules, {
 import getTimeRange from "@/app/utils/getTimeRange";
 import en from "@/messages/en.json";
 import nl from "@/messages/nl.json";
+import type { Page } from "../payload-types";
 import type { ClosedDuring } from "./openingDays";
+import { getRichTextWords, isRichText } from "./richText";
 import { parseSimpleRule } from "./simpleRule";
 
 // This runs in the browser too, where Temporal isn't always available
@@ -154,4 +156,27 @@ export function describeClosed(
   if (numPeriods > 1)
     parts.push(`${numPeriods} ${isDutch ? "periodes" : "periods"}`);
   return parts.join(", ") || (isDutch ? "Niets ingevuld" : "Nothing filled in");
+}
+
+/** What's in a block of a page, like the start of its text. */
+export function describeBlock(
+  block: Partial<Page["content"][number]>,
+  language: string,
+): string | undefined {
+  switch (block.blockType) {
+    case "text":
+      return isRichText(block.text)
+        ? getRichTextWords(block.text).slice(0, 100)
+        : undefined;
+    case "video":
+      return block.title ?? undefined;
+    case "faq": {
+      const count = block.items?.length ?? 0;
+      if (language === "nl")
+        return `${count} ${count === 1 ? "vraag" : "vragen"}`;
+      return `${count} ${count === 1 ? "question" : "questions"}`;
+    }
+    case "contact":
+      return block.email ?? undefined;
+  }
 }

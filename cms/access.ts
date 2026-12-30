@@ -5,7 +5,7 @@ import type {
   PayloadRequest,
   Where,
 } from "payload";
-import type { CollectionWithPages } from "./pagePaths";
+import type { OrganisedCollection } from "./pagePaths";
 import { getToday } from "./utils/today";
 
 // Both the user on the server and the one in the admin's browser code fit this
@@ -44,7 +44,7 @@ export const notForOrganisers: Condition = (_, __, { user }) =>
 /** The ids of the Repair Cafés or festivals someone organises. */
 export function getOwnIds(
   user: MaybeUser,
-  collection: CollectionWithPages,
+  collection: OrganisedCollection,
 ): number[] {
   const own = user?.[collection];
   if (!Array.isArray(own)) return [];
@@ -54,13 +54,13 @@ export function getOwnIds(
 
 /** In the admin organisers only see their own, not everything that's on the website. */
 export const onlyOwnForOrganisers =
-  (collection: CollectionWithPages) =>
+  (collection: OrganisedCollection) =>
   ({ req: { user } }: { req: PayloadRequest }): Where | null =>
     isOrganiser(user) ? { id: { in: getOwnIds(user, collection) } } : null;
 
 /** Adds the drafts of their own Repair Cafés or festivals to what visitors can see. */
 const orOwn =
-  (collection: CollectionWithPages, access: Access): Access =>
+  (collection: OrganisedCollection, access: Access): Access =>
   async (args) => {
     const result = await access(args);
     const { user } = args.req;
@@ -69,7 +69,7 @@ const orOwn =
     return ids.length ? { or: [{ id: { in: ids } }, result] } : result;
   };
 
-// Everyone who can edit the Repair Cafés and festivals
+// Everyone who can edit the Repair Cafés, festivals and pages
 export const isEditor = (user: MaybeUser): boolean =>
   isManager(user) || isAssistant(user);
 
@@ -87,7 +87,7 @@ export const editorOrOrganiser: Access = ({ req: { user } }) =>
  * cms/hooks/approval.ts. The admin uses this for which buttons it shows, draftsOnly refuses the rest.
  */
 export const updateOwn =
-  (collection: CollectionWithPages): Access =>
+  (collection: OrganisedCollection): Access =>
   ({ data, req: { user } }) => {
     if (!isOrganiser(user)) return isEditor(user);
     const ids = getOwnIds(user, collection);
@@ -139,7 +139,7 @@ export const editorField: FieldAccess = ({ req: { user } }) => isEditor(user);
 // Without an id it's about the field itself, like for the columns of a list
 const isOwn = (
   user: MaybeUser,
-  collection: CollectionWithPages,
+  collection: OrganisedCollection,
   id?: number | string,
 ): boolean =>
   isOrganiser(user) &&
@@ -147,13 +147,13 @@ const isOwn = (
 
 /** Also for organisers, but only of their own Repair Cafés or festivals. */
 export const editorOrOwnField =
-  (collection: CollectionWithPages): FieldAccess =>
+  (collection: OrganisedCollection): FieldAccess =>
   ({ id, req: { user } }) =>
     isEditor(user) || isOwn(user, collection, id);
 
 /** The same, but not for an assistant. */
 export const managerOrOwnField =
-  (collection: CollectionWithPages): FieldAccess =>
+  (collection: OrganisedCollection): FieldAccess =>
   ({ id, req: { user } }) =>
     isManager(user) || isOwn(user, collection, id);
 

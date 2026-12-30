@@ -1,13 +1,13 @@
 // The states a Repair Café or festival of the demo can have. To add one, add a function that brings a
 // document from a complete draft to that state.
 import type { Payload } from "payload";
-import type { CollectionWithPages } from "../pagePaths";
+import type { OrganisedCollection } from "../pagePaths";
 
 type Data = Record<string, unknown>;
 
 type Document = {
   payload: Payload;
-  collection: CollectionWithPages;
+  collection: OrganisedCollection;
   id: number;
   /** What changes after publishing, per language */
   changes: { nl: Data; en: Data };

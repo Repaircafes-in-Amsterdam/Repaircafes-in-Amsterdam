@@ -6,7 +6,7 @@ import {
   LANGUAGES,
   sendLines,
 } from "./email";
-import { type CollectionWithPages, getPagePath } from "./pagePaths";
+import { type OrganisedCollection, getPagePath } from "./pagePaths";
 import type { Cafe, Festival, User } from "./payload-types";
 import isActive from "./utils/isActive";
 import { getToday } from "./utils/today";
@@ -92,7 +92,7 @@ async function findManagers(req: PayloadRequest): Promise<User[]> {
 /** An email that can't be sent doesn't undo what someone did, so that's only logged. */
 export async function sendApprovalEmails(
   req: PayloadRequest,
-  collection: CollectionWithPages,
+  collection: OrganisedCollection,
   { type, isNew }: ApprovalEvent,
   doc: Cafe | Festival,
   message?: string,

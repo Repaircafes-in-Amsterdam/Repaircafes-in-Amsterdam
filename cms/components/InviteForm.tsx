@@ -14,11 +14,11 @@ import {
 } from "@payloadcms/ui";
 import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
 import { isAdmin } from "../access";
-import type { CollectionWithPages } from "../pagePaths";
+import type { OrganisedCollection } from "../pagePaths";
 import type { Cafe, Festival, User } from "../payload-types";
 import { DEFAULT_ROLE, roles, type Role } from "../roles";
 
-type Links = Record<CollectionWithPages, string[]>;
+type Links = Record<OrganisedCollection, string[]>;
 
 type Props = {
   /** Unique on the page */
@@ -27,7 +27,7 @@ type Props = {
   /** For pages where inviting someone isn't the main thing to do */
   isSecondary?: boolean;
   /** What they become an organiser of. Without it the form asks for a role and what they organise. */
-  organiserOf?: { collection: CollectionWithPages; id: number | string };
+  organiserOf?: { collection: OrganisedCollection; id: number | string };
   onInvited: () => void;
 };
 
@@ -202,7 +202,7 @@ function LinkFields({
   const { config } = useConfig();
   const { i18n } = useTranslation();
   const [options, setOptions] =
-    useState<Record<CollectionWithPages, { value: string; label: string }[]>>();
+    useState<Record<OrganisedCollection, { value: string; label: string }[]>>();
   const [hasFailed, setHasFailed] = useState(false);
   const { api } = config.routes;
   const { serverURL } = config;
@@ -213,7 +213,7 @@ function LinkFields({
   useEffect(() => {
     const controller = new AbortController();
     const find = async (
-      collection: CollectionWithPages,
+      collection: OrganisedCollection,
       params: Record<string, string> = {},
     ) => {
       const query = new URLSearchParams({
@@ -255,7 +255,7 @@ function LinkFields({
     return () => controller.abort();
   }, [api, serverURL]);
 
-  const select = (collection: CollectionWithPages, label: string) => (
+  const select = (collection: OrganisedCollection, label: string) => (
     <SelectInput
       name={`invite-${collection}`}
       path={`invite-${collection}`}

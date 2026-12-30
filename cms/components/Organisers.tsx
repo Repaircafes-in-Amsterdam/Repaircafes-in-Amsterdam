@@ -9,7 +9,7 @@ import {
 import { useEffect, useState } from "react";
 import { isManager } from "../access";
 import { userStatusOptions } from "../fields/userStatus";
-import type { CollectionWithPages } from "../pagePaths";
+import type { OrganisedCollection } from "../pagePaths";
 import type { Cafe, User } from "../payload-types";
 import InviteForm from "./InviteForm";
 
@@ -71,7 +71,7 @@ export default function Organisers() {
   // Nobody can be linked to it before it's saved
   if (!id || !collectionSlug) return null;
 
-  const collection = collectionSlug as CollectionWithPages;
+  const collection = collectionSlug as OrganisedCollection;
   // Not what's on the account in the browser, that doesn't know about one they just added
   const canInvite =
     isManager(user) || !!organisers?.some((one) => one.id === user?.id);

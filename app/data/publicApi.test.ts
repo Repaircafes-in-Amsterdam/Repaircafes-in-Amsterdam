@@ -44,7 +44,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it.each(["/cafes?limit=0", "/cafes/1", "/festivals"])(
+it.each(["/cafes?limit=0", "/cafes/1", "/festivals", "/pages"])(
   "remembers %s for visitors",
   async (path) => {
     const first = await get(path);

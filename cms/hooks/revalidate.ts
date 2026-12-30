@@ -8,7 +8,7 @@ import type {
 import type { CollectionWithPages } from "../pagePaths";
 
 /** What the website remembers from the database, see cached() in app/data/database.ts */
-export type CacheTag = "cafes" | "festivals" | "redirects";
+export type CacheTag = "cafes" | "festivals" | "pages" | "redirects";
 
 /** Lets the website get the new data on the next visit, also on static pages like the sitemap. */
 function revalidate(tag: CacheTag) {

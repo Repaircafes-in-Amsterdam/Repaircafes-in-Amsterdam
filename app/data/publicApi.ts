@@ -28,8 +28,8 @@ const canBeLoggedIn = ({ headers }: Request) =>
   headers.has("Authorization") || headers.has("Cookie");
 
 /**
- * Remembers what Payload's API gives visitors about the Repair Cafés and festivals, so that doesn't
- * need the database either. It's cleared together with the rest, see cached(). Users always get their
+ * Remembers what Payload's API gives visitors about what's on the website, so that doesn't need the
+ * database either. It's cleared together with the rest, see cached(). Users always get their
  * answer straight from Payload, since they can see more.
  */
 export function cachePublicApi(getFromPayload: Handler): Handler {
@@ -44,7 +44,10 @@ export function cachePublicApi(getFromPayload: Handler): Handler {
     return body;
   };
   const getCafes = cached("cafes", getResult);
-  const getFestivals = cached("festivals", getResult);
+  const others: Record<string, typeof getResult> = {
+    festivals: cached("festivals", getResult),
+    pages: cached("pages", getResult),
+  };
 
   return async (request, args) => {
     const { slug = [] } = await args.params;
@@ -52,7 +55,7 @@ export function cachePublicApi(getFromPayload: Handler): Handler {
     if (
       !hasDatabase() ||
       canBeLoggedIn(request) ||
-      (collection !== "cafes" && collection !== "festivals")
+      (collection !== "cafes" && !Object.hasOwn(others, collection ?? ""))
     )
       return getFromPayload(request, args);
 
@@ -63,7 +66,7 @@ export function cachePublicApi(getFromPayload: Handler): Handler {
         collection === "cafes"
           ? // Cafés can start or stop on a date, so the answer can be different every day
             await getCafes(path, slug, getToday().toString())
-          : await getFestivals(path, slug),
+          : await others[collection](path, slug),
       );
     } catch (error) {
       if (error instanceof ErrorResponse)

@@ -28,7 +28,15 @@ it("knows what a path is the page of", () => {
   });
 });
 
-it.each(["", "/", "/en", "/cafe", "/cafe/", "/cafe/one/two", "/events/one"])(
-  "doesn't preview anything on %s",
-  (path) => expect(parsePagePath(path)).toBeUndefined(),
+it.each([
+  "",
+  "/",
+  "/en",
+  "/en/map",
+  "/cafe",
+  "/cafe/",
+  "/cafe/one/two",
+  "/events/one",
+])("doesn't preview anything on %s", (path) =>
+  expect(parsePagePath(path)).toBeUndefined(),
 );

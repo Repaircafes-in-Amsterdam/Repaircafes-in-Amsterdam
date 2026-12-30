@@ -1,11 +1,13 @@
 import type { ArrayFieldValidation, TextFieldSingleValidation } from "payload";
 import { getOrgSlug } from "../lookup/repairCafeOrg";
+import { RESERVED_SLUGS } from "../pagePaths";
 import {
   formatLink,
   isPostcode,
   isWebLink,
   toTime,
 } from "../utils/formatInput";
+import { getYouTubeId } from "../utils/youtube";
 
 const isEmpty = (value: unknown): value is null | undefined | "" => !value;
 
@@ -134,6 +136,61 @@ export const orgPage: TextFieldSingleValidation = (
       i18n.language,
       "Vul de link naar een cafépagina in",
       "Enter the link to a café's page",
+    )
+  );
+};
+
+export const youTubeLink: TextFieldSingleValidation = (
+  value,
+  { required, req: { i18n, t } },
+) => {
+  if (isEmpty(value)) return required ? t("validation:required") : true;
+  return (
+    !!getYouTubeId(value) ||
+    message(
+      i18n.language,
+      "Vul de link naar een video op YouTube in",
+      "Enter the link to a video on YouTube",
+    )
+  );
+};
+
+/** For a link in a text. That can also be an email address, phone number or path like /map. */
+export const textLink: TextFieldSingleValidation = (value, options) => {
+  // Then something is chosen from a list instead, see localizedRichText
+  const { linkType } = (options.siblingData ?? {}) as { linkType?: string };
+  if (linkType === "internal") return true;
+  if (isEmpty(value)) return options.req.t("validation:required");
+  return (
+    /^(mailto:[^\s@]+@[^\s@]+\.[^\s@]+|tel:\+?[\d-]+|\/(?!\/)\S*)$/.test(
+      value,
+    ) ||
+    isWebLink(value) ||
+    message(
+      options.req.i18n.language,
+      "Vul een link in als https://naam.nl of mailto:info@naam.nl",
+      "Enter a link like https://name.com or mailto:info@name.com",
+    )
+  );
+};
+
+export const pageSlug: TextFieldSingleValidation = (
+  value,
+  { required, req: { i18n, t } },
+) => {
+  if (isEmpty(value)) return required ? t("validation:required") : true;
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(value))
+    return message(
+      i18n.language,
+      "Gebruik alleen kleine letters, cijfers en streepjes",
+      "Only use lowercase letters, numbers and hyphens",
+    );
+  return (
+    !RESERVED_SLUGS.includes(value) ||
+    message(
+      i18n.language,
+      `De website heeft al een andere pagina op /${value}`,
+      `The website already has another page at /${value}`,
     )
   );
 };

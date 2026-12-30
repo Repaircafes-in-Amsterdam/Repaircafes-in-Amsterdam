@@ -1,6 +1,6 @@
 import type { DashboardWidgetServerProps } from "payload-theme";
 import { isManager } from "../access";
-import type { CollectionWithPages } from "../pagePaths";
+import type { OrganisedCollection } from "../pagePaths";
 import type { Cafe, Festival } from "../payload-types";
 import isActive from "../utils/isActive";
 import { getToday } from "../utils/today";
@@ -40,7 +40,7 @@ export default async function WithoutOrganiser({
 
   const isWithout = ({ organisers }: Item) => !organisers?.docs?.length;
   const lists: {
-    collection: CollectionWithPages;
+    collection: OrganisedCollection;
     label: string;
     items: Item[];
   }[] = [

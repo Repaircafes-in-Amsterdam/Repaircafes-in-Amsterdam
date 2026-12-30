@@ -9,7 +9,8 @@ import {
   PASSWORD,
 } from "../../scripts/demo/accounts.mjs";
 import { isDemoDatabase } from "../../scripts/demo/utils.mjs";
-import type { CollectionWithPages } from "../pagePaths";
+import { addPages } from "../import/addPages";
+import type { OrganisedCollection } from "../pagePaths";
 import type { Role } from "../roles";
 import { getSampleCafes } from "../sample-data/cafes";
 import { getSampleFestivals } from "../sample-data/festivals";
@@ -37,13 +38,13 @@ const inLocale = (texts: Change["texts"] = {}, locale: "nl" | "en") =>
     Object.entries(texts).map(([field, text]) => [field, text[locale]]),
   );
 
-const ids: Record<CollectionWithPages, Record<string, number>> = {
+const ids: Record<OrganisedCollection, Record<string, number>> = {
   cafes: {},
   festivals: {},
 };
 
 async function add(
-  collection: CollectionWithPages,
+  collection: OrganisedCollection,
   slug: string,
   nl: Data,
   en: Data,
@@ -112,7 +113,9 @@ for (const [index, festival] of getSampleFestivals("nl").entries())
     festivalChanges[festival.slug],
   );
 
-const getIds = (collection: CollectionWithPages, slugs: string[] = []) =>
+await addPages(payload);
+
+const getIds = (collection: OrganisedCollection, slugs: string[] = []) =>
   slugs.map((slug) => {
     const id = ids[collection][slug];
     if (!id) throw new Error(`There's no ${slug} in the ${collection}`);

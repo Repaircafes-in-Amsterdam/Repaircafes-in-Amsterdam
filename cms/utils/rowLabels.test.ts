@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
+import { cafeCount, paragraph, richText } from "../pageContents/richText";
 import {
+  describeBlock,
   describeClosed,
   describeDate,
   describeOpeningTime,
@@ -78,4 +80,23 @@ it("describes that nothing is filled in about being closed", () => {
   expect(describeClosed({ during: [], numPeriods: 0 }, "en")).toBe(
     "Nothing filled in",
   );
+});
+
+it.each([
+  [
+    {
+      blockType: "text" as const,
+      text: richText(paragraph("Er zijn ", cafeCount, " Repair Cafés.")),
+    },
+    "Er zijn … Repair Cafés.",
+  ],
+  [{ blockType: "text" as const }, undefined],
+  [{ blockType: "video" as const, title: "Video" }, "Video"],
+  [{ blockType: "faq" as const, items: [] }, "0 vragen"],
+  [
+    { blockType: "contact" as const, email: "info@example.org" },
+    "info@example.org",
+  ],
+])("describes the block %j", (block, expected) => {
+  expect(describeBlock(block, "nl")).toBe(expected);
 });

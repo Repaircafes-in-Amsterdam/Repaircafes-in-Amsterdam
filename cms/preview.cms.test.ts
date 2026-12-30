@@ -8,9 +8,12 @@ import { POST as stopPreview } from "@/app/api/preview/stop/route";
 import { PATH_HEADER } from "@/app/constants";
 import { getCafe, getCafes } from "@/app/data/cafes";
 import { getFestival, getFestivals } from "@/app/data/festivals";
+import { getPage, getPages } from "@/app/data/pages";
 import { getPreviewBar } from "@/app/data/preview";
 import getMapData from "@/app/utils/getMapData";
-import type { Cafe, Festival } from "./payload-types";
+import { paragraph, richText } from "./pageContents/richText";
+import type { Cafe, Festival, Page } from "./payload-types";
+import { isRichText } from "./utils/richText";
 import { getToday } from "./utils/today";
 
 const SECRET = "secret-value";
@@ -91,6 +94,20 @@ const createFestival = (slug: string, data: Partial<Festival> = {}) =>
     data: { name: slug, slug, ...data, _status: "draft" } as Festival,
   });
 
+const createPage = (slug: string, data: Partial<Page> = {}) =>
+  payload.create({
+    collection: "pages",
+    draft: true,
+    overrideAccess: true,
+    data: {
+      title: slug,
+      slug,
+      generateSlug: false,
+      ...data,
+      _status: "draft",
+    } as Page,
+  });
+
 const getNames = async () => (await getCafes("nl")).map(({ name }) => name);
 const day = (days: number) => `${getToday().add({ days })}T12:00:00.000Z`;
 
@@ -121,7 +138,12 @@ beforeAll(async () => {
 afterAll(() => payload?.destroy());
 
 beforeEach(async () => {
-  for (const collection of ["redirects", "cafes", "festivals"] as const)
+  for (const collection of [
+    "redirects",
+    "cafes",
+    "festivals",
+    "pages",
+  ] as const)
     await payload.delete({ collection, overrideAccess: true, where: {} });
 });
 
@@ -150,14 +172,17 @@ it.each([
   await createEdited("one", { address: SECRET });
   await createCafe("never-published", { address: SECRET });
   await createFestival("festival", { address: SECRET });
+  await createPage("page", { title: SECRET });
   for (const path of [
     "/cafe/one",
     "/cafe/never-published",
     "/festival/festival",
+    "/page",
   ]) {
     open(path, visitor);
     expect(await getNames()).toEqual(["one"]);
     expect(await getFestivals("nl")).toEqual([]);
+    expect(await getPages("nl")).toEqual([]);
     const shown = [
       await getCafes("nl"),
       await getMapData("nl"),
@@ -293,6 +318,80 @@ it("handles an incomplete festival", async () => {
   }
 });
 
+it("shows the draft of only the open page of the CMS", async () => {
+  const text = (words: string) => ({
+    blockType: "text" as const,
+    text: richText(paragraph(words)),
+  });
+  const { id, content } = await createPage("one", {
+    title: "Een",
+    description: "Een",
+    content: [text("Nederlands")],
+  });
+  const save = (locale: "nl" | "en", data: Partial<Page>) =>
+    payload.update({
+      collection: "pages",
+      id,
+      locale,
+      draft: data._status === "draft",
+      overrideAccess: true,
+      data,
+    });
+  await save("en", {
+    title: "One",
+    description: "One",
+    content: [{ ...text("English"), id: content[0].id }],
+    _status: "published",
+  });
+  await save("en", { title: "One draft", _status: "draft" });
+  await createPage("two");
+
+  open("/en/one");
+  expect((await getPages("en")).map(({ title }) => title)).toEqual([
+    "One draft",
+  ]);
+  expect(await getPreviewBar("en")).toEqual({
+    path: "/en/one",
+    name: "One draft",
+  });
+  expect((await getPage("one", "nl"))?.title).toBe("Een");
+  open("/two");
+  expect((await getPages("nl")).map(({ title }) => title)).toEqual([
+    "two",
+    "Een",
+  ]);
+  for (const path of ["/", "/cafe/one", "/map"]) {
+    open(path);
+    expect((await getPages("en")).map(({ title }) => title)).toEqual(["One"]);
+  }
+});
+
+it("handles an incomplete page", async () => {
+  await createPage("empty");
+  open("/empty");
+  expect(await getPage("empty", "nl")).toMatchObject({
+    description: "",
+    content: [],
+  });
+  await createPage("half", {
+    content: [
+      { blockType: "text" },
+      { blockType: "video", title: "No link" },
+      { blockType: "contact", heading: "No address" },
+      { blockType: "faq" },
+      { blockType: "faq", items: [{ question: "No answer?" }, {}] },
+    ] as Page["content"],
+  });
+  open("/half");
+  const page = await getPage("half", "nl");
+  expect(page?.content).toMatchObject([
+    { blockType: "faq", items: [] },
+    { blockType: "faq", items: [{ question: "No answer?" }] },
+  ]);
+  const [, faq] = page!.content;
+  expect(faq.blockType === "faq" && isRichText(faq.items[0].answer)).toBe(true);
+});
+
 it("names what's previewed in the bar", async () => {
   await createEdited("one");
   open("/en/cafe/one");
@@ -341,6 +440,7 @@ const stopRequest = (path: string) =>
 it("goes back to a page that visitors have after stopping", async () => {
   await createEdited("one");
   await createCafe("never-published");
+  await createPage("new-page");
   // Requests to the API don't have the path of a page
   request.headers = new Headers({ Cookie: cookie });
   for (const [path, location] of [
@@ -350,6 +450,7 @@ it("goes back to a page that visitors have after stopping", async () => {
     ["/cafe/never-published", "/"],
     ["/en/cafe/never-published", "/en"],
     ["/festival/one", "/"],
+    ["/en/new-page", "/en"],
   ]) {
     request.isDraft = true;
     const response = await stopPreview(stopRequest(path));

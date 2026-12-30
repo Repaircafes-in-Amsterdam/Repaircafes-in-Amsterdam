@@ -1,6 +1,6 @@
 import type { CollectionAdminOptions, Field } from "payload";
 import { managerOrOwnField } from "../access";
-import type { CollectionWithPages } from "../pagePaths";
+import type { OrganisedCollection } from "../pagePaths";
 
 /** Without one there's nothing waiting for a community manager, like for a draft that isn't finished. */
 export const approvalOptions = [
@@ -26,7 +26,7 @@ export const MAX_MESSAGE_LENGTH = 2000;
  * Keeps track of what organisers submitted. Nobody can change these directly: saving a form that was
  * opened earlier would then undo what someone else did meanwhile. See cms/hooks/approval.ts.
  */
-export const approvalFields = (collection: CollectionWithPages): Field[] => {
+export const approvalFields = (collection: OrganisedCollection): Field[] => {
   const access = {
     create: () => false,
     read: managerOrOwnField(collection),
@@ -61,7 +61,7 @@ export const approvalFields = (collection: CollectionWithPages): Field[] => {
 };
 
 export const approvalComponents = (
-  collection: CollectionWithPages,
+  collection: OrganisedCollection,
 ): NonNullable<CollectionAdminOptions["components"]> => ({
   beforeListTable: ["/cms/components/WaitingForApproval"],
   edit: {

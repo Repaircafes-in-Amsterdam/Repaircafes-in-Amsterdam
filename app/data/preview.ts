@@ -4,10 +4,16 @@ import type { Where } from "payload";
 import { cache } from "react";
 import { PATH_HEADER } from "@/app/constants";
 import { type CollectionWithPages, parsePagePath } from "@/cms/pagePaths";
-import type { Cafe, Config, Festival } from "@/cms/payload-types";
+import type {
+  Cafe,
+  Config,
+  Festival,
+  Page,
+  TextBlock,
+} from "@/cms/payload-types";
 import { getCms, getCmsLocale, hasDatabase } from "./database";
 
-type Docs = { cafes: Cafe; festivals: Festival };
+type Docs = { cafes: Cafe; festivals: Festival; pages: Page };
 
 /** The address of the page that's open while previewing, see proxy.ts. Undefined for visitors. */
 export async function getPreviewPath(): Promise<string | undefined> {
@@ -21,7 +27,7 @@ const getUser = cache(async () => {
 });
 
 /**
- * The latest draft of the Repair Café or festival whose page is open. Undefined for everything else,
+ * The latest draft of the Repair Café, festival or page that's open. Undefined for everything else,
  * for visitors, and for users who can't read this draft.
  */
 export const getPreview = cache(
@@ -38,7 +44,8 @@ export const getPreview = cache(
     const cms = await getCms();
     const find = async (draft: boolean, where: Where) => {
       const { docs } = await cms.find({
-        collection: collection as CollectionWithPages,
+        // The type only knows the fields that all of them have
+        collection: collection as "cafes",
         depth: 0,
         draft,
         limit: 1,
@@ -47,12 +54,15 @@ export const getPreview = cache(
         overrideAccess: false,
         user,
         // The user can read some of these, but they don't belong on the website
-        select: {
-          approval: false,
-          approvalMessage: false,
-          internal: false,
-          organisers: false,
-        },
+        select:
+          collection === "pages"
+            ? undefined
+            : {
+                approval: false,
+                approvalMessage: false,
+                internal: false,
+                organisers: false,
+              },
         joins: false,
         where,
       });
@@ -66,9 +76,8 @@ export const getPreview = cache(
       draft = published && (await find(true, { id: { equals: published.id } }));
     }
     if (!draft) return;
-    const complete = collection === "cafes" ? completeCafe : completeFestival;
     // The slug of the open page, so links and the marker match with it
-    return { ...draft, ...complete(draft as Cafe & Festival), slug };
+    return { ...draft, ...COMPLETE[collection](draft), slug };
   },
 );
 
@@ -79,7 +88,9 @@ export async function getPreviewBar(locale: string) {
   const page = parsePagePath(path);
   const preview =
     page && (await getPreview(page.collection, getCmsLocale(locale)));
-  return { path, name: preview && (preview.name || preview.slug) };
+  if (!preview) return { path };
+  const name = "title" in preview ? preview.title : preview.name;
+  return { path, name: name || preview.slug };
 }
 
 // Drafts can miss everything that's required. Texts become empty and what can't be used is left out, so
@@ -106,3 +117,46 @@ const completeFestival = (festival: Festival) => ({
       ? (festival.dates ?? []).filter(({ date }) => date)
       : [],
 });
+
+const completePage = (page: Page) => ({
+  title: page.title ?? "",
+  description: page.description ?? "",
+  content: (page.content ?? []).flatMap((block): Page["content"] => {
+    switch (block.blockType) {
+      case "text":
+        return block.text ? [block] : [];
+      case "video":
+        return block.link ? [{ ...block, title: block.title ?? "" }] : [];
+      case "faq": {
+        // One without an answer is already shown, so it's clear where it will be
+        const items = (block.items ?? [])
+          .filter(({ question, answer }) => question || answer)
+          .map((item) => ({
+            ...item,
+            question: item.question ?? "",
+            answer: item.answer ?? EMPTY_TEXT,
+          }));
+        return [{ ...block, items }];
+      }
+      case "contact":
+        return block.email ? [{ ...block, heading: block.heading ?? "" }] : [];
+    }
+  }),
+});
+
+const EMPTY_TEXT: TextBlock["text"] = {
+  root: {
+    type: "root",
+    children: [],
+    direction: null,
+    format: "",
+    indent: 0,
+    version: 1,
+  },
+};
+
+const COMPLETE: {
+  [Collection in CollectionWithPages]: (
+    doc: Docs[Collection],
+  ) => Partial<Docs[Collection]>;
+} = { cafes: completeCafe, festivals: completeFestival, pages: completePage };

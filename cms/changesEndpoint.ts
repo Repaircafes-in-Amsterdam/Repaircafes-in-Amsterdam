@@ -1,12 +1,12 @@
 import type { Endpoint, Where } from "payload";
 import { isManager } from "./access";
-import type { CollectionWithPages } from "./pagePaths";
+import type { OrganisedCollection } from "./pagePaths";
 
 /**
  * GET /api/cafes/1/changes opens Payload's page that compares two versions, with the latest draft and
  * what's on the website. An address of our own, since a page that's open doesn't know the newest versions.
  */
-export const changesEndpoint = (collection: CollectionWithPages): Endpoint => ({
+export const changesEndpoint = (collection: OrganisedCollection): Endpoint => ({
   path: "/:id/changes",
   method: "get",
   handler: async (req) => {

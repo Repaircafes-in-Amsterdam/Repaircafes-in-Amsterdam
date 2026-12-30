@@ -52,7 +52,7 @@ export const explainTakenName: AfterErrorHook = ({
           name: "ValidationError",
           data: {
             collection: collection.slug,
-            errors: [{ message, path: "name" }],
+            errors: [{ message, path: collection.admin?.useAsTitle ?? "name" }],
           },
           message,
         },

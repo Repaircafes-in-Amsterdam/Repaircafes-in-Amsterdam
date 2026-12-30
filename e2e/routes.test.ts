@@ -87,12 +87,24 @@ test("api returns cafes as csv", async ({ request }) => {
   for (const { name } of cafes) expect(text).toContain(name);
 });
 
-test("sitemap has the cafes and festivals", async ({ request }) => {
+test("sitemap has the cafes, festivals and pages", async ({ request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const path of [`/cafe/${cafeSlug}`, `/festival/${festivalSlug}`]) {
+  for (const path of [
+    `/cafe/${cafeSlug}`,
+    `/festival/${festivalSlug}`,
+    "/about",
+  ]) {
     expect(sitemap).toContain(`<loc>https://repaircafe.amsterdam${path}</loc>`);
     expect(sitemap).toContain(`https://repaircafe.amsterdam/en${path}`);
   }
+});
+
+test("links between pages follow the language", async ({ page }) => {
+  await page.goto("/en/about");
+  const link = page.locator('main a[href$="/join-as-boardmember"]');
+  await expect(link).toHaveAttribute("href", "/en/join-as-boardmember");
+  await link.click();
+  await expect(page).toHaveURL("/en/join-as-boardmember");
 });
 
 test("switching language keeps the page", async ({ page }) => {

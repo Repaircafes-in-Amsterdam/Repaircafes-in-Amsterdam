@@ -3,7 +3,7 @@
 An AI assistant can help manage the Repair Cafés and festivals, with its own account and an API key. The role `assistant` can:
 
 - read all Repair Cafés and festivals, also drafts, requests and notes, but not the contact persons
-- save drafts and make new ones, one at a time
+- save drafts and make new ones, one at a time (also of the pages with only content, but `npm run cms` doesn't have those yet)
 
 It can't publish, take something off the website, delete, restore or see older versions, open the admin, or see other users, also not who organises something. It doesn't see whether something waits for approval or the message about it either, and can't change those. The CMS enforces this, see `cms/hooks/draftsOnly.ts` and `cms/access.ts`. A person checks every draft and publishes it.
 

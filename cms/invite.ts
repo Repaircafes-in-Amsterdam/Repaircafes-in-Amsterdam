@@ -8,7 +8,7 @@ import {
 import { getOwnIds, isAdmin, isManager, isOrganiser } from "./access";
 import { getAdminUrl, getTitle, LANGUAGES, sendLines } from "./email";
 import { getEmail } from "./environment";
-import { type CollectionWithPages, collectionsWithPages } from "./pagePaths";
+import { type OrganisedCollection, organisedCollections } from "./pagePaths";
 import type { User } from "./payload-types";
 import { roles, type Role } from "./roles";
 
@@ -95,7 +95,7 @@ const asText = (value: unknown) =>
   typeof value === "string" ? value.trim() : "";
 
 /** What someone becomes an organiser of */
-type Links = Record<CollectionWithPages, number[]>;
+type Links = Record<OrganisedCollection, number[]>;
 
 const asIds = (value: unknown): number[] =>
   Array.isArray(value) ? [...new Set(value.map(Number))] : [];
@@ -107,8 +107,8 @@ function canInvite(user: User, role: Role, links: Links): boolean {
   if (isManager(user)) return true;
   return (
     isOrganiser(user) &&
-    collectionsWithPages.some((collection) => links[collection].length) &&
-    collectionsWithPages.every((collection) => {
+    organisedCollections.some((collection) => links[collection].length) &&
+    organisedCollections.every((collection) => {
       const own = getOwnIds(user, collection);
       return links[collection].every((id) => own.includes(id));
     })
@@ -123,7 +123,7 @@ async function describeLinks(
   links: Links,
 ): Promise<Names | undefined> {
   const titles: Record<keyof Names, string[]> = { nl: [], en: [] };
-  for (const collection of collectionsWithPages) {
+  for (const collection of organisedCollections) {
     const ids = links[collection];
     if (!ids.length) continue;
     if (!ids.every(Number.isSafeInteger)) return;
@@ -151,7 +151,7 @@ async function describeLinks(
 
 /** Only adds, so it can't undo another invitation at the same moment */
 export async function addLinks(req: PayloadRequest, id: number, links: Links) {
-  const added = collectionsWithPages.filter(
+  const added = organisedCollections.filter(
     (collection) => links[collection].length,
   );
   if (!added.length) return;
@@ -197,7 +197,7 @@ async function addToActiveOrganiser(
   const organiser = docs[0];
   if (!isOrganiser(organiser)) return refuse(t.otherRole);
   if (!names.nl) return refuse(t.alreadyActive);
-  const isLinked = collectionsWithPages.every((collection) => {
+  const isLinked = organisedCollections.every((collection) => {
     const own = getOwnIds(organiser, collection);
     return links[collection].every((id) => own.includes(id));
   });

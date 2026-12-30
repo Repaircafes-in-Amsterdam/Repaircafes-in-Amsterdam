@@ -109,22 +109,30 @@ export const validateDrafts: CollectionBeforeValidateHook = async ({
           path: `${path}${field.name}.`,
           label,
         });
-      } else if (field.type === "array") {
-        const rowLabel = translate(field.labels?.singular, field.name, req);
+      } else if (field.type === "array" || field.type === "blocks") {
+        // Something else, like from the API, is refused by Payload itself
+        if (!isEmpty && !Array.isArray(value)) continue;
         const originalRows = (originalValue ?? []) as Values[];
         const rows = (value ?? []) as Values[];
         if (mustBeComplete && !rows.length) {
           const message = await validate(field, values);
           if (message !== true) addError(field, path, label, message);
         }
-        for (const [index, row] of rows.entries())
+        for (const [index, row] of rows.entries()) {
+          const type =
+            field.type === "array"
+              ? field
+              : field.blocks.find(({ slug }) => slug === row.blockType);
+          if (!type) continue;
+          const rowLabel = translate(type.labels?.singular, field.name, req);
           await check({
-            fields: field.flattenedFields,
+            fields: type.flattenedFields,
             values: row,
             original: originalRows.find(({ id }) => id && id === row.id),
             path: `${path}${field.name}.${index}.`,
             label: `${label}${rowLabel} ${index + 1} → `,
           });
+        }
       } else if (
         types.includes(field.type) &&
         !("virtual" in field && field.virtual)

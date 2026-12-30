@@ -94,22 +94,9 @@
       "description": "Kaart van alle Repair Cafés in Amsterdam"
     }
   },
-  "about": {
-    "title": "Over ons",
-    "contact": "Contact",
-    "email": "info@repaircafe.amsterdam",
+  "page": {
     "metadata": {
-      "title": "Over ons - Repair Cafes in Amsterdam",
-      "description": "Over Repair Cafés in Amsterdam"
-    }
-  },
-  "join-as-boardmember": {
-    "title": "Help Repair Cafés in Amsterdam verder groeien!",
-    "contact": "Contact",
-    "email": "info@repaircafe.amsterdam",
-    "metadata": {
-      "title": "Word bestuurslid - Repair Cafes in Amsterdam",
-      "description": "We zoeken een voorzitter, penningmeester en secretaris voor een nieuwe overkoepelende stichting voor Repair Cafés in Amsterdam"
+      "title": "{title} - Repair Cafes in Amsterdam"
     }
   },
   "cheatsheet": {
@@ -122,13 +109,6 @@
     "metadata": {
       "title": "Reparatie cheatsheet - Repair Cafes in Amsterdam",
       "description": "Download de reparatie cheatsheet met uitleg over de multimeter en elektrische basisbegrippen."
-    }
-  },
-  "repaircafes": {
-    "title": "Over Repair Cafés",
-    "metadata": {
-      "title": "Over Repair Cafés - Repair Cafes in Amsterdam",
-      "description": "Over Repair Cafés in het algemeen en vaak voorkomende vragen (FAQ)"
     }
   },
   "events": {
@@ -200,7 +180,7 @@
   },
   "preview": {
     "draft": "Je bekijkt de nieuwste versie van {name}. Bezoekers zien niet-gepubliceerde wijzigingen nog niet.",
-    "other": "Je bekijkt een voorbeeld. Op de pagina van een Repair Café of festival zie je de nieuwste versie, zolang je bent ingelogd.",
+    "other": "Je bekijkt een voorbeeld. Open een Repair Café, festival of pagina uit het CMS om de nieuwste versie te zien, zolang je bent ingelogd.",
     "stop": "Voorbeeld sluiten"
   }
 }

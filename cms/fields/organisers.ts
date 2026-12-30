@@ -5,10 +5,10 @@ import {
   managerOrOrganiserField,
   managerOrSelfField,
 } from "../access";
-import type { CollectionWithPages } from "../pagePaths";
+import type { OrganisedCollection } from "../pagePaths";
 
 const organises = (
-  name: CollectionWithPages,
+  name: OrganisedCollection,
   label: { nl: string; en: string },
 ): Field => ({
   name,
@@ -65,7 +65,7 @@ const withoutDoubles: FieldHook = ({ value }) => {
 };
 
 /** The other way around, for the page and the list of a Repair Café or festival. Not stored. */
-export const organisers = (on: CollectionWithPages): JoinField => ({
+export const organisers = (on: OrganisedCollection): JoinField => ({
   name: "organisers",
   type: "join",
   collection: "users",

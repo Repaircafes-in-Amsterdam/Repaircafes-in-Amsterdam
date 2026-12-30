@@ -1,6 +1,6 @@
 import type { BeforeListTableServerProps } from "payload";
 import { isManager, isOrganiser } from "../access";
-import type { CollectionWithPages } from "../pagePaths";
+import type { OrganisedCollection } from "../pagePaths";
 
 /** Above the tables of community managers: a link that filters on what's waiting for them. */
 export default async function WaitingForApproval({
@@ -12,7 +12,7 @@ export default async function WaitingForApproval({
   // The theme adds a delete button to every row, also for who can't delete. See components.css.
   if (isOrganiser(user)) return <span className="without-delete" hidden />;
   if (!isManager(user)) return null;
-  const collection = collectionConfig.slug as CollectionWithPages;
+  const collection = collectionConfig.slug as OrganisedCollection;
   const { totalDocs } = await payload.find({
     collection,
     depth: 0,

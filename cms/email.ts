@@ -1,6 +1,6 @@
 import type { PayloadRequest } from "payload";
 import { getOrigins } from "./environment";
-import type { CollectionWithPages } from "./pagePaths";
+import type { OrganisedCollection } from "./pagePaths";
 
 // Emails have all of it in Dutch first and then in English, since we don't know the language of who gets it:
 // Payload only keeps that in a cookie
@@ -12,7 +12,7 @@ const UNNAMED = { nl: "zonder naam", en: "without a name" };
 
 /** What emails call a Repair Café or festival, like "Repair Café Jeltje" */
 export function getTitle(
-  collection: CollectionWithPages,
+  collection: OrganisedCollection,
   name: string | null | undefined,
   language: Language,
 ): string {

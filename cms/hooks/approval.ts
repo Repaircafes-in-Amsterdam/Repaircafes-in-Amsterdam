@@ -13,7 +13,7 @@ import {
   MAX_MESSAGE_LENGTH,
 } from "../fields/approval";
 import { addLinks } from "../invite";
-import type { CollectionWithPages } from "../pagePaths";
+import type { OrganisedCollection } from "../pagePaths";
 
 type Requested = {
   action?: ApprovalAction;
@@ -186,7 +186,7 @@ const notify: CollectionAfterChangeHook = async ({
 
   await sendApprovalEmails(
     req,
-    collection.slug as CollectionWithPages,
+    collection.slug as OrganisedCollection,
     event,
     doc,
     message,
