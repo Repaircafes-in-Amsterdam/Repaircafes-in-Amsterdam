@@ -1,4 +1,5 @@
 import { default as default_7b7bb03e33162d99a1eb9e5f188dbfc8 } from '../../../cms/components/ApprovalNotice'
+import { LinkInput as LinkInput_ef5cc7b885fda9ee50ddd9db99858545 } from '../../../cms/components/FormattedInputs'
 import { default as default_9f6d41b0c46fa1e626ff5d88e92eeb7a } from '../../../cms/components/OrgPageLookup'
 import { default as default_e67d8ccabb71e90c23ccfab3c0a8231b } from '../../../cms/components/PublicEmailInput'
 import { TranslationError as TranslationError_1ad1a05798dad658e66b881fe1a0cb3a } from '../../../cms/components/Translations'
@@ -42,6 +43,7 @@ import { default as default_89a0bd1308c4d27c2e4643c39c594cfc } from '../../../cm
 /** @type import('payload').ImportMap */
 export const importMap = {
   "/cms/components/ApprovalNotice#default": default_7b7bb03e33162d99a1eb9e5f188dbfc8,
+  "/cms/components/FormattedInputs#LinkInput": LinkInput_ef5cc7b885fda9ee50ddd9db99858545,
   "/cms/components/OrgPageLookup#default": default_9f6d41b0c46fa1e626ff5d88e92eeb7a,
   "/cms/components/PublicEmailInput#default": default_e67d8ccabb71e90c23ccfab3c0a8231b,
   "/cms/components/Translations#TranslationError": TranslationError_1ad1a05798dad658e66b881fe1a0cb3a,

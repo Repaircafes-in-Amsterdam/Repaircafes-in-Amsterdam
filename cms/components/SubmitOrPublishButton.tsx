@@ -5,10 +5,12 @@ import {
   PublishButton,
   toast,
   useAuth,
+  useForm,
   useFormFields,
   useFormModified,
   useTranslation,
 } from "@payloadcms/ui";
+import { useEffect, useRef } from "react";
 import { isOrganiser } from "../access";
 import type { User } from "../payload-types";
 import { useSaveDraft } from "./useSaveDraft";
@@ -19,12 +21,39 @@ export default function SubmitOrPublishButton() {
   return isOrganiser(user) ? <SubmitButton /> : <PublishButton />;
 }
 
+/**
+ * For a draft Payload only shows what's wrong in a message that disappears. This also marks the fields and
+ * the tabs they're on, until they're right.
+ */
+function useShowErrors() {
+  const { dispatchFields, setSubmitted } = useForm();
+  const hasErrors = useFormFields(([fields]) =>
+    Object.values(fields).some(({ valid }) => valid === false),
+  );
+  const isRefused = useRef(false);
+
+  // The form checks itself in the background while typing. When it started that before submitting, the
+  // result can arrive later and clear the errors. A change makes it check again, and this field is one
+  // that isn't shown or saved.
+  useEffect(() => {
+    if (!isRefused.current || hasErrors) return;
+    isRefused.current = false;
+    dispatchFields({ type: "UPDATE", path: "approval", valid: false });
+  }, [dispatchFields, hasErrors]);
+
+  return () => {
+    setSubmitted(true);
+    isRefused.current = true;
+  };
+}
+
 function SubmitButton() {
   const { i18n } = useTranslation();
   const isModified = useFormModified();
   const approval = useFormFields(([fields]) => fields.approval?.value);
   const status = useFormFields(([fields]) => fields._status?.value);
   const saveDraft = useSaveDraft();
+  const showErrors = useShowErrors();
 
   const translate = (nl: string, en: string) =>
     i18n.language === "nl" ? nl : en;
@@ -42,6 +71,7 @@ function SubmitButton() {
       toast.success(
         translate("Ingediend ter goedkeuring", "Submitted for approval"),
       );
+    else showErrors();
   };
 
   return (

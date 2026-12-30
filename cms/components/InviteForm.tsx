@@ -5,6 +5,7 @@ import {
   Drawer,
   SelectInput,
   TextInput,
+  type TextInputProps,
   toast,
   useAuth,
   useConfig,
@@ -133,6 +134,14 @@ export default function InviteForm({
             label={translate("E-mailadres", "Email address")}
             required
             value={email}
+            // For the keyboard of phones. The input gets all of these, but the type only knows autoComplete.
+            htmlAttributes={
+              {
+                autoCapitalize: "none",
+                autoComplete: "off",
+                inputMode: "email",
+              } as TextInputProps["htmlAttributes"]
+            }
             onChange={(event: ChangeEvent<HTMLInputElement>) =>
               setEmail(event.target.value)
             }

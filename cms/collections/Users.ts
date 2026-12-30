@@ -15,6 +15,7 @@ import {
 import { organisesFields } from "../fields/organisers";
 import { userStatusFields } from "../fields/userStatus";
 import { acceptInvitation, inviteEndpoint } from "../invite";
+import { checkPassword, checkResetPassword } from "../password";
 import type { User } from "../payload-types";
 import { DEFAULT_ROLE, roles } from "../roles";
 
@@ -136,6 +137,8 @@ export const Users: CollectionConfig = {
     ...userStatusFields,
   ],
   hooks: {
+    beforeOperation: [checkResetPassword],
+    beforeValidate: [checkPassword],
     beforeChange: [makeFirstUserAdmin, onlyAssistantsHaveKeys],
     afterLogin: [acceptInvitation],
   },
