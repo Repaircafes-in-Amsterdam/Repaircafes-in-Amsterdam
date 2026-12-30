@@ -184,6 +184,22 @@ describe("reading", () => {
     expect(body.docs.map(({ id }: User) => id)).toEqual([assistant.id]);
     expect((await ask("GET", "/redirects")).status).toBe(403);
   });
+
+  it("doesn't see who organises something", async () => {
+    await payload.update({
+      collection: "users",
+      id: manager.id,
+      overrideAccess: true,
+      data: { cafes: [cafe.id] },
+    });
+    const { status, text } = await ask(
+      "GET",
+      `/cafes/${cafe.id}?draft=true&depth=2`,
+    );
+    expect(status).toBe(200);
+    expect(text).not.toContain("organisers");
+    expect(text).not.toContain("example.test");
+  });
 });
 
 describe("saving a draft", () => {

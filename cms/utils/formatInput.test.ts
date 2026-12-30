@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPostcode, formatTime } from "./formatInput";
+import { formatLink, formatPostcode, formatTime } from "./formatInput";
 
 describe("formatTime", () => {
   it.each([
@@ -39,5 +39,33 @@ describe("formatPostcode", () => {
   it("leaves anything else as it is", () => {
     expect(formatPostcode("1012")).toBe("1012");
     expect(formatPostcode(null)).toBe(null);
+  });
+});
+
+describe("formatLink", () => {
+  it.each([
+    ["naam.nl", "https://naam.nl"],
+    [" www.naam.nl ", "https://www.naam.nl"],
+    ["instagram.com/naam?a=b:c", "https://instagram.com/naam?a=b:c"],
+  ])("adds https:// to %s", (value, link) => {
+    expect(formatLink(value)).toBe(link);
+  });
+
+  it.each([
+    "https://naam.nl",
+    "http://naam.nl",
+    "info@naam.nl",
+    "mailto:info@naam.nl",
+    "javascript:a.b",
+    "@naam",
+    "naam",
+    "naam.nl en ander.nl",
+    "",
+  ])("leaves %s as it is", (value) => {
+    expect(formatLink(value)).toBe(value);
+  });
+
+  it("leaves an empty field as it is", () => {
+    expect(formatLink(null)).toBe(null);
   });
 });

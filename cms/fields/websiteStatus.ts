@@ -1,5 +1,5 @@
 import type { FieldHook, PayloadRequest, TextField } from "payload";
-import { isEditor, editorField } from "../access";
+import { editorOrOwnField } from "../access";
 import type { Cafe } from "../payload-types";
 import { formatDay, getToday, toDay } from "../utils/today";
 
@@ -56,8 +56,10 @@ async function findPublished(
   return docs;
 }
 
+const canRead = editorOrOwnField("cafes");
+
 const describe: FieldHook<Cafe> = async ({ data, findMany, req }) => {
-  if (!data?.id || !isEditor(req.user)) return undefined;
+  if (!data?.id || !(await canRead({ id: data.id, req }))) return undefined;
 
   // One query for a whole list
   let list: Promise<Published[]>;
@@ -82,10 +84,12 @@ export const websiteStatus: TextField = {
   type: "text",
   virtual: true,
   label: { nl: "Op de website", en: "On the website" },
-  access: { read: editorField },
+  access: { read: canRead },
   admin: {
     position: "sidebar",
     readOnly: true,
+    // There's nothing to tell while adding one
+    condition: (_, __, { operation }) => operation !== "create",
     disableListFilter: true,
     components: { Cell: "/cms/components/WebsiteStatusCell" },
   },

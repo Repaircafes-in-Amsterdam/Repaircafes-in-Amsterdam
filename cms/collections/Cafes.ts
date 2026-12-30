@@ -1,41 +1,49 @@
 import type { CollectionConfig, Field } from "payload";
 import {
-  editor,
+  editorOrOrganiser,
   editorField,
-  editorOrOnWebsite,
+  isEditor,
   manager,
   managerField,
+  notForOrganisers,
+  onlyOwnForOrganisers,
+  updateOwn,
+  readCafes,
 } from "../access";
+import { approvalComponents, approvalFields } from "../fields/approval";
 import { addressFields } from "../fields/address";
 import { button } from "../fields/button";
 import { coordinateFields } from "../fields/coordinates";
 import { localizedTextarea } from "../fields/localizedTextarea";
 import { activePeriodFields, openingTimesFields } from "../fields/openingTimes";
+import { organisers } from "../fields/organisers";
 import { slug } from "../fields/slug";
 import { facebook, instagram, orgPage, url } from "../fields/validators";
 import { translations } from "../fields/translations";
+import { webLink } from "../fields/webLink";
 import { websiteStatus } from "../fields/websiteStatus";
-import { draftsOnlyForAssistant } from "../hooks/draftsOnlyForAssistant";
+import { approvalHooks } from "../hooks/approval";
+import { draftsOnly } from "../hooks/draftsOnly";
+import { explainTakenName } from "../hooks/explainTakenName";
 import { revalidatePublishedHooks } from "../hooks/revalidate";
 import { slugRedirectHooks } from "../hooks/slugRedirects";
 import { validateDrafts } from "../hooks/validateDrafts";
 import { lookupEndpoints } from "../lookup/endpoints";
 import { openingTimesEndpoints } from "../openingTimesEndpoints";
 import { previewIn } from "../preview";
+import { changesEndpoint } from "../changesEndpoint";
+import { revertEndpoint } from "../revertEndpoint";
 
 const revalidate = revalidatePublishedHooks("cafes");
 
 const publicFields: Field[] = [
   // First, since it can fill in most of the others
-  {
+  webLink({
     name: "orgPage",
-    type: "text",
     label: { nl: "Pagina op repaircafe.org", en: "Repaircafe.org page" },
     validate: orgPage,
-    admin: {
-      placeholder: "https://www.repaircafe.org/cafe/repair-cafe-diemen",
-    },
-  },
+    placeholder: "https://www.repaircafe.org/cafe/repair-cafe-diemen",
+  }),
   button("OrgPageLookup"),
   {
     type: "row",
@@ -49,32 +57,29 @@ const publicFields: Field[] = [
           components: { Field: "/cms/components/PublicEmailInput" },
         },
       },
-      {
+      webLink({
         name: "website",
-        type: "text",
         label: "Website",
         validate: url,
-        admin: { placeholder: "https://repaircafejeltje.nl" },
-      },
+        placeholder: "https://repaircafejeltje.nl",
+      }),
     ],
   },
   {
     type: "row",
     fields: [
-      {
+      webLink({
         name: "instagram",
-        type: "text",
         label: "Instagram",
         validate: instagram,
-        admin: { placeholder: "https://www.instagram.com/voorbeeld" },
-      },
-      {
+        placeholder: "https://www.instagram.com/voorbeeld",
+      }),
+      webLink({
         name: "facebook",
-        type: "text",
         label: "Facebook",
         validate: facebook,
-        admin: { placeholder: "https://www.facebook.com/voorbeeld" },
-      },
+        placeholder: "https://www.facebook.com/voorbeeld",
+      }),
     ],
   },
   localizedTextarea({
@@ -182,34 +187,57 @@ export const Cafes: CollectionConfig = {
     plural: { nl: "Repair Cafés", en: "Repair Cafés" },
   },
   access: {
-    create: editor,
-    read: editorOrOnWebsite,
+    create: editorOrOrganiser,
+    read: readCafes,
     // Also holds old versions of the contact persons
     readVersions: manager,
-    update: editor,
+    update: updateOwn("cafes"),
     delete: manager,
   },
   admin: {
+    // It could put Dutch texts in the English version, and then nothing says a translation is missing
+    disableCopyToLocale: true,
     ...previewIn("cafes"),
     useAsTitle: "name",
-    defaultColumns: ["name", "district", "websiteStatus", "updatedAt"],
+    components: approvalComponents("cafes"),
+    defaultColumns: [
+      "name",
+      "district",
+      "websiteStatus",
+      "approval",
+      "organisers",
+      "updatedAt",
+    ],
     pagination: { defaultLimit: 100 },
+    baseFilter: onlyOwnForOrganisers("cafes"),
   },
   defaultSort: "name",
-  endpoints: [...lookupEndpoints, ...openingTimesEndpoints],
+  endpoints: [
+    ...lookupEndpoints,
+    ...openingTimesEndpoints,
+    changesEndpoint("cafes"),
+    revertEndpoint("cafes"),
+  ],
   versions: { drafts: true, maxPerDoc: 50 },
   hooks: {
-    beforeOperation: [draftsOnlyForAssistant],
+    beforeOperation: [draftsOnly, ...approvalHooks.beforeOperation],
     ...slugRedirectHooks,
     ...revalidate,
     beforeValidate: [validateDrafts],
+    afterError: [explainTakenName],
     beforeChange: [
+      ...approvalHooks.beforeChange,
       ...slugRedirectHooks.beforeChange,
       ...revalidate.beforeChange,
     ],
-    afterChange: [...slugRedirectHooks.afterChange, ...revalidate.afterChange],
+    afterChange: [
+      ...slugRedirectHooks.afterChange,
+      ...revalidate.afterChange,
+      ...approvalHooks.afterChange,
+    ],
   },
   fields: [
+    ...approvalFields("cafes"),
     {
       name: "name",
       type: "text",
@@ -234,19 +262,28 @@ export const Cafes: CollectionConfig = {
           label: { nl: "Openingstijden", en: "Opening times" },
           fields: openingTimesFields,
         },
-        { label: { nl: "Intern", en: "Internal" }, fields: internalFields },
+        {
+          label: { nl: "Intern", en: "Internal" },
+          // Only hides the tab, the access of the field is what keeps it private
+          admin: { condition: (_, __, { user }) => isEditor(user) },
+          fields: internalFields,
+        },
       ],
     },
-    translations,
+    translations("cafes"),
     websiteStatus,
+    organisers("cafes"),
     slug,
     {
       name: "verified",
       type: "checkbox",
       label: { nl: "Bevestigd", en: "Confirmed" },
       defaultValue: false,
+      // For organisers a community manager confirms it, when approving
+      access: { create: editorField, update: editorField },
       admin: {
         position: "sidebar",
+        condition: notForOrganisers,
         description: {
           nl: "Zonder vinkje staat op de website dat de informatie nog niet bevestigd is.",
           en: "When unchecked, the website says the information isn't confirmed yet.",

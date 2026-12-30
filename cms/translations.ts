@@ -8,6 +8,9 @@ export const dutchCorrections = {
       "Om in te loggen met een andere gebruiker, moet u eerst <0>uitloggen</0>.",
     loggedIn:
       "Om in te loggen met een andere gebruiker, moet u eerst <0>uitloggen</0>.",
+    // Also for choosing a password for the first time, after an invitation
+    passwordResetSuccessfully: "Wachtwoord ingesteld.",
+    resetPassword: "Wachtwoord instellen",
     youAreReceivingResetPassword:
       "U ontvangt dit omdat u (of iemand anders) een nieuw wachtwoord voor uw account heeft aangevraagd. Klik op de volgende link, of plak deze in uw browser, om een nieuw wachtwoord in te stellen:",
   },
@@ -57,5 +60,13 @@ export const dutchCorrections = {
     preview: "Voorbeeld in nieuw tabblad",
     unpublishedSuccessfully: "Publicatie succesvol ongedaan gemaakt.",
     unpublishIn: "Publicatie in {{locale}} ongedaan maken",
+  },
+};
+
+/** The same for English. */
+export const englishCorrections = {
+  authentication: {
+    passwordResetSuccessfully: "Password set.",
+    resetPassword: "Set password",
   },
 };
