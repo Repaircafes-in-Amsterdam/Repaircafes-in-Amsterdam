@@ -1,25 +1,92 @@
 @layer payload {
-  /* The invitation button and form, see cms/components/InviteUser.tsx */
+  /* The invitation button and form, see cms/components/InviteUser.tsx and InviteForm.tsx */
   .invite-user,
-  .invite-user__form {
+  .invite-form {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: calc(var(--base) * 0.6);
   }
-  .invite-user p {
+  .invite-user p,
+  .invite-form p {
     margin: 0;
   }
-  .invite-user__form {
+  .invite-form {
     gap: var(--base);
     max-width: 30rem;
   }
-  .invite-user__form .field-type {
+  .invite-form .field-type {
     width: 100%;
     margin: 0;
   }
-  .invite-user__form .invite-user__error {
+  .invite-form .invite-form__error {
     color: var(--theme-error-500);
+  }
+
+  /* Who organises a Repair Café or festival, see cms/components/Organisers.tsx */
+  .organisers {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--base) * 0.6);
+    margin-bottom: var(--base);
+  }
+  /* Without the gap around it */
+  .organisers [role="status"]:empty {
+    margin-bottom: calc(var(--base) * -0.6);
+  }
+  .organisers :is(h3, p, ul) {
+    margin: 0;
+  }
+  .organisers h3 {
+    font-size: 1rem;
+  }
+  .organisers ul {
+    display: grid;
+    gap: calc(var(--base) * 0.6);
+    padding: 0;
+    list-style: none;
+  }
+  .organisers li {
+    display: flex;
+    gap: 10px;
+  }
+  .organisers .pt-nav__user-info {
+    align-items: flex-start;
+  }
+  /* Contact details should be readable completely, so not cut off like in the account menu */
+  .organisers :is(.pt-nav__user-name, .pt-nav__user-email) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .organisers a {
+    text-decoration: none;
+  }
+  .organisers a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+  .organisers__warning {
+    color: var(--theme-error-500);
+  }
+
+  /* The overview on the start page, see cms/components/WithoutOrganiser.tsx */
+  .without-organiser :is(h2, p) {
+    margin: 0 0 calc(var(--base) * 0.4);
+  }
+  .without-organiser h2 {
+    font-size: 1.25rem;
+  }
+  .without-organiser summary {
+    padding-block: calc(var(--base) * 0.3);
+    cursor: pointer;
+  }
+  .without-organiser ul {
+    margin: 0 0 var(--base);
+    padding-inline-start: var(--base);
+    columns: 16rem;
+  }
+  .without-organiser li {
+    padding-block: 4px;
   }
 
   /* payload-theme already makes the statuses "active" and "expired" green and red */

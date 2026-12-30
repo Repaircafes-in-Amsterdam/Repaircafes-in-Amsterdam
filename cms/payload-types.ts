@@ -76,7 +76,14 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    cafes: {
+      organisers: 'users';
+    };
+    festivals: {
+      organisers: 'users';
+    };
+  };
   collectionsSelect: {
     cafes: CafesSelect<false> | CafesSelect<true>;
     festivals: FestivalsSelect<false> | FestivalsSelect<true>;
@@ -226,6 +233,11 @@ export interface Cafe {
     };
   };
   websiteStatus?: string | null;
+  organisers?: {
+    docs?: (number | User)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -246,6 +258,55 @@ export interface Cafe {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name: string;
+  /**
+   * Only visible to admins, community managers and fellow organisers.
+   */
+  phone?: string | null;
+  role: 'admin' | 'community-manager' | 'organiser' | 'assistant';
+  /**
+   * What this user organises
+   */
+  cafes?: (number | Cafe)[] | null;
+  /**
+   * What this user organises
+   */
+  festivals?: (number | Festival)[] | null;
+  /**
+   * Becomes active on the first login. When the invitation has expired, invite them again.
+   */
+  status?: ('active' | 'invited' | 'expired') | null;
+  invitedUntil?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -281,6 +342,11 @@ export interface Festival {
       [k: string]: string | null;
     };
   };
+  organisers?: {
+    docs?: (number | User)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -313,43 +379,6 @@ export interface Redirect {
       };
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name: string;
-  role: 'admin' | 'community-manager' | 'assistant';
-  /**
-   * Becomes active on the first login. When the invitation has expired, invite them again.
-   */
-  status?: ('active' | 'invited' | 'expired') | null;
-  invitedUntil?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  enableAPIKey?: boolean | null;
-  apiKey?: string | null;
-  apiKeyIndex?: string | null;
-  hasAPIKey?: boolean | null;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -497,6 +526,7 @@ export interface CafesSelect<T extends boolean = true> {
       };
   translations?: T;
   websiteStatus?: T;
+  organisers?: T;
   generateSlug?: T;
   slug?: T;
   verified?: T;
@@ -528,6 +558,7 @@ export interface FestivalsSelect<T extends boolean = true> {
   description?: T;
   link?: T;
   translations?: T;
+  organisers?: T;
   generateSlug?: T;
   slug?: T;
   updatedAt?: T;
@@ -550,7 +581,10 @@ export interface RedirectsSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  phone?: T;
   role?: T;
+  cafes?: T;
+  festivals?: T;
   status?: T;
   invitedUntil?: T;
   updatedAt?: T;

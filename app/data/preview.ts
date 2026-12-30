@@ -47,7 +47,8 @@ export const getPreview = cache(
         overrideAccess: false,
         user,
         // Managers can read these, but they don't belong on the website
-        select: { internal: false },
+        select: { internal: false, organisers: false },
+        joins: false,
         where,
       });
       return docs[0] as Docs[Collection] | undefined;

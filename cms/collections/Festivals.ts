@@ -1,7 +1,13 @@
 import type { CollectionConfig } from "payload";
-import { editor, editorOrPublished, manager } from "../access";
+import {
+  editor,
+  manager,
+  onlyOwnForOrganisers,
+  readFestivals,
+} from "../access";
 import { addressFields } from "../fields/address";
 import { localizedTextarea } from "../fields/localizedTextarea";
+import { organisers } from "../fields/organisers";
 import { slug } from "../fields/slug";
 import { timeFields } from "../fields/times";
 import { translations } from "../fields/translations";
@@ -22,7 +28,7 @@ export const Festivals: CollectionConfig = {
   },
   access: {
     create: editor,
-    read: editorOrPublished,
+    read: readFestivals,
     readVersions: manager,
     update: editor,
     delete: manager,
@@ -30,8 +36,16 @@ export const Festivals: CollectionConfig = {
   admin: {
     ...previewIn("festivals"),
     useAsTitle: "name",
-    defaultColumns: ["name", "location", "district", "_status", "updatedAt"],
+    defaultColumns: [
+      "name",
+      "location",
+      "district",
+      "_status",
+      "organisers",
+      "updatedAt",
+    ],
     pagination: { defaultLimit: 50 },
+    baseFilter: onlyOwnForOrganisers("festivals"),
   },
   versions: { drafts: true, maxPerDoc: 50 },
   hooks: {
@@ -115,6 +129,7 @@ export const Festivals: CollectionConfig = {
       admin: { placeholder: "https://www.voorbeeld.nl/festival" },
     },
     translations,
+    organisers("festivals"),
     slug,
   ],
 };
