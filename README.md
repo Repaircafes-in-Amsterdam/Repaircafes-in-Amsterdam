@@ -18,12 +18,12 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ### CMS (optional)
 
-We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcms.com/), step by step (see [#96](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/96)). The website gets its Repair Cafés and festivals from it. Without a database the website works too, with the made-up ones of `cms/sample-data`. That's also what the browser tests and preview deployments use, so you only need this to work on the CMS itself. It requires [Docker](https://docs.docker.com/get-started/get-docker/) for the database.
+We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcms.com/), step by step (see [#96](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/96)). The website gets its Repair Cafés, festivals and pages with only content (like [/about](https://repaircafe.amsterdam/about)) from it. Without a database the website works too, with the made-up Repair Cafés and festivals of `cms/sample-data` and the pages of `cms/pageContents`. That's also what the browser tests and preview deployments use, so you only need this to work on the CMS itself. It requires [Docker](https://docs.docker.com/get-started/get-docker/) for the database.
 
 1. Copy `DATABASE_URL` and `PAYLOAD_SECRET` from `.env.local.example` to `.env.local` and fill in the secret.
 2. Start the database with `npm run db:start` (and stop it with `npm run db:stop`, that keeps the data).
 3. Run `npm run dev`, open [http://localhost:3000/admin](http://localhost:3000/admin) and create the first user, who becomes an admin.
-4. Optionally fill it with the festivals of `data/data/festivals.json`, with `npm run import-festivals`. It skips the ones that already exist.
+4. Optionally fill it with the festivals of `data/data/festivals.json`, with `npm run import-festivals`, and with the pages of `cms/pageContents`, with `npm run import-pages`. They skip what already exists.
 
 For moving to the CMS there's also `npm run import-cafes`, which imports the Repair Cafés from the spreadsheet. That includes private contact details, so only use it for the real database or on your own computer, and never share that database.
 
@@ -36,6 +36,8 @@ When editing a Repair Café, a button looks up the postcode, district and coordi
 Drafts of Repair Cafés and festivals can be previewed on the website: next to the form with the eye button, or in a new tab with the button beside it. Both show the last saved draft, in the language that's being edited, and the one next to the form refreshes after saving. Only the Repair Café or festival whose page is open shows its draft, also on the map and in the agenda, everything else is what visitors see. A bar at the top of the website says so and has a button to stop. It uses the [Draft Mode](https://nextjs.org/docs/app/guides/draft-mode) of Next.js, but that alone doesn't show any drafts: they're only for users who can read them in the CMS. Previews don't count as visits in PostHog. See `app/data/preview.ts` and `cms/preview.ts`.
 
 Texts that differ per language can only be published in both languages, or empty in both. Below a text without a translation there's a link to the same field in the other language, which saves a draft first. The sidebar has a link to the whole document in the other language. See `cms/fields/translations.ts`.
+
+The pages under "Pagina's" are made of blocks: texts, videos, frequently asked questions and contact details. Both languages have the same blocks, only the texts in them are translated, so moving a block moves it in both. A link in a text to something on our own website is best chosen from the list, then it follows the language of the visitor and a new slug. A new page doesn't get into the menu by itself, that's still in the code. Only admins can delete a page or change its slug, and a page can't get a slug the website already uses (see `RESERVED_SLUGS` in `cms/pagePaths.ts`, which a test compares with the folders in `app/[locale]`). To add a kind of block: define it in `cms/blocks`, give it an icon in `cms/theme.ts`, show it in `app/components/PageContent.tsx` and add a migration. The pages in `cms/pageContents` are how they were when they moved to the CMS, changing those doesn't change the website.
 
 The live website runs on Vercel, with a database at [Neon](https://neon.com/) (free plan, Frankfurt). Set these environment variables in Vercel, for Production only:
 

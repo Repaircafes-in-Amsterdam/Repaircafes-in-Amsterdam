@@ -19,8 +19,18 @@ export const theme = payloadTheme({
     icons: {
       cafes: "wrench",
       festivals: "calendar-days",
+      pages: "file-text",
       redirects: "signpost",
       users: "users",
+    },
+  },
+  // The parts of a page, see cms/blocks
+  blocks: {
+    icons: {
+      text: "text",
+      video: "square-play",
+      faq: "circle-question-mark",
+      contact: "mail",
     },
   },
 });

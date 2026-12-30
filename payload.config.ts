@@ -7,6 +7,7 @@ import { attachDatabasePool } from "@vercel/functions";
 import { buildConfig } from "payload";
 import { Cafes } from "./cms/collections/Cafes";
 import { Festivals } from "./cms/collections/Festivals";
+import { Pages } from "./cms/collections/Pages";
 import { Redirects } from "./cms/collections/Redirects";
 import { Users } from "./cms/collections/Users";
 import { consoleEmail } from "./cms/consoleEmail";
@@ -32,7 +33,7 @@ export default buildConfig({
       icons: [{ rel: "icon", type: "image/svg+xml", url: "/icon.svg" }],
     },
   },
-  collections: [Cafes, Festivals, Redirects, Users].map((collection) => ({
+  collections: [Cafes, Festivals, Pages, Redirects, Users].map((collection) => ({
     ...collection,
     // Hides the API tab of documents, nobody needs it
     admin: { ...collection.admin, hideAPIURL: true },

@@ -3,7 +3,7 @@ import { draftMode, headers } from "next/headers";
 import type { Where } from "payload";
 import { cache } from "react";
 import { PATH_HEADER } from "@/app/constants";
-import { type CollectionWithPages, parsePagePath } from "@/cms/pagePaths";
+import { type PreviewedCollection, parsePagePath } from "@/cms/pagePaths";
 import type { Cafe, Config, Festival } from "@/cms/payload-types";
 import { getCms, getCmsLocale, hasDatabase } from "./database";
 
@@ -25,7 +25,7 @@ const getUser = cache(async () => {
  * for visitors, and for users who can't read this draft.
  */
 export const getPreview = cache(
-  async <Collection extends CollectionWithPages>(
+  async <Collection extends PreviewedCollection>(
     collection: Collection,
     locale: Config["locale"],
   ): Promise<Docs[Collection] | undefined> => {
@@ -38,7 +38,7 @@ export const getPreview = cache(
     const cms = await getCms();
     const find = async (draft: boolean, where: Where) => {
       const { docs } = await cms.find({
-        collection: collection as CollectionWithPages,
+        collection: collection as PreviewedCollection,
         depth: 0,
         draft,
         limit: 1,

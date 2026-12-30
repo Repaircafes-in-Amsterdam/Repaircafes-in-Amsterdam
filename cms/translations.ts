@@ -19,6 +19,13 @@ export const dutchCorrections = {
     // Was "Relatie Relatie"
     editRelationship: "Relatie bewerken",
     linkedTo: "Gekoppeld aan <0>{{label}}</0>",
+    // A link in a text. These were about a "koppeling" and an "aangepaste tekst-URL".
+    linkType: "Soort link",
+    customURL: "Zelf invullen",
+    internalLink: "Iets op onze website",
+    chooseBetweenCustomTextOrDocument:
+      "Een link naar iets op onze website volgt vanzelf de taal van de bezoeker, en een nieuwe slug.",
+    enterURL: "Link",
   },
   general: {
     createNewLabel: "{{label}} toevoegen",

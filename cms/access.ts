@@ -19,7 +19,7 @@ export const manager: Access = ({ req: { user } }) => isManager(user);
 export const isAssistant = (user: MaybeUser): boolean =>
   user?.role === "assistant";
 
-// Everyone who can edit the Repair Cafés and festivals
+// Everyone who can edit the Repair Cafés, festivals and pages
 export const isEditor = (user: MaybeUser): boolean =>
   isManager(user) || isAssistant(user);
 

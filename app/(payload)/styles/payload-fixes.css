@@ -129,4 +129,15 @@
   .live-preview-window .iframe-loader__iframe {
     outline: 1px solid var(--theme-border-color);
   }
+
+  /* The editor of a text has another font than the rest of the admin and the website, and headings that
+   * are larger than the title of a section. The same goes for comparing versions. */
+  .rich-text-lexical .editor-container,
+  .lexical-diff .field-diff-content .html-diff {
+    font-family: inherit;
+    letter-spacing: inherit;
+  }
+  .LexicalEditorTheme__h3 {
+    font-size: 18px;
+  }
 }

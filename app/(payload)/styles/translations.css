@@ -42,4 +42,38 @@
     margin: 0;
     white-space: pre-wrap;
   }
+  .translation-source :is(p, h3, ul, ol) + :is(p, h3, ul, ol) {
+    margin-top: calc(var(--base) * 0.4);
+  }
+  .translation-source :is(h3, ul, ol) {
+    margin: 0;
+  }
+  .translation-source h3 {
+    font-size: inherit;
+  }
+  /* Looks like it does in the editor */
+  .translation-source__inline-block,
+  .translation-missing {
+    padding: 1px 6px;
+    background: var(--theme-elevation-100);
+    font-size: 0.9em;
+  }
+
+  /* In the header of a block, also when that's closed */
+  .translation-missing {
+    flex-shrink: 0;
+    background: var(--theme-warning-100);
+    color: var(--theme-warning-800);
+  }
+  .row-label-with-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .row-label-with-notice__summary {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

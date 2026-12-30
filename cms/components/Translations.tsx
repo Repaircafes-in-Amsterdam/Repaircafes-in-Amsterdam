@@ -13,17 +13,25 @@ import {
   useRouteTransition,
   useTabsField,
   useTranslation,
+  useWatchForm,
 } from "@payloadcms/ui";
+import {
+  type JSXConvertersFunction,
+  RichText,
+} from "@payloadcms/richtext-lexical/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { TextsByLocale } from "../fields/translations";
 import { focusInput } from "../utils/focusInput";
 import {
   findLocalizedFields,
+  getByPath,
   getInputId,
   isFilledIn,
   type LocalizedField,
+  toIdPath,
 } from "../utils/localizedFields";
+import { isRichText } from "../utils/richText";
 
 const TEXTS = {
   nl: {
@@ -34,6 +42,8 @@ const TEXTS = {
     },
     add: { nl: "Nederlands invullen", en: "Engels invullen" },
     change: { nl: "Nederlands aanpassen", en: "Engels aanpassen" },
+    incomplete: { nl: "Nederlands ontbreekt", en: "Engels ontbreekt" },
+    cafeCount: "Aantal Repair Cafés",
     editVersion: {
       nl: "Bewerk de Nederlandse versie",
       en: "Bewerk de Engelse versie",
@@ -47,6 +57,8 @@ const TEXTS = {
     },
     add: { nl: "Add Dutch", en: "Add English" },
     change: { nl: "Change Dutch", en: "Change English" },
+    incomplete: { nl: "Dutch is missing", en: "English is missing" },
+    cafeCount: "Number of Repair Cafés",
     editVersion: {
       nl: "Edit the Dutch version",
       en: "Edit the English version",
@@ -72,26 +84,38 @@ function useTexts() {
   return TEXTS[i18n.language === "nl" ? "nl" : "en"];
 }
 
-/** Compares what's filled in now, also when it isn't saved yet, with the saved text in the other language. */
-function useTranslations(path: string) {
-  const { locale, other } = useLocales();
-  const { showError, value } = useField<string>({ path });
-  const saved = useFormFields(
-    ([fields]) =>
-      (fields.translations?.value as TextsByLocale | undefined)?.[path],
-  );
+/** The language without a text, unless there's none in both. */
+function getMissing(
+  value: unknown,
+  saved: TextsByLocale[string] | undefined,
+  { locale, other }: ReturnType<typeof useLocales>,
+) {
   const isHere = isFilledIn(value);
   const isThere = isFilledIn(saved?.[other]);
+  return isHere === isThere ? undefined : isHere ? other : locale;
+}
+
+/** Compares what's filled in now, also when it isn't saved yet, with the saved text in the other language. */
+function useTranslations(path: string) {
+  const locales = useLocales();
+  const { locale, other } = locales;
+  const { showError, value } = useField<unknown>({ path });
+  const saved = useFormFields(
+    ([fields]) =>
+      (fields.translations?.value as TextsByLocale | undefined)?.[
+        toIdPath(path, (rowPath) => fields[`${rowPath}.id`]?.value)
+      ],
+  );
   return {
     locale,
     other,
     showError,
-    /** The language without a text, unless there's none in both */
-    missing: isHere === isThere ? undefined : isHere ? other : locale,
+    missing: getMissing(value, saved, locales),
     // Stays while translating, until that's saved
     source:
-      isThere && !(isHere && isFilledIn(saved?.[locale]))
-        ? String(saved?.[other])
+      isFilledIn(saved?.[other]) &&
+      !(isFilledIn(value) && isFilledIn(saved?.[locale]))
+        ? saved?.[other]
         : undefined,
   } as const;
 }
@@ -159,13 +183,79 @@ export function TranslationNotice({ path }: { path: string }) {
       {source && (
         <div className="translation-source">
           <strong>{texts.language[other]}</strong>
-          <p lang={other}>{source}</p>
+          <Source lang={other} value={source} />
           <button type="button" onClick={openOther}>
             {texts.change[other]}
           </button>
         </div>
       )}
     </>
+  );
+}
+
+/** The text in the other language. With its formatting and links, so it's clear which words need those. */
+function Source({ lang, value }: { lang: string; value: unknown }) {
+  const { config } = useConfig();
+  const texts = useTexts();
+  if (!isRichText(value)) return <p lang={lang}>{String(value)}</p>;
+
+  const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
+    ...defaultConverters,
+    link: ({ node, nodesToJSX }) => {
+      const { doc, url } = node.fields;
+      const id = typeof doc?.value === "object" ? doc.value.id : doc?.value;
+      const href = doc
+        ? `${config.routes.admin}/collections/${doc.relationTo}/${id}`
+        : url;
+      return (
+        <a href={href} target="_blank" rel="noopener">
+          {nodesToJSX({ nodes: node.children })}
+        </a>
+      );
+    },
+    inlineBlocks: {
+      cafeCount: () => (
+        <span className="translation-source__inline-block">
+          {texts.cafeCount}
+        </span>
+      ),
+    },
+  });
+  return (
+    <div lang={lang}>
+      <RichText data={value} converters={converters} disableContainer />
+    </div>
+  );
+}
+
+/**
+ * In the header of a block or a row in a list, since what's below it can be closed: whether there's a text
+ * in it without a translation.
+ */
+export function MissingTranslation({ path }: { path: string }) {
+  const { getEntityConfig } = useConfig();
+  const { collectionSlug } = useDocumentInfo();
+  const { getData } = useWatchForm();
+  const locales = useLocales();
+  const texts = useTexts();
+  const collection = collectionSlug && getEntityConfig({ collectionSlug });
+  if (!collection) return null;
+
+  const data = getData();
+  const translations = data.translations as TextsByLocale | undefined;
+  const missing = findLocalizedFields(collection.fields, data)
+    .filter((text) => text.path.startsWith(`${path}.`))
+    .map((text) =>
+      getMissing(
+        getByPath(data, text.path),
+        translations?.[text.idPath],
+        locales,
+      ),
+    )
+    .find(Boolean);
+  if (!missing) return null;
+  return (
+    <span className="translation-missing">{texts.incomplete[missing]}</span>
   );
 }
 
@@ -221,6 +311,7 @@ export function TranslationLink() {
 function TranslationFocus() {
   const { getEntityConfig } = useConfig();
   const { collectionSlug, id } = useDocumentInfo();
+  const { getData } = useForm();
   const router = useRouter();
   const { startRouteTransition } = useRouteTransition();
   const collection = collectionSlug && getEntityConfig({ collectionSlug });
@@ -243,7 +334,9 @@ function TranslationFocus() {
       return;
     }
     const { hash, pathname, search } = window.location;
-    const linked = localizedFields.find(
+    if (!hash || !collection) return;
+    // With the data, for the ones within lists and blocks
+    const linked = findLocalizedFields(collection.fields, getData()).find(
       ({ path }) => hash === `#${getInputId(path)}`,
     );
     if (!linked) return;
@@ -266,8 +359,8 @@ function TranslationFocus() {
     const start = performance.now();
     let frame: number;
     const focus = () => {
-      if (focusInput(getInputId(path))) destination.current = undefined;
-      else if (performance.now() - start < 5000)
+      if (focusInput(path)) destination.current = undefined;
+      else if (performance.now() - start < 10_000)
         frame = requestAnimationFrame(focus);
     };
     focus();

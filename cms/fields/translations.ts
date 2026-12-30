@@ -20,8 +20,11 @@ import {
 
 type Texts = Record<string, unknown> | undefined;
 
-/** The saved texts in all languages, by the path of their field. */
-export type TextsByLocale = Record<string, Record<string, string | null>>;
+/**
+ * The saved texts in all languages, by the path of their field. For a text within a list or block that's the
+ * one with ids, since its position in the form can be another one than what's saved.
+ */
+export type TextsByLocale = Record<string, Record<string, unknown>>;
 
 const MISSING: Record<string, { nl: string; en: string }> = {
   nl: {
@@ -84,14 +87,14 @@ const requireTranslations: FieldHook = async ({
       : undefined;
 
   const { language } = req.i18n;
-  const errors = findLocalizedFields(collection.fields).flatMap(
-    ({ field, path }): ValidationFieldError[] => {
+  const errors = findLocalizedFields(collection.fields, data).flatMap(
+    ({ field, path, idPath, rows }): ValidationFieldError[] => {
       const value = getByPath(data, path);
       const texts: Texts =
         req.locale === "all"
           ? (value as Texts)
           : {
-              ...(getByPath(saved, path) as Texts),
+              ...(getByPath(saved, idPath) as Texts),
               [req.locale ?? "nl"]: value,
             };
       const missing = getMissingLocales(getLocales(req), (locale) =>
@@ -101,9 +104,16 @@ const requireTranslations: FieldHook = async ({
         "label" in field && field.label
           ? getTranslation(field.label as LabelFunction | StaticLabel, req.i18n)
           : field.name;
+      // Like "Veelgestelde vragen 4 → Vraag 2 → "
+      const position = rows
+        .map(
+          ({ label, index }) =>
+            `${label ? getTranslation(label, req.i18n) : ""} ${index + 1} → `,
+        )
+        .join("");
       return missing.map((locale) => {
         const message = MISSING[locale][language === "nl" ? "nl" : "en"];
-        return { label: `${label} → ${message}`, message, path };
+        return { label: `${position}${label} → ${message}`, message, path };
       });
     },
   );
@@ -125,8 +135,8 @@ const findTexts: FieldHook = async ({
 
   const saved = await findWithLocales(collection, data.id, req);
   return Object.fromEntries(
-    findLocalizedFields(collection.fields).map(({ path }) => [
-      path,
+    findLocalizedFields(collection.fields, saved).map(({ path, idPath }) => [
+      idPath,
       (getByPath(saved, path) ?? {}) as TextsByLocale[string],
     ]),
   );
@@ -134,7 +144,7 @@ const findTexts: FieldHook = async ({
 
 /**
  * Requires translations when publishing, and has the texts in all languages for the notices of
- * localizedTextarea. Not stored. The form shows a link to the other language instead.
+ * localizedTextarea and the like. Not stored. The form shows a link to the other language instead.
  */
 export const translations: JSONField = {
   name: "translations",
@@ -145,7 +155,8 @@ export const translations: JSONField = {
       type: "object",
       additionalProperties: {
         type: "object",
-        additionalProperties: { type: ["string", "null"] },
+        // A string, or the value of a rich text
+        additionalProperties: true,
       },
     }),
   ],
