@@ -201,10 +201,21 @@
     }
   }
 
+  /* Without access to the versions only the page itself is left, so there's nothing to choose */
+  .doc-tabs:not(:has(.doc-tab ~ .doc-tab)) {
+    display: none;
+  }
+
   /* Room for a finger */
   @media (pointer: coarse) {
     .btn--size-small:not(.lock-button) {
       min-height: 36px;
+    }
+    /* Browsers only center the text of real buttons */
+    a.btn--size-small {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .array-field__header-actions .popup-button,
     .blocks-field__header-actions .popup-button {
