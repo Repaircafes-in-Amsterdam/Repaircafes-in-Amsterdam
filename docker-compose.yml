@@ -1,6 +1,9 @@
 # The database for local development: `npm run db:start`.
 # Not used for the live website, which runs on Vercel with a database at Neon.
 
+# Not the name of the folder, so all worktrees share one database server and its data.
+name: repaircafes-in-amsterdam
+
 services:
   postgres:
     image: postgres:18-alpine

@@ -16,6 +16,49 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+### Demo of the CMS
+
+To try or work on the CMS, without any settings or real data (requires [Docker](https://docs.docker.com/get-started/get-docker/)):
+
+```bash
+npm install
+npm run demo
+```
+
+This starts a database, fills it with made-up Repair Cafés and festivals, and starts the website like `npm run dev` does. It shows the addresses when it's ready. The first one is [http://localhost:3200](http://localhost:3200), or the next free port. Everyone has the password `demo`:
+
+| Account                  | Role                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `admin@example.test`     | Admin                                                                                                   |
+| `manager@example.test`   | Community manager                                                                                       |
+| `organiser@example.test` | Organiser of four Repair Cafés and two festivals: published, draft and with unpublished changes         |
+| `fellow@example.test`    | Organiser, shares the Repair Café Bibliotheek Fictie with the one above                                 |
+| `other@example.test`     | Organiser of only Buurthuis De Schets                                                                   |
+| `invited@example.test`   | Invited as an organiser. Has no password yet, the terminal shows the link to choose one. It works once. |
+| `assistant@example.test` | [Assistant](docs/cms-assistant.md), only for the API, with the key `demo-assistant-key`                 |
+
+Logins on `localhost` are shared between all ports, so a new login replaces the previous one. That's why the terminal shows a separate address for every account, like `http://admin-3200.localhost:3200/admin`. If your browser doesn't open those, use a private window per account.
+
+- Your changes are kept. `npm run demo -- --reset` starts over with new data. Do that too after switching to a branch with other fields, or when the festivals are in the past.
+- Emails are never sent, they're shown in the terminal.
+- `.env.local` isn't needed. The demo doesn't use its database, email or analytics settings, so it can't touch real data.
+- Only your own computer can open it.
+- If it stops with "Too many open files" on Linux, other programs use up the file watchers. Raise the limit with `sudo sysctl fs.inotify.max_user_instances=1024`.
+
+To review a branch without disturbing your own work, use a [worktree](https://git-scm.com/docs/git-worktree). Each one has its own demo database and port, so several can run at the same time:
+
+```bash
+git fetch
+git worktree add ../review-something origin/some-branch
+cd ../review-something
+npm install
+npm run demo
+```
+
+Remove it with `git worktree remove ../review-something`, the next `npm run demo` anywhere removes its database. They all share one database server, so `npm run db:stop` stops it for all of them.
+
+To change the example data see `cms/demo` and `scripts/demo/accounts.mjs`. The Repair Cafés and festivals themselves come from `cms/sample-data`.
+
 ### CMS (optional)
 
 We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcms.com/), step by step (see [#96](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/96)). The website gets its Repair Cafés and festivals from it. Without a database the website works too, with the made-up ones of `cms/sample-data`. That's also what the browser tests and preview deployments use, so you only need this to work on the CMS itself. It requires [Docker](https://docs.docker.com/get-started/get-docker/) for the database.
@@ -189,6 +232,7 @@ The Repair Café data is also available as a read-only API, if you'd like to bui
 ## Other scripts
 
 - `dev` Start in development mode.
+- `demo` Start in development mode with made-up data and accounts, see [Demo of the CMS](#demo-of-the-cms).
 - `build` Build for production usage.
 - `build:analyze` Build for production usage and analyze the bundle.
 - `start` Start a Next.js production server, using build code.
