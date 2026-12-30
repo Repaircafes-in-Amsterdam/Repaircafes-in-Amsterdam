@@ -57,3 +57,11 @@ export function getDemoEnv(env, database) {
     NEXT_DIST_DIR: ".next-demo",
   };
 }
+
+/** Where others on the network can find this computer. Without the networks of Docker and virtual machines. */
+export const getNetworkAddresses = (interfaces) =>
+  Object.entries(interfaces)
+    .filter(([name]) => !/^(br-|docker|veth|virbr)/.test(name))
+    .flatMap(([, addresses]) => addresses)
+    .filter(({ family, internal }) => family === "IPv4" && !internal)
+    .map(({ address }) => address);

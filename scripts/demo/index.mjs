@@ -5,13 +5,20 @@
 //   npm run demo
 //   npm run demo -- --reset        starts over with new data
 //   npm run demo -- --port 3300    instead of the first free one from 3200
+//   npm run demo -- --host         also for others on the network, like your phone
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { createServer } from "node:net";
+import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { accounts, INVITATION_TOKEN, PASSWORD } from "./accounts.mjs";
-import { getDatabaseName, getDemoEnv, isDemoDatabaseName } from "./utils.mjs";
+import {
+  getDatabaseName,
+  getDemoEnv,
+  getNetworkAddresses,
+  isDemoDatabaseName,
+} from "./utils.mjs";
 
 const FIRST_PORT = 3200;
 const USER = "repaircafes";
@@ -107,7 +114,7 @@ async function findPort() {
   return port;
 }
 
-function showAccounts(port) {
+function showAccounts(port, addresses) {
   console.log(`
 The demo, with only made-up data:
 
@@ -124,6 +131,14 @@ Every account has its own address, so you can be logged in to several at once:
         `    http://${id}-${port}.localhost:${port}/admin${invited ? `/reset/${INVITATION_TOKEN}` : ""}`,
       );
   }
+  if (addresses.length) {
+    console.log("\nOn your phone, or anything else on this network:\n");
+    for (const address of addresses)
+      console.log(`  http://${address}:${port}/admin`);
+    console.log(`
+For the invited account add /reset/${INVITATION_TOKEN} to it.
+Everyone on this network can open it now, and the password isn't secret.`);
+  }
   console.log(`
 Emails aren't sent, they're shown here. Start over with: npm run demo -- --reset
 `);
@@ -131,7 +146,11 @@ Emails aren't sent, they're shown here. Start over with: npm run demo -- --reset
 
 try {
   const { values } = parseArgs({
-    options: { reset: { type: "boolean" }, port: { type: "string" } },
+    options: {
+      reset: { type: "boolean" },
+      port: { type: "string" },
+      host: { type: "boolean" },
+    },
   });
   // Node.js also finds the packages of a folder above this one, which can be other versions
   if (!fs.existsSync("node_modules/payload"))
@@ -140,16 +159,22 @@ try {
   const env = prepareDatabase(process.cwd(), values.reset);
   const port = values.port ?? (await findPort());
   run("npm", ["run", "predev"], { env });
-  showAccounts(port);
+  const addresses = values.host ? getNetworkAddresses(networkInterfaces()) : [];
+  if (values.host && !addresses.length)
+    throw new Error("This computer isn't connected to a network");
+  showAccounts(port, addresses);
 
   const server = spawn(
     process.execPath,
     [
       ...["node_modules/next/dist/bin/next", "dev", "--port", String(port)],
-      // Everyone knows the passwords, so not for others on the network
-      ...["--hostname", "localhost"],
+      // Everyone knows the passwords, so only for others on the network when asked
+      ...(values.host ? [] : ["--hostname", "localhost"]),
     ],
-    { env, stdio: "inherit" },
+    {
+      env: { ...env, DEMO_ADDRESSES: addresses.join() },
+      stdio: "inherit",
+    },
   );
   // The terminal already sends Ctrl+C to both
   process.on("SIGINT", () => {});

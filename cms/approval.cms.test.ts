@@ -532,10 +532,17 @@ describe("sending back", () => {
     expect(getRecipients()).toEqual(["fellow", "organiser"]);
     const [email] = getSent();
     expect(email.replyTo).toBe("manager@example.test");
-    // In both languages, but the message only once
-    expect(email.text).toContain("nog niet goedgekeurd");
-    expect(email.text).toContain("didn't approve the changes to");
-    expect(email.text.split(MESSAGE)).toHaveLength(2);
+    // First all of it in Dutch, then in English
+    const parts = email.text.split("\n\n---\n\n");
+    expect(parts).toEqual([
+      expect.stringMatching(
+        /^Hallo [^]*nog niet goedgekeurd[^]*Heb je een vraag/,
+      ),
+      expect.stringMatching(
+        /^Hi [^]*didn't approve the changes to[^]*Do you have/,
+      ),
+    ]);
+    for (const part of parts) expect(part).toContain(MESSAGE);
     expect(email.html).toContain("missing.<br>Can you add &lt;those&gt;?");
   });
 

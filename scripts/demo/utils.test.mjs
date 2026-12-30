@@ -7,6 +7,7 @@ import { afterEach, expect, it } from "vitest";
 import {
   getDatabaseName,
   getDemoEnv,
+  getNetworkAddresses,
   isDemoDatabase,
   isDemoDatabaseName,
 } from "./utils.mjs";
@@ -83,4 +84,20 @@ it("isn't changed by .env.local", () => {
   } finally {
     fs.rmSync(folder, { recursive: true });
   }
+});
+
+it("finds the addresses for a phone on the same network", () => {
+  const ipv4 = (address, internal = false) => ({
+    address,
+    family: "IPv4",
+    internal,
+  });
+  expect(
+    getNetworkAddresses({
+      lo: [ipv4("127.0.0.1", true)],
+      wlan0: [ipv4("192.168.1.5"), { address: "fe80::1", family: "IPv6" }],
+      "br-d9237709501d": [ipv4("172.18.0.1")],
+      docker0: [ipv4("172.17.0.1")],
+    }),
+  ).toEqual(["192.168.1.5"]);
 });

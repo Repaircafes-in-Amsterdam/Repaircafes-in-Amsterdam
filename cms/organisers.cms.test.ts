@@ -362,8 +362,17 @@ describe("inviting", () => {
       status: "invited",
     });
     const { text } = sendEmail.mock.lastCall![0];
-    expect(text).toContain("as organiser of Repair Café Own and Festival.");
-    expect(text).toContain("Fellow organisers");
+    // First all of it in Dutch, then in English. Whoever invites them uses English here.
+    const parts = text.split("\n\n---\n\n");
+    expect(parts).toEqual([
+      expect.stringMatching(
+        /^Hallo [^]*als organisator van Repair Café Own en Festival\.[^]*Mede-organisatoren/,
+      ),
+      expect.stringMatching(
+        /^Hi [^]*as organiser of Repair Café Own and Festival\.[^]*Fellow organisers/,
+      ),
+    ]);
+    for (const part of parts) expect(part).toContain("/reset/");
   });
 
   it("works without a café or festival, but not for organisers", async () => {

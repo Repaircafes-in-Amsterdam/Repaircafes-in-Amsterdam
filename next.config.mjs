@@ -14,6 +14,10 @@ const nextConfig = {
   // The browser tests and the Lighthouse script build into their own folder
   // (see playwright.config.ts and scripts/lighthouse.mjs).
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Next.js otherwise refuses other devices in development, see `npm run demo -- --host`
+  allowedDevOrigins: process.env.DEMO_ADDRESSES
+    ? process.env.DEMO_ADDRESSES.split(",")
+    : [],
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   images: {
     // AVIF first (smallest), WebP as fallback; browsers without either get the original

@@ -42,7 +42,7 @@ Logins on `localhost` are shared between all ports, so a new login replaces the 
 - Your changes are kept. `npm run demo -- --reset` starts over with new data. Do that too after switching to a branch with other fields, or when the festivals are in the past.
 - Emails are never sent, they're shown in the terminal.
 - `.env.local` isn't needed. The demo doesn't use its database, email or analytics settings, so it can't touch real data.
-- Only your own computer can open it.
+- Only your own computer can open it. To try it on your phone, use `npm run demo -- --host`: the terminal then also shows an address for others on the same network. If it doesn't load, a firewall may be blocking it.
 - If it stops with "Too many open files" on Linux, other programs use up the file watchers. Raise the limit with `sudo sysctl fs.inotify.max_user_instances=1024`.
 
 To review a branch without disturbing your own work, use a [worktree](https://git-scm.com/docs/git-worktree). Each one has its own demo database and port, so several can run at the same time:
