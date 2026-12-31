@@ -23,6 +23,7 @@ export const RESERVED_SLUGS = [
   "api",
   "cafe",
   "cheatsheet",
+  "d",
   "events",
   "festival",
   "map",

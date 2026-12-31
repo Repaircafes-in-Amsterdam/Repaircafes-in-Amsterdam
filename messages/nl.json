@@ -58,6 +58,10 @@
     "moreInfo": "Meer informatie",
     "contact": "Contact",
     "links": "Links",
+    "donate": {
+      "title": "Doneren",
+      "link": "Doneer aan {name}"
+    },
     "social": "Sociaal",
     "read-more-about-repair-cafes": "Lees meer over Repair Cafés",
     "jsonLd": {

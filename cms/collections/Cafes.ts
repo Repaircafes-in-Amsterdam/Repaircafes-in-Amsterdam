@@ -22,6 +22,7 @@ import { facebook, instagram, orgPage, url } from "../fields/validators";
 import { translations } from "../fields/translations";
 import { webLink } from "../fields/webLink";
 import { websiteStatus } from "../fields/websiteStatus";
+import { removeDonation } from "../hooks/donations";
 import { approvalHooks } from "../hooks/approval";
 import { draftsOnly } from "../hooks/draftsOnly";
 import { explainTakenName } from "../hooks/explainTakenName";
@@ -223,6 +224,7 @@ export const Cafes: CollectionConfig = {
     beforeOperation: [draftsOnly, ...approvalHooks.beforeOperation],
     ...slugRedirectHooks,
     ...revalidate,
+    beforeDelete: [...slugRedirectHooks.beforeDelete, removeDonation],
     beforeValidate: [validateDrafts],
     afterError: [explainTakenName],
     beforeChange: [
@@ -261,6 +263,10 @@ export const Cafes: CollectionConfig = {
         {
           label: { nl: "Openingstijden", en: "Opening times" },
           fields: openingTimesFields,
+        },
+        {
+          label: { nl: "Donaties", en: "Donations" },
+          fields: [button("DonationLink")],
         },
         {
           label: { nl: "Intern", en: "Internal" },

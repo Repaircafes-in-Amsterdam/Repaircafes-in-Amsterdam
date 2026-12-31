@@ -18,6 +18,7 @@ import { ClosedLabel as ClosedLabel_57387859062ec255e6e97149380ddb35 } from '../
 import { default as default_437a70067ad8839c7d748f2863d46fed } from '../../../cms/components/ExtraDateTimes'
 import { DateLabel as DateLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { default as default_e9288aa6faf104f3f98d7b7026e47fab } from '../../../cms/components/OpeningsPreview'
+import { default as default_001cc83c0dd160812ea86dff40658fce } from '../../../cms/components/DonationLink'
 import { TranslationLink as TranslationLink_1ad1a05798dad658e66b881fe1a0cb3a } from '../../../cms/components/Translations'
 import { default as default_480007f797d78e9fc243cc049f07d975 } from '../../../cms/components/WebsiteStatusCell'
 import { default as default_b83343ea53497b7de08ce392103d5a8a } from '../../../cms/components/OrganisersCell'
@@ -77,6 +78,7 @@ export const importMap = {
   "/cms/components/ExtraDateTimes#default": default_437a70067ad8839c7d748f2863d46fed,
   "/cms/components/RowLabels#DateLabel": DateLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/OpeningsPreview#default": default_e9288aa6faf104f3f98d7b7026e47fab,
+  "/cms/components/DonationLink#default": default_001cc83c0dd160812ea86dff40658fce,
   "/cms/components/Translations#TranslationLink": TranslationLink_1ad1a05798dad658e66b881fe1a0cb3a,
   "/cms/components/WebsiteStatusCell#default": default_480007f797d78e9fc243cc049f07d975,
   "/cms/components/OrganisersCell#default": default_b83343ea53497b7de08ce392103d5a8a,
