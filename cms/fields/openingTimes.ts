@@ -133,8 +133,8 @@ export const openingTimesFields: Field[] = [
         label: { nl: "Gesloten tijdens", en: "Closed during" },
         admin: {
           description: {
-            nl: "Op officiële feestdagen en oudejaarsdag is het altijd gesloten, behalve op extra data. Bij elke vakantie staat wanneer die de eerstvolgende keer is.",
-            en: "It's always closed on public holidays and New Year's Eve, except on extra dates. Each holiday shows when it's next.",
+            nl: "Op officiële feestdagen en oudejaarsdag worden Repair Cafés automatisch gesloten. Selecteer welke vakanties nog meer van toepassing zijn.",
+            en: "Repair Cafés are automatically closed on public holidays and New Year's Eve. Select which other holidays apply.",
           },
         },
         fields: [

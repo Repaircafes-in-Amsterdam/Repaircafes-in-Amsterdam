@@ -4,6 +4,10 @@
   .openings-preview p {
     margin: 0;
   }
+  /* As far from the field above it as the other fields */
+  .openings-preview.field-type {
+    margin-top: 40px;
+  }
   .openings-preview ul {
     margin: calc(var(--base) * 0.6) 0;
     padding-inline-start: var(--base);
@@ -12,6 +16,7 @@
     margin-block: calc(var(--base) * 0.3);
   }
   .openings-preview s,
+  .openings-preview__time,
   .openings-preview__reason {
     color: var(--theme-elevation-600);
   }
