@@ -93,6 +93,9 @@ test("sitemap has the cafes, festivals and pages", async ({ request }) => {
     `/cafe/${cafeSlug}`,
     `/festival/${festivalSlug}`,
     "/about",
+    "/cheatsheet",
+    "/map",
+    "/stats",
   ]) {
     expect(sitemap).toContain(`<loc>https://repaircafe.amsterdam${path}</loc>`);
     expect(sitemap).toContain(`https://repaircafe.amsterdam/en${path}`);
