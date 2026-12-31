@@ -3,12 +3,14 @@ import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
   CollectionBeforeChangeHook,
+  GlobalAfterChangeHook,
+  GlobalBeforeChangeHook,
   PayloadRequest,
 } from "payload";
 import type { CollectionWithPages } from "../pagePaths";
 
 /** What the website remembers from the database, see cached() in app/data/database.ts */
-export type CacheTag = "cafes" | "festivals" | "pages" | "redirects";
+export type CacheTag = "cafes" | "festivals" | "menu" | "pages" | "redirects";
 
 /** Lets the website get the new data on the next visit, also on static pages like the sitemap. */
 function revalidate(tag: CacheTag) {
@@ -87,3 +89,33 @@ export function revalidatePublishedHooks(collection: CollectionWithPages) {
     afterDelete: [afterDelete],
   };
 }
+
+const isMenuPublished = async (req: PayloadRequest) => {
+  const { _status } = await req.payload.db.findGlobal<{ _status?: string }>({
+    slug: "menu",
+    req,
+  });
+  return _status === "published";
+};
+
+const beforeMenuChange: GlobalBeforeChangeHook = async ({ data, req }) => {
+  req.context.wasMenuPublished = await isMenuPublished(req);
+  return data;
+};
+
+const afterMenuChange: GlobalAfterChangeHook = async ({ doc, req }) => {
+  const wasPublished = req.context.wasMenuPublished;
+  if (
+    doc._status === "published" ||
+    // Unpublished, see above
+    (wasPublished && !(await isMenuPublished(req)))
+  )
+    revalidate("menu");
+  return doc;
+};
+
+/** The same for the menu, which isn't a collection. */
+export const revalidateMenuHooks = {
+  beforeChange: [beforeMenuChange],
+  afterChange: [afterMenuChange],
+};

@@ -4,7 +4,6 @@ import {
   Button,
   ConfirmationModal,
   toast,
-  useConfig,
   useDocumentInfo,
   useForm,
   useFormFields,
@@ -12,6 +11,7 @@ import {
   useModal,
   useTranslation,
 } from "@payloadcms/ui";
+import { useEditedDocument } from "./useEditedDocument";
 
 type Props = {
   /** Only for organisers, for others Payload knows it */
@@ -24,9 +24,8 @@ type Props = {
  * cms/revertEndpoint.ts.
  */
 export default function StatusLine({ isPublished, isReadOnly }: Props) {
-  const { config } = useConfig();
+  const { apiUrl } = useEditedDocument();
   const {
-    collectionSlug,
     hasPublishedDoc,
     id,
     incrementVersionCount,
@@ -44,12 +43,11 @@ export default function StatusLine({ isPublished, isReadOnly }: Props) {
     ? savedStatus === "draft"
     : unpublishedVersionCount > 0;
   const status = !isOnWebsite ? "draft" : hasChanges ? "changed" : "published";
-  const modalSlug = `revert-to-published-${id}`;
+  const modalSlug = `revert-to-published-${id ?? "global"}`;
 
   const revert = async () => {
-    const url = `${config.serverURL}${config.routes.api}/${collectionSlug}/${id}`;
     const request = async (path: string, method: "GET" | "POST") => {
-      const response = await fetch(url + path, {
+      const response = await fetch(apiUrl + path, {
         method,
         credentials: "include",
         headers: { "Accept-Language": i18n.language },

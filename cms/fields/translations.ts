@@ -2,15 +2,17 @@ import { getTranslation } from "@payloadcms/translations";
 import {
   type FieldHook,
   getLatestCollectionVersion,
+  getLatestGlobalVersion,
   type JSONField,
   type LabelFunction,
   type PayloadRequest,
   type SanitizedCollectionConfig,
+  type SanitizedGlobalConfig,
   type StaticLabel,
   ValidationError,
   type ValidationFieldError,
 } from "payload";
-import { editorField, editorOrOwnField } from "../access";
+import { adminField, editorField, editorOrOwnField } from "../access";
 import { isSubmitting } from "../hooks/approval";
 import type { CollectionWithPages } from "../pagePaths";
 import {
@@ -21,8 +23,18 @@ import {
   isFilledIn,
 } from "../utils/localizedFields";
 
-const canReadIn = (collection: CollectionWithPages) =>
-  collection === "pages" ? editorField : editorOrOwnField(collection);
+type Translated = CollectionWithPages | "menu";
+
+const canReadIn = (slug: Translated) => {
+  if (slug === "menu") return adminField;
+  return slug === "pages" ? editorField : editorOrOwnField(slug);
+};
+
+/** What the field is in. Hooks get one of these, and null for the other. */
+type Entity = {
+  collection: SanitizedCollectionConfig | null;
+  global: SanitizedGlobalConfig | null;
+};
 
 type Texts = Record<string, unknown> | undefined;
 
@@ -49,13 +61,27 @@ const getLocales = (req: PayloadRequest): string[] => {
 };
 
 /** The document with the texts in all languages, by default the latest draft. */
-const findWithLocales = (
-  collection: SanitizedCollectionConfig,
-  id: number | string,
+async function findWithLocales(
+  { collection, global }: Entity,
+  id: number | string | undefined,
   req: PayloadRequest,
   published = false,
-) =>
-  getLatestCollectionVersion({
+) {
+  if (global) {
+    const latest = await getLatestGlobalVersion({
+      slug: global.slug,
+      config: global,
+      locale: "all",
+      payload: req.payload,
+      published,
+      req,
+      where: {},
+    });
+    return latest.global;
+  }
+  // A new document isn't saved in any language yet
+  if (!collection || !id) return;
+  return getLatestCollectionVersion({
     id,
     config: collection,
     payload: req.payload,
@@ -68,6 +94,7 @@ const findWithLocales = (
     },
     req,
   });
+}
 
 /**
  * Refuses to publish a text that's only there in one language, or to submit it for approval. Payload itself only validates the
@@ -77,11 +104,13 @@ const findWithLocales = (
 const requireTranslations: FieldHook = async ({
   collection,
   data,
+  global,
   originalDoc,
   req,
   siblingDocWithLocales,
 }) => {
-  if (!collection) return;
+  const entity = collection ?? global;
+  if (!entity) return;
   const isPublishing = (data?._status ?? originalDoc?._status) === "published";
   if (!isPublishing && !isSubmitting(req)) return;
 
@@ -89,12 +118,10 @@ const requireTranslations: FieldHook = async ({
   const onlyOneLocale = !!req.query?.publishSpecificLocale;
   const saved = !onlyOneLocale
     ? siblingDocWithLocales
-    : originalDoc?.id
-      ? await findWithLocales(collection, originalDoc.id, req, true)
-      : undefined;
+    : await findWithLocales({ collection, global }, originalDoc?.id, req, true);
 
   const { language } = req.i18n;
-  const errors = findLocalizedFields(collection.fields, data).flatMap(
+  const errors = findLocalizedFields(entity.fields, data).flatMap(
     ({ field, path, idPath, rows }): ValidationFieldError[] => {
       const value = getByPath(data, path);
       const texts: Texts =
@@ -126,7 +153,7 @@ const requireTranslations: FieldHook = async ({
   );
   if (errors.length)
     throw new ValidationError(
-      { collection: collection.slug, errors, req },
+      { [collection ? "collection" : "global"]: entity.slug, errors, req },
       req.t,
     );
 };
@@ -135,16 +162,19 @@ const findTexts: FieldHook = async ({
   collection,
   data,
   findMany,
+  global,
   req,
 }): Promise<TextsByLocale | undefined> => {
   // Only for the page of a document. The document itself just has the current language.
-  if (!collection || !data?.id || findMany) return;
-  const canRead = canReadIn(collection.slug as CollectionWithPages);
-  if (!(await canRead({ id: data.id, req }))) return;
+  const entity = collection ?? global;
+  // There's only one of a global, so that has no id until it's published
+  if (!entity || (collection && !data?.id) || findMany) return;
+  const canRead = canReadIn(entity.slug as Translated);
+  if (!(await canRead({ id: data?.id, req }))) return;
 
-  const saved = await findWithLocales(collection, data.id, req);
+  const saved = await findWithLocales({ collection, global }, data?.id, req);
   return Object.fromEntries(
-    findLocalizedFields(collection.fields, saved).map(({ path, idPath }) => [
+    findLocalizedFields(entity.fields, saved).map(({ path, idPath }) => [
       idPath,
       (getByPath(saved, path) ?? {}) as TextsByLocale[string],
     ]),
@@ -155,7 +185,7 @@ const findTexts: FieldHook = async ({
  * Requires translations when publishing or submitting, and has the texts in all languages for the notices of
  * localizedTextarea and the like. Not stored. The form shows a link to the other language instead.
  */
-export const translations = (collection: CollectionWithPages): JSONField => ({
+export const translations = (slug: Translated): JSONField => ({
   name: "translations",
   type: "json",
   virtual: true,
@@ -170,7 +200,7 @@ export const translations = (collection: CollectionWithPages): JSONField => ({
     }),
   ],
   label: { nl: "Vertalingen", en: "Translations" },
-  access: { read: canReadIn(collection) },
+  access: { read: canReadIn(slug) },
   admin: {
     position: "sidebar",
     readOnly: true,

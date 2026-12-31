@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { t } from "./i18n";
+import { getSampleMenuLinks } from "@/cms/sample-data/menu";
+
+// Without a database the website shows the sample data
+const about = getSampleMenuLinks("nl").at(-1)!.text;
 
 test.describe("small screens", () => {
   test.use({ viewport: { width: 390, height: 844 } });
@@ -13,12 +17,12 @@ test.describe("small screens", () => {
     await expect(menuButton).toBeVisible();
     await expect(nav).toBeHidden();
     await expect(
-      page.getByRole("banner").getByRole("link", { name: t("nav.about") }),
+      page.getByRole("banner").getByRole("link", { name: about }),
     ).toBeHidden();
 
     await menuButton.click();
     await expect(nav).toBeVisible();
-    await nav.getByRole("link", { name: t("nav.about") }).click();
+    await nav.getByRole("link", { name: about }).click();
     await expect(page).toHaveURL("/about");
     await expect(nav).toBeHidden();
   });
@@ -45,6 +49,16 @@ test("hamburger menu is not shown on large screens", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: t("menu") })).toBeHidden();
   await expect(
-    page.getByRole("banner").getByRole("link", { name: t("nav.about") }),
+    page.getByRole("banner").getByRole("link", { name: about }),
   ).toBeVisible();
+});
+
+test("the current page is marked, also for screen readers", async ({
+  page,
+}) => {
+  await page.goto("/about");
+  const current = page.getByRole("banner").locator('[aria-current="page"]');
+  await expect(current).toHaveText(about);
+  await page.goto("/en/map");
+  await expect(current).toHaveText("Map");
 });

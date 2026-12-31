@@ -1,5 +1,6 @@
 import type { ArrayFieldValidation, TextFieldSingleValidation } from "payload";
 import { getOrgSlug } from "../lookup/repairCafeOrg";
+import { LOCALES } from "@/app/constants";
 import { RESERVED_SLUGS } from "../pagePaths";
 import {
   formatLink,
@@ -170,6 +171,33 @@ export const textLink: TextFieldSingleValidation = (value, options) => {
       options.req.i18n.language,
       "Vul een link in als https://naam.nl of mailto:info@naam.nl",
       "Enter a link like https://name.com or mailto:info@name.com",
+    )
+  );
+};
+
+/** For the menu: another website, or a path of our own like /map. The website adds the language to that. */
+export const menuLink: TextFieldSingleValidation = (
+  value,
+  { required, req: { i18n, t } },
+) => {
+  if (isEmpty(value)) return required ? t("validation:required") : true;
+  // Browsers read // and /\ as the start of another website
+  if (!/^\/(?![/\\])\S*$/.test(value))
+    return (
+      isWebLink(formatLink(value)) ||
+      message(
+        i18n.language,
+        "Vul een link in als https://naam.nl of /map",
+        "Enter a link like https://name.com or /map",
+      )
+    );
+  const [, first] = value.split(/[/?#]/);
+  return (
+    !LOCALES.includes(first) ||
+    message(
+      i18n.language,
+      `Laat /${first} aan het begin weg, de website voegt de taal zelf toe`,
+      `Leave out /${first} at the start, the website adds the language itself`,
     )
   );
 };

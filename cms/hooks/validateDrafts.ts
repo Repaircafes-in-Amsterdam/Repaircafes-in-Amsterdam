@@ -2,6 +2,7 @@ import { getTranslation } from "@payloadcms/translations";
 import {
   type CollectionBeforeValidateHook,
   type FlattenedField,
+  type GlobalBeforeValidateHook,
   type LabelFunction,
   type PayloadRequest,
   type StaticLabel,
@@ -38,19 +39,47 @@ const VALIDATED_WHEN_COMPLETE = [...VALIDATED, "textarea", "select"];
  */
 export const validateDrafts: CollectionBeforeValidateHook = async ({
   collection,
-  data,
-  operation,
-  originalDoc,
-  req,
+  ...options
 }) => {
+  await validate(collection.flattenedFields, options, {
+    collection: collection.slug,
+  });
+  return options.data;
+};
+
+/** The same for something there's only one of, like the menu. */
+export const validateGlobalDrafts: GlobalBeforeValidateHook = async ({
+  global,
+  ...options
+}) => {
+  await validate(
+    global.flattenedFields,
+    { ...options, operation: "update" },
+    { global: global.slug },
+  );
+  return options.data;
+};
+
+type Options = {
+  data?: Values;
+  operation: "create" | "update";
+  originalDoc?: Values;
+  req: PayloadRequest;
+};
+
+async function validate(
+  fields: FlattenedField[],
+  { data, operation, originalDoc, req }: Options,
+  entity: { collection: string } | { global: string },
+): Promise<void> {
   // Validated by the fields themselves
-  if (!data || data._status === "published") return data;
+  if (!data || data._status === "published") return;
 
   const errors: ValidationFieldError[] = [];
   const mustBeComplete = isSubmitting(req);
   const types = mustBeComplete ? VALIDATED_WHEN_COMPLETE : VALIDATED;
 
-  const validate = async (
+  const validateField = async (
     field: FlattenedField,
     siblingData: Values,
   ): Promise<string | true> => {
@@ -115,7 +144,7 @@ export const validateDrafts: CollectionBeforeValidateHook = async ({
         const originalRows = (originalValue ?? []) as Values[];
         const rows = (value ?? []) as Values[];
         if (mustBeComplete && !rows.length) {
-          const message = await validate(field, values);
+          const message = await validateField(field, values);
           if (message !== true) addError(field, path, label, message);
         }
         for (const [index, row] of rows.entries()) {
@@ -137,14 +166,14 @@ export const validateDrafts: CollectionBeforeValidateHook = async ({
         types.includes(field.type) &&
         !("virtual" in field && field.virtual)
       ) {
-        const message = await validate(field, values);
+        const message = await validateField(field, values);
         if (message === true) continue;
         // Not only whether the value changed: an end time can also become wrong by its start time
         if (
           !mustBeComplete &&
           original &&
           value === originalValue &&
-          (await validate(field, original)) !== true
+          (await validateField(field, original)) !== true
         )
           continue;
         addError(field, path, label, message);
@@ -153,17 +182,13 @@ export const validateDrafts: CollectionBeforeValidateHook = async ({
   };
 
   await check({
-    fields: collection.flattenedFields,
+    fields,
     values: data,
     original: originalDoc,
   });
   if (errors.length)
-    throw new ValidationError(
-      { collection: collection.slug, errors, req },
-      req.t,
-    );
-  return data;
-};
+    throw new ValidationError({ ...entity, errors, req }, req.t);
+}
 
 function translate(
   label: unknown,

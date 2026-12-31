@@ -13,6 +13,7 @@ import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import SuspendedPostHogTracker from "../components/PostHogTracker";
 import PreviewBar from "../components/PreviewBar";
+import { getMenu } from "../data/menu";
 import { getPreviewBar } from "../data/preview";
 import { colors } from "@/colors.mjs";
 
@@ -56,6 +57,7 @@ export default async function LocaleLayout(
   }
 
   const preview = await getPreviewBar(locale);
+  const links = await getMenu(locale);
 
   return (
     <html lang={locale}>
@@ -71,7 +73,7 @@ export default async function LocaleLayout(
           >
             <SuspendedPostHogTracker locale={locale} />
             {preview && <PreviewBar {...preview} />}
-            <TopBar />
+            <TopBar links={links} />
             <main className="flex min-h-px w-full shrink grow justify-center overflow-y-auto">
               {children}
             </main>

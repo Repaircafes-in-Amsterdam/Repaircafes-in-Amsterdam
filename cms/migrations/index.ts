@@ -5,6 +5,7 @@ import * as migration_20261229_015036_assistant from './20261229_015036_assistan
 import * as migration_20261230_012357_organisers from './20261230_012357_organisers';
 import * as migration_20261230_141025_approval from './20261230_141025_approval';
 import * as migration_20261230_215045_pages from './20261230_215045_pages';
+import * as migration_20261231_145713_menu from './20261231_145713_menu';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261230_215045_pages.up,
     down: migration_20261230_215045_pages.down,
-    name: '20261230_215045_pages'
+    name: '20261230_215045_pages',
+  },
+  {
+    up: migration_20261231_145713_menu.up,
+    down: migration_20261231_145713_menu.down,
+    name: '20261231_145713_menu'
   },
 ];

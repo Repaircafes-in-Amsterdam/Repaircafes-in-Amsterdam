@@ -6,6 +6,7 @@
 //   npm run live -- import-cafes
 //   npm run live -- import-festivals
 //   npm run live -- import-pages
+//   npm run live -- import-menu
 //   npm run live -- create-admin "Name" name@example.org
 //
 // For a backup use: npm run db:backup-live
@@ -19,6 +20,7 @@ const COMMANDS = {
   "import-cafes": ["run", "cms/import/cafes.ts"],
   "import-festivals": ["run", "cms/import/festivals.ts"],
   "import-pages": ["run", "cms/import/pages.ts"],
+  "import-menu": ["run", "cms/import/menu.ts"],
   "create-admin": ["run", "cms/createAdmin.ts"],
 };
 

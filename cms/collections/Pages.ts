@@ -55,8 +55,8 @@ export const Pages: CollectionConfig = {
     defaultColumns: ["title", "slug", "_status", "updatedAt"],
     pagination: { defaultLimit: 50 },
     description: {
-      nl: "Een nieuwe pagina komt niet vanzelf in het menu, maar is wel te vinden via links en zoekmachines.",
-      en: "A new page isn't added to the menu, but can be found through links and search engines.",
+      nl: "Een nieuwe pagina is te vinden via links en zoekmachines. Een beheerder kan die ook in het menu zetten.",
+      en: "A new page can be found through links and search engines. An admin can also put it in the menu.",
     },
   },
   endpoints: [revertEndpoint("pages")],

@@ -9,7 +9,7 @@ import {
   useTranslation,
 } from "@payloadcms/ui";
 import type { ClientBlock } from "payload";
-import type { FaqBlock, Page } from "../payload-types";
+import type { FaqBlock, Menu, Page } from "../payload-types";
 import type { ClosedDuring } from "../utils/openingDays";
 import {
   CLOSED_DURING_LABELS,
@@ -87,6 +87,21 @@ export function FaqItemLabel() {
   return (
     <span className="row-label-with-notice">
       <FaqQuestion />
+      <MissingTranslation path={path} />
+    </span>
+  );
+}
+
+const MenuLinkText = createRowLabel<Menu["links"][number]>(({ text }) => text, {
+  nl: "Link",
+  en: "Link",
+});
+
+export function MenuLinkLabel() {
+  const { path } = useRowLabel();
+  return (
+    <span className="row-label-with-notice">
+      <MenuLinkText />
       <MissingTranslation path={path} />
     </span>
   );
