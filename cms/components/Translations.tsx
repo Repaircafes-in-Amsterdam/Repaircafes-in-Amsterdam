@@ -3,7 +3,6 @@
 import {
   FieldError,
   useConfig,
-  useDocumentInfo,
   useField,
   useForm,
   useFormFields,
@@ -32,6 +31,7 @@ import {
   toIdPath,
 } from "../utils/localizedFields";
 import { isRichText } from "../utils/richText";
+import { useEditedDocument } from "./useEditedDocument";
 import { useSaveDraft } from "./useSaveDraft";
 
 const TEXTS = {
@@ -123,7 +123,7 @@ function useTranslations(path: string) {
 
 /** Opens the document in the other language, at the text with this path if there is one. Saves a draft first. */
 function useOpenOther(path?: string) {
-  const { id } = useDocumentInfo();
+  const { isNew } = useEditedDocument();
   const saveDraft = useSaveDraft();
   const isModified = useFormModified();
   const isRefused = useFormSubmitted();
@@ -135,13 +135,13 @@ function useOpenOther(path?: string) {
     const url = `?locale=${other}${path ? `#${getInputId(path)}` : ""}`;
     // After a refused publication Payload no longer knows whether something was changed
     if (isModified || isRefused) {
-      if (!id) afterCreating = url;
+      if (isNew) afterCreating = url;
       if (!(await saveDraft())) {
         afterCreating = undefined;
         return;
       }
       // TranslationFocus continues on the page of a new document
-      if (!id) return;
+      if (isNew) return;
     }
     startRouteTransition(() => router.push(url, { scroll: false }));
   };
@@ -218,17 +218,14 @@ function Source({ lang, value }: { lang: string; value: unknown }) {
  * in it without a translation.
  */
 export function MissingTranslation({ path }: { path: string }) {
-  const { getEntityConfig } = useConfig();
-  const { collectionSlug } = useDocumentInfo();
+  const { fields } = useEditedDocument();
   const { getData } = useWatchForm();
   const locales = useLocales();
   const texts = useTexts();
-  const collection = collectionSlug && getEntityConfig({ collectionSlug });
-  if (!collection) return null;
 
   const data = getData();
   const translations = data.translations as TextsByLocale | undefined;
-  const missing = findLocalizedFields(collection.fields, data)
+  const missing = findLocalizedFields(fields, data)
     .filter((text) => text.path.startsWith(`${path}.`))
     .map((text) =>
       getMissing(
@@ -294,15 +291,11 @@ export function TranslationLink() {
  * notice, since that isn't there when another tab is open.
  */
 function TranslationFocus() {
-  const { getEntityConfig } = useConfig();
-  const { collectionSlug, id } = useDocumentInfo();
+  const { fields, isNew } = useEditedDocument();
   const { getData } = useForm();
   const router = useRouter();
   const { startRouteTransition } = useRouteTransition();
-  const collection = collectionSlug && getEntityConfig({ collectionSlug });
-  const localizedFields = collection
-    ? findLocalizedFields(collection.fields)
-    : [];
+  const localizedFields = findLocalizedFields(fields);
   // There's one field with tabs
   const tabsPath = localizedFields.find(({ tab }) => tab)?.tab?.path ?? "";
   const { activeTab, setActiveTab } = useTabsField({ path: tabsPath });
@@ -312,16 +305,16 @@ function TranslationFocus() {
   // Payload builds the whole form again for another language, so only look once: otherwise the previous
   // form could already react to it.
   useEffect(() => {
-    if (id && afterCreating) {
+    if (!isNew && afterCreating) {
       const url = afterCreating;
       afterCreating = undefined;
       startRouteTransition(() => router.push(url, { scroll: false }));
       return;
     }
     const { hash, pathname, search } = window.location;
-    if (!hash || !collection) return;
+    if (!hash) return;
     // With the data, for the ones within lists and blocks
-    const linked = findLocalizedFields(collection.fields, getData()).find(
+    const linked = findLocalizedFields(fields, getData()).find(
       ({ path }) => hash === `#${getInputId(path)}`,
     );
     if (!linked) return;

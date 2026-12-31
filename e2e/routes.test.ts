@@ -117,6 +117,6 @@ test("switching language keeps the page", async ({ page }) => {
   await expect(page).toHaveURL("/en/map");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(
-    page.getByRole("link", { name: t("nav.map", "en"), exact: true }),
+    page.getByRole("link", { name: "Map", exact: true }),
   ).toBeVisible();
 });

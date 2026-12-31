@@ -100,8 +100,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('nl' | 'en') | ('nl' | 'en')[];
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    menu: Menu;
+  };
+  globalsSelect: {
+    menu: MenuSelect<false> | MenuSelect<true>;
+  };
   locale: 'nl' | 'en';
   widgets: {
     collections: CollectionsWidget;
@@ -363,7 +367,7 @@ export interface Festival {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * A new page isn't added to the menu, but can be found through links and search engines.
+ * A new page can be found through links and search engines. An admin can also put it in the menu.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -837,6 +841,61 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * The links at the top of the website, in this order. At most 5 fit, with short texts.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menu".
+ */
+export interface Menu {
+  id: number;
+  links: {
+    text: string;
+    type: 'page' | 'url';
+    /**
+     * The link is only on the website while the page is published.
+     */
+    page?: (number | null) | Page;
+    /**
+     * Another website, or a fixed part of our own like / (agenda) or /map. Without a language, so not /en/map.
+     */
+    url?: string | null;
+    /**
+     * At most 3. The menu behind the button always has all links.
+     */
+    onPhones?: boolean | null;
+    id?: string | null;
+  }[];
+  translations?: {
+    [k: string]: {
+      [k: string]: unknown;
+    };
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menu_select".
+ */
+export interface MenuSelect<T extends boolean = true> {
+  links?:
+    | T
+    | {
+        text?: T;
+        type?: T;
+        page?: T;
+        url?: T;
+        onPhones?: T;
+        id?: T;
+      };
+  translations?: T;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -17,11 +17,12 @@ export const theme = payloadTheme({
   dashboard: {
     widgets: [{ component: "/cms/components/WithoutOrganiser", width: "full" }],
   },
-  // By collection slug, from lucide.dev. Add one when adding a collection.
+  // By slug, from lucide.dev. Add one when adding a collection or global.
   nav: {
     icons: {
       cafes: "wrench",
       festivals: "calendar-days",
+      menu: "menu",
       pages: "file-text",
       redirects: "signpost",
       users: "users",

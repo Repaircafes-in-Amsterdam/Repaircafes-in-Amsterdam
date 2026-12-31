@@ -6,10 +6,11 @@ import MobileMenu from "./MobileMenu";
 import { useState } from "react";
 import classes from "./utils/classes";
 import Menu from "./Menu";
+import type { MenuLink } from "./data/menu";
 import LocaleSelect from "./components/LocaleSelect";
 import { useTranslations } from "next-intl";
 
-export default function TopBar() {
+export default function TopBar({ links }: { links: MenuLink[] }) {
   const t = useTranslations();
   const [menuIsOpen, setMenuIsOpen] = useState(false);
   return (
@@ -32,7 +33,7 @@ export default function TopBar() {
           </Link>
           <div className="flex flex-col justify-between md:items-end">
             <LocaleSelect className="hidden md:block" />
-            <Menu />
+            <Menu links={links} />
           </div>
         </div>
         <button
@@ -44,6 +45,7 @@ export default function TopBar() {
       </header>
       <div className="relative">
         <MobileMenu
+          links={links}
           isOpen={menuIsOpen}
           onOpenChange={(isOpen) => setMenuIsOpen(isOpen)}
         />

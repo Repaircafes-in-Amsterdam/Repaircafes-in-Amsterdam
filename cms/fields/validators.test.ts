@@ -5,6 +5,7 @@ import {
   endTime,
   facebook,
   instagram,
+  menuLink,
   orgPage,
   pageSlug,
   postcode,
@@ -220,6 +221,39 @@ describe("textLink", () => {
     expect(textLink("", internal)).toBe(true);
     expect(textLink("", options())).toBe("validation:required");
   });
+});
+
+describe("menuLink", () => {
+  it.each([
+    "/",
+    "/map",
+    "/english",
+    "/events?district=Noord",
+    "https://example.com/en",
+    "example.com",
+  ])("accepts %s", (value) => {
+    expect(menuLink(value, options())).toBe(true);
+  });
+
+  it.each([
+    "javascript:alert(1)",
+    "//example.com",
+    "/\\example.com",
+    "map",
+    "/a b",
+    "mailto:info@example.com",
+  ])("refuses %s", (value) => {
+    expect(menuLink(value, options())).toBe(
+      "Enter a link like https://name.com or /map",
+    );
+  });
+
+  it.each(["/en", "/en/map", "/en?a", "/nl/map"])(
+    "refuses the language in %s",
+    (value) => {
+      expect(menuLink(value, options())).toMatch(/^Leave out \/(en|nl) /);
+    },
+  );
 });
 
 describe("pageSlug", () => {

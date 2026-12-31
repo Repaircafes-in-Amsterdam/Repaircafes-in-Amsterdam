@@ -1,6 +1,7 @@
 import type { Payload } from "payload";
 import { pageContents, pickLocale } from "../pageContents";
 import type { Page } from "../payload-types";
+import { inTransaction } from "./inTransaction";
 
 type Block = Page["content"][number];
 
@@ -16,24 +17,6 @@ const withIds = (blocks: Block[], saved: Block[]): Block[] =>
     }));
     return { ...block, id, items };
   });
-
-type Request = { transactionID?: number | string };
-
-/** Saves everything or nothing, so an import that failed halfway can be done again. */
-async function inTransaction<Result>(
-  payload: Payload,
-  save: (req: Request) => Promise<Result>,
-): Promise<Result> {
-  const transactionID = (await payload.db.beginTransaction()) ?? undefined;
-  try {
-    const result = await save({ transactionID });
-    if (transactionID) await payload.db.commitTransaction(transactionID);
-    return result;
-  } catch (error) {
-    if (transactionID) await payload.db.rollbackTransaction(transactionID);
-    throw error;
-  }
-}
 
 /** Publishes the pages of cms/pageContents. Skips the ones that are already there, and returns their slugs. */
 export async function addPages(payload: Payload): Promise<string[]> {

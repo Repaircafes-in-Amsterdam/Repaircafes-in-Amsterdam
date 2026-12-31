@@ -41,6 +41,7 @@
     "import-cafes": "payload run cms/import/cafes.ts",
     "import-festivals": "payload run cms/import/festivals.ts",
     "import-pages": "payload run cms/import/pages.ts",
+    "import-menu": "payload run cms/import/menu.ts",
     "create-admin": "payload run cms/createAdmin.ts",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",

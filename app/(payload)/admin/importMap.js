@@ -43,6 +43,8 @@ import { BlockLabel as BlockLabel_57387859062ec255e6e97149380ddb35 } from '../..
 import { FaqItemLabel as FaqItemLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { default as default_2f8840631f25428adc5b546e0b8019e3 } from '../../../cms/components/PageSlugInput'
 import { default as default_2eaddaede3f41939d00a985d860fbb86 } from '../../../cms/components/InviteUser'
+import { MenuLinkLabel as MenuLinkLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
+import { default as default_33ede0d39146ccbcb97665818f8b20e0 } from '../../../cms/components/StatusLine'
 import { Nav as Nav_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
 import { HeaderActions as HeaderActions_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
 import { LoginHero as LoginHero_37fe5310e1c82b2fade6b239ca4c79e5 } from 'payload-theme/rsc'
@@ -102,6 +104,8 @@ export const importMap = {
   "/cms/components/RowLabels#FaqItemLabel": FaqItemLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/PageSlugInput#default": default_2f8840631f25428adc5b546e0b8019e3,
   "/cms/components/InviteUser#default": default_2eaddaede3f41939d00a985d860fbb86,
+  "/cms/components/RowLabels#MenuLinkLabel": MenuLinkLabel_57387859062ec255e6e97149380ddb35,
+  "/cms/components/StatusLine#default": default_33ede0d39146ccbcb97665818f8b20e0,
   "payload-theme/client#Nav": Nav_f436cf2a4719114d9e44505773a04007,
   "payload-theme/client#HeaderActions": HeaderActions_f436cf2a4719114d9e44505773a04007,
   "payload-theme/rsc#LoginHero": LoginHero_37fe5310e1c82b2fade6b239ca4c79e5,

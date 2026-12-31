@@ -9,6 +9,7 @@ import {
   PASSWORD,
 } from "../../scripts/demo/accounts.mjs";
 import { isDemoDatabase } from "../../scripts/demo/utils.mjs";
+import { addMenu } from "../import/addMenu";
 import { addPages } from "../import/addPages";
 import type { OrganisedCollection } from "../pagePaths";
 import type { Role } from "../roles";
@@ -114,6 +115,7 @@ for (const [index, festival] of getSampleFestivals("nl").entries())
   );
 
 await addPages(payload);
+await addMenu(payload);
 
 const getIds = (collection: OrganisedCollection, slugs: string[] = []) =>
   slugs.map((slug) => {

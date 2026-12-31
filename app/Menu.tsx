@@ -1,44 +1,22 @@
-import { ReactNode } from "react";
+import type { MenuLink as MenuLinkData } from "./data/menu";
+import MenuLink from "./MenuLink";
 import classes from "./utils/classes";
-import { Link, usePathname } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
 
-function MenuLink({
-  href,
-  children,
-  className,
-}: {
-  href: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  const pathname = usePathname();
-  return (
-    <Link
-      key={href}
-      href={href}
-      className={classes(
-        className,
-        pathname === href ? "text-orange-450" : "text-white",
-      )}
-    >
-      {children}
-    </Link>
-  );
-}
-
-export default function Menu() {
-  const t = useTranslations();
+export default function Menu({ links }: { links: MenuLinkData[] }) {
   return (
     <div className="flex gap-3 font-medium text-white">
-      <MenuLink href="/">{t("nav.agenda")}</MenuLink>
-      <MenuLink href="/map">{t("nav.map")}</MenuLink>
-      <MenuLink href="/repaircafes" className="hidden md:block">
-        {t("nav.repaircafes")}
-      </MenuLink>
-      <MenuLink href="/about" className="hidden md:block">
-        {t("nav.about")}
-      </MenuLink>
+      {links.map((link) => (
+        <MenuLink
+          key={link.id}
+          link={link}
+          className={classes(
+            "aria-[current=page]:text-orange-450 text-white",
+            !link.onPhones && "hidden md:block",
+          )}
+        >
+          {link.text}
+        </MenuLink>
+      ))}
     </div>
   );
 }

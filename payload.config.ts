@@ -17,6 +17,7 @@ import {
   getOrigins,
   isLocalDatabase,
 } from "./cms/environment";
+import { Menu } from "./cms/globals/Menu";
 import { passwordTexts } from "./cms/password";
 import { theme } from "./cms/theme";
 import { dutchCorrections, englishCorrections } from "./cms/translations";
@@ -41,11 +42,14 @@ export default buildConfig({
       icons: [{ rel: "icon", type: "image/svg+xml", url: "/icon.svg" }],
     },
   },
-  collections: [Cafes, Festivals, Pages, Redirects, Users].map((collection) => ({
-    ...collection,
-    // Hides the API tab of documents, nobody needs it
-    admin: { ...collection.admin, hideAPIURL: true },
-  })),
+  collections: [Cafes, Festivals, Pages, Redirects, Users].map(
+    (collection) => ({
+      ...collection,
+      // Hides the API tab of documents, nobody needs it
+      admin: { ...collection.admin, hideAPIURL: true },
+    }),
+  ),
+  globals: [{ ...Menu, admin: { ...Menu.admin, hideAPIURL: true } }],
   csrf: getOrigins(process.env),
   // On your own computer the tables follow the collections automatically ("push"),
   // on Vercel the build runs the migrations (see build:vercel in package.json).

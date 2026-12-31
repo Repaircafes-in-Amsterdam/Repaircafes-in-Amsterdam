@@ -26,12 +26,6 @@
   },
   "logo": "Repair Cafés in Amsterdam logo",
   "menu": "Menu",
-  "nav": {
-    "agenda": "Agenda",
-    "map": "Map",
-    "repaircafes": "About Repair Cafés",
-    "about": "About us"
-  },
   "agenda": {
     "title": "Agenda",
     "in": "in",

@@ -1,7 +1,8 @@
 "use client";
 
-import { useConfig, useDocumentInfo, useForm, useLocale } from "@payloadcms/ui";
+import { useForm, useLocale } from "@payloadcms/ui";
 import type { ApprovalAction } from "../fields/approval";
+import { useEditedDocument } from "./useEditedDocument";
 
 type Options = {
   approval?: ApprovalAction;
@@ -13,8 +14,7 @@ type Options = {
 
 /** Saves a draft like Payload's own button. Payload shows it when that's refused, and then this is false. */
 export function useSaveDraft() {
-  const { config } = useConfig();
-  const { collectionSlug, id } = useDocumentInfo();
+  const { apiUrl, saveMethod } = useEditedDocument();
   const { submit } = useForm();
   const { code: locale } = useLocale();
 
@@ -31,8 +31,8 @@ export function useSaveDraft() {
       ...(approval && { approval }),
     });
     const result = await submit({
-      action: `${config.serverURL}${config.routes.api}/${collectionSlug}${id ? `/${id}` : ""}?${params}`,
-      method: id ? "PATCH" : "POST",
+      action: `${apiUrl}?${params}`,
+      method: saveMethod,
       overrides: { ...overrides, _status: "draft" },
       skipValidation: true,
       ...(isSilent && { disableSuccessStatus: true }),
