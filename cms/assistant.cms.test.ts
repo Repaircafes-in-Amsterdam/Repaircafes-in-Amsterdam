@@ -10,7 +10,8 @@ import {
   it,
   vi,
 } from "vitest";
-import type { Cafe, Festival, User } from "./payload-types";
+import { fromMarkdown } from "../scripts/cms/richText.mjs";
+import type { Cafe, FaqBlock, Festival, Page, User } from "./payload-types";
 
 const PASSWORD = "only-for-this-test";
 const CONTACT = "contact-value";
@@ -99,7 +100,7 @@ beforeAll(async () => {
 }, 60_000);
 
 beforeEach(async () => {
-  for (const collection of ["cafes", "festivals"] as const)
+  for (const collection of ["cafes", "festivals", "pages"] as const)
     await payload.delete({ collection, overrideAccess: true, where: {} });
   cafe = await payload.create({
     collection: "cafes",
@@ -256,6 +257,83 @@ describe("saving a draft", () => {
     const data = { location: "Square" };
     expect((await ask("PATCH", `${path}?draft=true`, data)).status).toBe(200);
     expect((await ask("PATCH", path, data)).status).toBe(403);
+  });
+
+  it("adds a question to a page in both languages", async () => {
+    const getAnswer = (text: string) =>
+      fromMarkdown(text) as FaqBlock["items"][number]["answer"];
+    const path = "/pages/ID?draft=true&depth=0&fallback-locale=none&locale=";
+    const { id } = await payload.create({
+      collection: "pages",
+      locale: "nl",
+      draft: true,
+      overrideAccess: true,
+      data: {
+        title: "Titel",
+        description: "Tekst",
+        slug: "page",
+        generateSlug: false,
+        content: [
+          {
+            blockType: "faq",
+            items: [{ question: "Een?", answer: getAnswer("Antwoord") }],
+          },
+        ],
+        _status: "draft",
+      },
+    });
+    const getPage = async (locale: string): Promise<Page> =>
+      (await ask("GET", path.replace("ID", String(id)) + locale)).body;
+    const getItems = ({ content }: Page) => (content[0] as FaqBlock).items;
+    const save = async (locale: string, data: Partial<Page>) =>
+      expect(
+        (await ask("PATCH", path.replace("ID", String(id)) + locale, data))
+          .status,
+      ).toBe(200);
+
+    const english = await getPage("en");
+    Object.assign(getItems(english)[0], {
+      question: "One?",
+      answer: getAnswer("Answer"),
+    });
+    await save("en", {
+      title: "Title",
+      description: "Text",
+      content: english.content,
+    });
+    const publish = () =>
+      request("PATCH", `/pages/${id}`, as.manager, { _status: "published" });
+    expect((await publish()).status).toBe(200);
+
+    const before = { nl: await getPage("nl"), en: await getPage("en") };
+    const dutch = structuredClone(before.nl);
+    getItems(dutch).unshift({
+      question: "Nieuw?",
+      answer: getAnswer("**Ja**, zie [hier](https://example.org)"),
+    });
+    await save("nl", { content: dutch.content });
+
+    // The new row is there in the other language too, with an id and without texts
+    const translation = await getPage("en");
+    const [added, ...others] = getItems(translation);
+    expect(added).toEqual({ id: expect.any(String) });
+    expect(others).toEqual(getItems(before.en));
+    Object.assign(added, { question: "New?", answer: getAnswer("Yes") });
+    await save("en", { content: translation.content });
+
+    const [first, ...rest] = getItems(await getPage("nl"));
+    expect(first).toEqual({ ...getItems(dutch)[0], id: added.id });
+    expect(rest).toEqual(getItems(before.nl));
+    expect(getItems(await getPage("en"))).toEqual(getItems(translation));
+    const published = await payload.findByID({
+      collection: "pages",
+      id,
+      overrideAccess: true,
+    });
+    expect(getItems(published)).toHaveLength(1);
+
+    // Drafts aren't validated completely, this is
+    expect((await publish()).status).toBe(200);
   });
 
   it("still checks what's filled in", async () => {
