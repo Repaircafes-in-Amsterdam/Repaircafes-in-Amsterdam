@@ -3,25 +3,25 @@
 import { useMemo } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import type { LabeledBucket } from "./types";
+import getPieLabels from "@/app/utils/stats/getPieLabels";
 import { colors, chartColors } from "@/colors.mjs";
 
 const PIE_COLORS = chartColors;
 
-const RADIAN = Math.PI / 180;
-
 type PieLabelProps = {
   cx?: number;
   cy?: number;
-  midAngle?: number;
   outerRadius?: number | string;
   percent?: number;
-  name?: string;
+  index?: number;
 };
 
 type PieChartCardProps = {
   title: string;
   buckets: LabeledBucket[];
   locale: string;
+  /** Explains a term, shown below the chart */
+  note?: string;
 };
 
 function formatPercent(value: number, locale: string) {
@@ -32,35 +32,54 @@ function formatPercent(value: number, locale: string) {
   });
 }
 
-function renderPieLabel(locale: string) {
+function renderPieLabel(data: LabeledBucket[], locale: string) {
   return function PieSliceLabel({
     cx = 0,
     cy = 0,
-    midAngle = 0,
     outerRadius = 0,
     percent = 0,
-    name = "",
+    index = 0,
   }: PieLabelProps) {
-    const radius = Number(outerRadius) + 22;
-    const x = cx + radius * Math.cos(-midAngle * RADIAN);
-    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+    const label = getPieLabels(data, { cx, cy, radius: Number(outerRadius) })[
+      index
+    ];
+    if (!label) return null;
+    const { lines, side, x, y, height, edgeX, edgeY } = label;
+    const textX = side === "right" ? x + 3 : x - 3;
+    const lineHeight = height / (lines.length + 1);
+    const getLineY = (line: number) =>
+      y - height / 2 + lineHeight * (line + 0.5);
 
     return (
-      <text
-        x={x}
-        y={y}
-        textAnchor={x > cx ? "start" : "end"}
-        dominantBaseline="central"
-        fill={colors.blue.DEFAULT}
-        fontSize={12}
-      >
-        <tspan x={x} dy="-0.15em">
-          {name}
-        </tspan>
-        <tspan x={x} dy="1.2em" fill={colors.orange.DEFAULT} fontSize={11}>
-          {formatPercent(percent, locale)}
-        </tspan>
-      </text>
+      <g>
+        <line
+          x1={edgeX}
+          y1={edgeY}
+          x2={x}
+          y2={y}
+          stroke={colors.blue.DEFAULT}
+        />
+        <text
+          textAnchor={side === "right" ? "start" : "end"}
+          dominantBaseline="central"
+          fill={colors.blue.DEFAULT}
+          fontSize={12}
+        >
+          {lines.map((line, index) => (
+            <tspan key={index} x={textX} y={getLineY(index)}>
+              {line}
+            </tspan>
+          ))}
+          <tspan
+            x={textX}
+            y={getLineY(lines.length)}
+            fill={colors.orange.DEFAULT}
+            fontSize={11}
+          >
+            {formatPercent(percent, locale)}
+          </tspan>
+        </text>
+      </g>
     );
   };
 }
@@ -69,6 +88,7 @@ export default function PieChartCard({
   title,
   buckets,
   locale,
+  note,
 }: PieChartCardProps) {
   const numberFormatter = useMemo(
     () => new Intl.NumberFormat(locale),
@@ -88,7 +108,7 @@ export default function PieChartCard({
       <div className="bg-blue flex items-center justify-between gap-3 px-3 py-2 text-white">
         <h2 className="font-bold">{title}</h2>
       </div>
-      <div className="bg-blue-250 h-72">
+      <div className="bg-blue-250 relative h-72">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart margin={{ top: 16, right: 44, bottom: 16, left: 44 }}>
             <Pie
@@ -99,9 +119,9 @@ export default function PieChartCard({
               cy="50%"
               startAngle={90}
               endAngle={-270}
-              outerRadius="60%"
-              labelLine={{ stroke: colors.blue.DEFAULT }}
-              label={renderPieLabel(locale)}
+              outerRadius="54%"
+              labelLine={false}
+              label={renderPieLabel(data, locale)}
               isAnimationActive={false}
             >
               {data.map((bucket, index) => (
@@ -132,6 +152,11 @@ export default function PieChartCard({
             />
           </PieChart>
         </ResponsiveContainer>
+        {note && (
+          <p className="absolute inset-x-3 bottom-2 text-center text-xs">
+            {note}
+          </p>
+        )}
       </div>
     </article>
   );

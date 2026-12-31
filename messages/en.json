@@ -143,17 +143,20 @@
     "events": "Repair Café {numEvents, plural, one {event} other {events}}",
     "eventsPerMonth": "{numEventsPerMonth, plural, one {event} other {events}} per month",
     "eventsPerDay": "{numEventsPerDay, plural, one {event} other {events}} per day",
-    "daysWithEvents": "{numDaysWithEvents, plural, one {day} other {days}} with at least one Repair Café",
-    "dailyCoverage": "days have at least one Repair Café",
+    "dailyCoverage": "of days have at least one Repair Café ({numDaysWithEvents, plural, one {# day} other {# days}})",
+    "hours": "hours open, {average} hours per event on average",
+    "maxCafesPerDay": "{maxCafesPerDay, plural, one {Repair Café} other {Repair Cafés}} on the busiest day",
     "frequencyTitle": "Frequency",
     "dayTitle": "Day",
-    "dayTypeTitle": "Day type",
-    "officeHoursTitle": "During office hours",
+    "dayTypeTitle": "Weekday or weekend",
+    "outsideOfficeHoursTitle": "When open",
+    "outsideOfficeHoursNote": "Evening: open until 18:00 or later",
     "districtTitle": "District",
     "districtTooltip": "{value} in {district}",
     "frequencyBuckets": {
+      "multiplePerWeek": "Several times a week",
       "weekly": "Weekly",
-      "biweekly": "Biweekly",
+      "biweekly": "Every two weeks",
       "monthly": "Monthly",
       "other": "Other"
     },
@@ -168,13 +171,13 @@
       "multiple": "Multiple"
     },
     "dayTypeBuckets": {
-      "workday": "Workday",
+      "workday": "Weekday",
       "weekend": "Weekend",
       "both": "Both"
     },
-    "officeHoursBuckets": {
-      "yes": "Yes",
-      "no": "No",
+    "outsideOfficeHoursBuckets": {
+      "daytime": "Weekdays, daytime",
+      "weekendOrEvening": "Weekend or evening",
       "both": "Both"
     }
   },

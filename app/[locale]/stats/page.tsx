@@ -2,10 +2,8 @@ import { getCafes } from "@/app/data/cafes";
 import BasePage from "@/app/components/BasePage";
 import { Metadata } from "next";
 import getAlternates from "@/app/utils/getAlternates";
-import { Event } from "@/app/types";
 import { getTranslations } from "next-intl/server";
 import getEvents from "@/app/actions/getEvents";
-import groupBy from "lodash/groupBy";
 import type { BucketCount } from "../../utils/stats/countBuckets";
 import countBuckets, {
   countDynamicBuckets,
@@ -13,8 +11,9 @@ import countBuckets, {
 import { FREQUENCY_BUCKET_IDS } from "../../utils/stats/classifyFrequency";
 import { DAY_BUCKET_IDS } from "../../utils/stats/classifyDay";
 import { DAY_TYPE_BUCKET_IDS } from "../../utils/stats/classifyDayType";
-import { OFFICE_HOURS_BUCKET_IDS } from "../../utils/stats/classifyOfficeHours";
+import { OUTSIDE_OFFICE_HOURS_BUCKET_IDS } from "../../utils/stats/classifyOutsideOfficeHours";
 import { getCafesStats } from "../../utils/stats/getCafeStats";
+import getEventStats from "../../utils/stats/getEventStats";
 import StatsCharts from "./StatsCharts";
 import type { LabeledBucket, Stats } from "./types";
 import GroupCard from "./GroupCard";
@@ -51,12 +50,11 @@ export default async function Page(props: {
 
   const periodMonths = 12;
   const periodDays = 365;
-  const events: Event[] = await getEvents({
+  const events = await getEvents({
     numMonths: periodMonths,
     locale,
   });
-  const eventsByDate = groupBy(events, (event: Event) => event.dateString);
-  const numDaysWithEvents = Object.keys(eventsByDate).length;
+  const { numHours, numDaysWithEvents, maxCafesPerDay } = getEventStats(events);
   const cafes = await getCafes(locale);
   const cafeStats = getCafesStats(cafes);
   const createBuckets = (
@@ -73,7 +71,6 @@ export default async function Page(props: {
     periodMonths,
     periodDays,
     numEvents: events.length,
-    numDaysWithEvents,
     frequencyBuckets: createBuckets(
       countBuckets(cafeStats, FREQUENCY_BUCKET_IDS, (cafe) => cafe.frequency),
       (id) => t(`frequencyBuckets.${id}`),
@@ -86,13 +83,13 @@ export default async function Page(props: {
       countBuckets(cafeStats, DAY_TYPE_BUCKET_IDS, (cafe) => cafe.dayType),
       (id) => t(`dayTypeBuckets.${id}`),
     ),
-    officeHoursBuckets: createBuckets(
+    outsideOfficeHoursBuckets: createBuckets(
       countBuckets(
         cafeStats,
-        OFFICE_HOURS_BUCKET_IDS,
-        (cafe) => cafe.officeHours,
+        OUTSIDE_OFFICE_HOURS_BUCKET_IDS,
+        (cafe) => cafe.outsideOfficeHours,
       ),
-      (id) => t(`officeHoursBuckets.${id}`),
+      (id) => t(`outsideOfficeHoursBuckets.${id}`),
     ),
     districtBuckets: createBuckets(
       countDynamicBuckets(cafeStats, (cafe) => cafe.district),
@@ -130,14 +127,22 @@ export default async function Page(props: {
                 description={t("eventsPerDay", { numEventsPerDay })}
               />
               <StatCard
-                value={stats.numDaysWithEvents.toLocaleString(locale)}
-                description={t("daysWithEvents", { numDaysWithEvents })}
-              />
-              <StatCard
                 value={dailyCoverage.toLocaleString(locale, {
                   style: "percent",
                 })}
-                description={t("dailyCoverage")}
+                description={t("dailyCoverage", { numDaysWithEvents })}
+              />
+              <StatCard
+                value={maxCafesPerDay.toLocaleString(locale)}
+                description={t("maxCafesPerDay", { maxCafesPerDay })}
+              />
+              <StatCard
+                value={Math.round(numHours).toLocaleString(locale)}
+                description={t("hours", {
+                  average: decimalFormatter.format(
+                    events.length === 0 ? 0 : numHours / events.length,
+                  ),
+                })}
               />
             </div>
           </GroupCard>
@@ -150,9 +155,10 @@ export default async function Page(props: {
             frequency: t("frequencyTitle"),
             day: t("dayTitle"),
             dayType: t("dayTypeTitle"),
-            officeHours: t("officeHoursTitle"),
+            outsideOfficeHours: t("outsideOfficeHoursTitle"),
             district: t("districtTitle"),
           }}
+          outsideOfficeHoursNote={t("outsideOfficeHoursNote")}
         />
       </div>
     </BasePage>

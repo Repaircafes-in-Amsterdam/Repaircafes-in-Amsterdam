@@ -9,10 +9,9 @@ export type Stats = {
   periodMonths: number;
   periodDays: number;
   numEvents: number;
-  numDaysWithEvents: number;
   frequencyBuckets: LabeledBucket[];
   dayBuckets: LabeledBucket[];
   dayTypeBuckets: LabeledBucket[];
-  officeHoursBuckets: LabeledBucket[];
+  outsideOfficeHoursBuckets: LabeledBucket[];
   districtBuckets: LabeledBucket[];
 };
