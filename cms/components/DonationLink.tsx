@@ -20,7 +20,13 @@ import { getDonationUrl } from "../donationLink";
 import type { Cafe, Donation, User } from "../payload-types";
 import { formatLink } from "../utils/formatInput";
 
-type Code = { svg: string; png: string };
+type Code = { url: string; svg: string; png: string };
+
+async function load<Result>(url: string, signal: AbortSignal): Promise<Result> {
+  const response = await fetch(url, { credentials: "include", signal });
+  if (!response.ok) throw new Error(`Status ${response.status}`);
+  return response.json();
+}
 
 /** Only loaded for who can see a code. */
 async function createCode(url: string): Promise<Code> {
@@ -30,7 +36,7 @@ async function createCode(url: string): Promise<Code> {
     // Large enough to print
     toDataURL(url, { width: 1200 }),
   ]);
-  return { svg: `data:image/svg+xml,${encodeURIComponent(svg)}`, png };
+  return { url, svg: `data:image/svg+xml,${encodeURIComponent(svg)}`, png };
 }
 
 /**
@@ -42,17 +48,19 @@ export default function DonationLink() {
   const { config } = useConfig();
   const { i18n } = useTranslation();
   const { user } = useAuth<User>();
-  const { id } = useDocumentInfo();
+  const { id, savedDocumentData } = useDocumentInfo();
   const [donation, setDonation] = useState<Donation>();
   const [link, setLink] = useState("");
-  // Only when it's on the website
-  const [slug, setSlug] = useState<string>();
+  // Null when it isn't on the website, undefined while loading
+  const [slug, setSlug] = useState<string | null>();
   const [code, setCode] = useState<Code>();
   const [status, setStatus] = useState<"loading" | "failed" | "ready">(
     "loading",
   );
   const [error, setError] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
+  // Changes when the Repair Café is saved or published
+  const updatedAt = savedDocumentData?.updatedAt;
   const { admin, api } = config.routes;
   const { serverURL } = config;
 
@@ -62,39 +70,52 @@ export default function DonationLink() {
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
-    const get = async (path: string, params: Record<string, string>) => {
-      const response = await fetch(
-        `${serverURL}${api}/${path}?${new URLSearchParams({ depth: "0", ...params })}`,
-        { credentials: "include", signal: controller.signal },
-      );
-      if (!response.ok) throw new Error(`Status ${response.status}`);
-      return response.json();
-    };
-    const load = async () => {
-      const [donations, cafe]: [{ docs: Donation[] }, Cafe] = await Promise.all(
-        [
-          get("donations", { "where[cafe][equals]": String(id) }),
-          // Not the slug of the form: a new one in a draft doesn't work yet
-          get(`cafes/${id}`, {
-            draft: "false",
-            "select[slug]": "true",
-            "select[_status]": "true",
-          }),
-        ],
-      );
-      setDonation(donations.docs[0]);
-      setLink(donations.docs[0]?.link ?? "");
-      setSlug(cafe._status === "published" ? cafe.slug : undefined);
-      setStatus("ready");
-    };
-    load().catch(() => {
-      if (!controller.signal.aborted) setStatus("failed");
+    const query = new URLSearchParams({
+      depth: "0",
+      "where[cafe][equals]": String(id),
     });
+    load<{ docs: Donation[] }>(
+      `${serverURL}${api}/donations?${query}`,
+      controller.signal,
+    )
+      .then(({ docs }) => {
+        setDonation(docs[0]);
+        setLink(docs[0]?.link ?? "");
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus("failed");
+      });
     return () => controller.abort();
   }, [api, id, serverURL]);
 
+  // Separately, so publishing doesn't replace a payment link that isn't saved yet
+  useEffect(() => {
+    if (!id) return;
+    const controller = new AbortController();
+    const query = new URLSearchParams({
+      depth: "0",
+      // Not the slug of the form: a new one in a draft doesn't work yet
+      draft: "false",
+      "select[slug]": "true",
+      "select[_status]": "true",
+    });
+    load<Pick<Cafe, "slug" | "_status">>(
+      `${serverURL}${api}/cafes/${id}?${query}`,
+      controller.signal,
+    )
+      .then(({ _status, slug }) =>
+        setSlug(_status === "published" ? slug : null),
+      )
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus("failed");
+      });
+    return () => controller.abort();
+  }, [api, id, serverURL, updatedAt]);
+
   const url = slug && getDonationUrl(slug);
   const isActive = !!donation?.approved && !!donation.link;
+  const canSave = !isSaving && link.trim() !== (donation?.link ?? "");
 
   useEffect(() => {
     if (!url || !isActive) return;
@@ -112,7 +133,7 @@ export default function DonationLink() {
   }, [isActive, url]);
 
   const save = async () => {
-    if (isSaving) return;
+    if (!canSave) return;
     setIsSaving(true);
     setError(undefined);
     const failed = translate(
@@ -152,7 +173,9 @@ export default function DonationLink() {
         return;
       }
       setDonation(result.doc);
-      setLink(result.doc.link ?? "");
+      // Unless they already typed something else
+      const saved = result.doc.link ?? "";
+      setLink((current) => (current === link ? saved : current));
       toast.success(translate("Betaallink opgeslagen", "Payment link saved"));
     } catch {
       setError(failed);
@@ -214,12 +237,7 @@ export default function DonationLink() {
           {error}
         </p>
       )}
-      <Button
-        margin={false}
-        size="medium"
-        disabled={isSaving || link.trim() === (donation?.link ?? "")}
-        onClick={save}
-      >
+      <Button margin={false} size="medium" disabled={!canSave} onClick={save}>
         {translate("Betaallink opslaan", "Save payment link")}
       </Button>
       <p role="status">
@@ -249,7 +267,7 @@ export default function DonationLink() {
           {translate("Controleren en goedkeuren", "Check and approve")}
         </a>
       )}
-      {isActive && !url && (
+      {isActive && slug === null && (
         <p>
           {translate(
             "De QR-code staat hier zodra het Repair Café op de website staat.",
@@ -276,7 +294,7 @@ export default function DonationLink() {
           >
             {url.replace("https://", "")}
           </a>
-          {code && (
+          {code?.url === url && (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}
               <img

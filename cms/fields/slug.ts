@@ -10,6 +10,7 @@ import {
 import { text } from "payload/shared";
 import slugify from "slugify";
 import { adminField, notForOrganisers } from "../access";
+import { keepDonationUrls } from "../hooks/donations";
 import { pageSlug as validatePageSlug } from "./validators";
 
 /** While editing it can still be empty, it's generated when saving. Without this the form asks for it. */
@@ -48,7 +49,11 @@ const slugFrom = (
     }),
   });
 
-export const slug = slugFrom("name", () => ({ validate: validateSlug }));
+export const slug = slugFrom("name", () => ({
+  validate: validateSlug,
+  // Not when validating, a generated one isn't there yet then
+  hooks: { beforeChange: [keepDonationUrls] },
+}));
 
 /**
  * Refuses a slug that can't be used, also in a draft. A generated one isn't there yet when the draft is

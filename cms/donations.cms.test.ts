@@ -181,3 +181,82 @@ it("refuses unsafe links", async () => {
   expect(status).toBe(400);
   expect(body.errors[0].data.errors[0].message).toContain("https://");
 });
+
+it("also tells the others when the response leaves out the link", async () => {
+  for (const query of [
+    "select[id]=true",
+    "select[approved]=false&select[link]=false",
+  ]) {
+    await payload.delete({
+      collection: "donations",
+      overrideAccess: true,
+      where: {},
+    });
+    const id = await addApproved();
+    const { status } = await request(
+      "PATCH",
+      `/donations/${id}?${query}`,
+      "organiser",
+      { link: OTHER_LINK },
+    );
+    expect(status).toBe(200);
+    expect(await getPaymentLink(cafe)).toBe(OTHER_LINK);
+    expect(mailed()).toEqual(["fellow", "manager"]);
+    expect(sendEmail.mock.calls[0][0].text).toContain(OTHER_LINK);
+  }
+});
+
+it("can't be approved without a link", async () => {
+  expect((await add("manager", { approved: true, link: "" })).status).toBe(400);
+  const { status, body } = await add("manager", { link: "" });
+  expect(status).toBe(201);
+  expect(
+    (await change("manager", body.doc.id, { approved: true })).status,
+  ).toBe(400);
+  await change("organiser", body.doc.id, { link: LINK });
+  expect(await getPaymentLink(cafe)).toBeUndefined();
+});
+
+it("stays approved without a link for a while", async () => {
+  const id = await addApproved();
+  await change("organiser", id, { link: "" });
+  await change("organiser", id, { link: OTHER_LINK });
+  expect(await getPaymentLink(cafe)).toBe(OTHER_LINK);
+});
+
+const saveCafe = (data: object, id?: number) =>
+  request(id ? "PATCH" : "POST", `/cafes${id ? `/${id}` : ""}`, "manager", {
+    address: "Main street 1",
+    city: "Amsterdam",
+    district: "Centrum",
+    latitude: 52.37,
+    longitude: 4.88,
+    openingTimes: [
+      { rrule: "FREQ=WEEKLY;BYDAY=TU", startTime: "10:00", endTime: "12:00" },
+    ],
+    _status: "published",
+    ...data,
+  });
+
+it("keeps an old slug for the café that has it on its QR codes", async () => {
+  await addApproved();
+  await saveCafe({ slug: "new" }, cafe.id);
+
+  // Also when it's generated from the name
+  for (const data of [{ name: "Another", slug: "own" }, { name: "Own" }]) {
+    const { status, body } = await saveCafe(data);
+    expect(status).toBe(400);
+    expect(JSON.stringify(body)).toContain("QR codes");
+  }
+  const another = await saveCafe({ name: "Another" });
+  expect((await saveCafe({ slug: "own" }, another.body.doc.id)).status).toBe(
+    400,
+  );
+  // The café itself can go back to it
+  expect((await saveCafe({ slug: "own" }, cafe.id)).status).toBe(200);
+});
+
+it("frees an old slug without donations", async () => {
+  await saveCafe({ slug: "new" }, cafe.id);
+  expect((await saveCafe({ name: "Own" })).status).toBe(201);
+});

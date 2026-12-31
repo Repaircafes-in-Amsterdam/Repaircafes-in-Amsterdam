@@ -24,7 +24,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   await db.execute(sql`
    ALTER TABLE "donations" DISABLE ROW LEVEL SECURITY;
   DROP TABLE "donations" CASCADE;
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_donations_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_donations_fk";
   
   DROP INDEX "payload_locked_documents_rels_donations_id_idx";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "donations_id";`)

@@ -8,7 +8,7 @@ import {
 } from "../access";
 import { paymentLink } from "../fields/validators";
 import { webLink } from "../fields/webLink";
-import { emailAboutDonations } from "../hooks/donations";
+import { approveOnlyLinks, emailAboutDonations } from "../hooks/donations";
 import { revalidateHooks } from "../hooks/revalidate";
 
 /** Managers, and organisers for their own Repair Cafés. */
@@ -45,6 +45,7 @@ export const Donations: CollectionConfig = {
     hidden: ({ user }) => !isManager(user as Parameters<typeof isManager>[0]),
   },
   hooks: {
+    beforeChange: [approveOnlyLinks],
     afterChange: [...revalidate.afterChange, emailAboutDonations],
     afterDelete: revalidate.afterDelete,
   },
