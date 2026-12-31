@@ -3,6 +3,7 @@ import { getPathname, Link } from "@/i18n/navigation";
 import ChevronRight from "@/app/icons/ChevronRight.svg?react";
 import Mail from "@/app/icons/Mail.svg?react";
 import ExternalLink from "@/app/icons/ExternalLink.svg?react";
+import HandHeart from "@/app/icons/HandHeart.svg?react";
 import BasePage from "@/app/components/BasePage";
 import DetailsSection from "@/app/components/DetailsSection";
 import OpeningTimes from "@/app/components/OpeningTimes";
@@ -165,7 +166,7 @@ function CafeClient({
               target="_blank"
               data-ph-capture-attribute-link-type="donate"
             >
-              <ExternalLink className="shrink-0" aria-hidden />
+              <HandHeart className="shrink-0" aria-hidden />
               {t("donate.link", { name: rc.name })}
             </a>
           </DetailsSection>

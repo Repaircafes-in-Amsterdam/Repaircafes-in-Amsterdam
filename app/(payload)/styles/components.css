@@ -77,7 +77,7 @@
     gap: calc(var(--base) * 0.8);
     max-width: 45rem;
   }
-  .donation-link :is(h3, p) {
+  .donation-link :is(h3, p, img, .btn) {
     margin: 0;
   }
   .donation-link .field-type {
@@ -88,7 +88,6 @@
     color: var(--theme-error-500);
   }
   .donation-link__url {
-    font-size: 1.25rem;
     overflow-wrap: anywhere;
   }
   .donation-link__code {

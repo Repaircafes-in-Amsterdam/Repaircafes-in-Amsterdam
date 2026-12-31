@@ -187,7 +187,7 @@ export default function DonationLink() {
       <p>
         {translate(
           "Ontvang donaties met een vaste link en QR-code. Je print de QR-code één keer. Verandert je betaallink, bijvoorbeeld van Tikkie? Dan pas je alleen die hier aan.",
-          "Receive donations with a permanent link and QR code. You print the QR code once. Does your payment link change, for example of Tikkie? Then you only change that here.",
+          "Receive donations with a permanent link and QR code. You print the QR code once. Does your payment link change, like a new Tikkie? Then you only have to update it here.",
         )}
       </p>
       <TextInput
@@ -259,11 +259,14 @@ export default function DonationLink() {
       )}
       {isActive && url && (
         <>
-          <h3>
-            {translate(
-              "Vaste donatielink en QR-code",
-              "Permanent donation link and QR code",
-            )}
+          {/* Looks like the labels of the fields */}
+          <h3 className="array-field__title">
+            <span className="field-label">
+              {translate(
+                "Vaste donatielink en QR-code",
+                "Permanent donation link and QR code",
+              )}
+            </span>
           </h3>
           <a
             className="donation-link__url"
