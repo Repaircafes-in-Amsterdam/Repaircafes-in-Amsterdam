@@ -182,7 +182,7 @@ export interface Cafe {
    */
   closedText?: string | null;
   /**
-   * It's always closed on public holidays and New Year's Eve, except on extra dates. Each holiday shows when it's next.
+   * Repair Cafés are automatically closed on public holidays and New Year's Eve. Select which other holidays apply.
    */
   closedDuring?: {
     autumnHolidays?: boolean | null;

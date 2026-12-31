@@ -35,13 +35,12 @@ export default function OpeningsPreview() {
 
   return (
     <section className="field-type openings-preview">
-      <h3>{translate("Eerstvolgende keren", "Next times")}</h3>
-      <p className="field-description">
-        {translate(
-          "Volgens alles wat nu is ingevuld, ook als het nog niet is opgeslagen. Doorgestreept is gesloten.",
-          "According to everything filled in now, also when it isn't saved yet. Crossed out means closed.",
-        )}
-      </p>
+      {/* Looks like the labels of the arrays above it */}
+      <h3 className="array-field__title">
+        <span className="field-label">
+          {translate("Eerstvolgende keren", "Next times")}
+        </span>
+      </h3>
       <div role="status">
         {hasFailed && (
           <p className="openings-preview__warning">
@@ -79,7 +78,7 @@ export default function OpeningsPreview() {
                 </s>
               ) : (
                 <>
-                  <strong>{day}</strong>, {time}
+                  {day}, <span className="openings-preview__time">{time}</span>
                 </>
               )}
               {closedCause && (
