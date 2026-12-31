@@ -6,6 +6,7 @@ import "payload-theme/styles.css";
 import "./styles/payload-fixes.css";
 import "./styles/components.css";
 import "./styles/opening-times.css";
+import "./styles/start-page.css";
 import "./styles/translations.css";
 import type { ServerFunctionClient } from "payload";
 import { handleServerFunctions, RootLayout } from "@payloadcms/next/layouts";

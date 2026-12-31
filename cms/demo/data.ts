@@ -1,6 +1,7 @@
 // How the demo differs from cms/sample-data, by slug. Everything else is published as it is there.
 // Never put real contact details here.
 import type { Cafe, Festival } from "../payload-types";
+import type { OrganisedCollection } from "../pagePaths";
 import type { DemoState } from "./states";
 
 type Texts<Field extends string> = {
@@ -60,3 +61,32 @@ export const internal = (name: string): Cafe["internal"] => ({
   notes: `Verzonnen notitie: gebeld met ${name}, ze sturen nog een nieuwe foto.`,
   contact: "Verzonnen contactpersoon: Robin Bedacht, robin@example.test",
 });
+
+/** What organisers submitted, with the id of their account. A message sends it back. */
+export const approvals: {
+  account: string;
+  collection: OrganisedCollection;
+  slug: string;
+  data?: Partial<Cafe>;
+  message?: string;
+}[] = [
+  {
+    account: "organiser",
+    collection: "cafes",
+    slug: "de-tweede-kans",
+    message:
+      "Klopt de donderdagavond? Op jullie eigen website staat nog de zaterdagmiddag.",
+  },
+  { account: "organiser", collection: "cafes", slug: "atelier-de-proef" },
+  {
+    account: "organiser",
+    collection: "festivals",
+    slug: "reparatiemarkt-diemen",
+  },
+  {
+    account: "other",
+    collection: "cafes",
+    slug: "buurthuis-de-schets",
+    data: { email: "schets@example.org" },
+  },
+];

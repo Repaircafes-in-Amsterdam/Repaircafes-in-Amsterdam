@@ -10,12 +10,19 @@ import {
 } from "../../scripts/demo/accounts.mjs";
 import { isDemoDatabase } from "../../scripts/demo/utils.mjs";
 import { addPages } from "../import/addPages";
+import type { ApprovalAction } from "../fields/approval";
 import type { OrganisedCollection } from "../pagePaths";
 import type { Role } from "../roles";
 import { getSampleCafes } from "../sample-data/cafes";
 import { sampleDonationLinks } from "../sample-data/donations";
 import { getSampleFestivals } from "../sample-data/festivals";
-import { cafeChanges, festivalChanges, internal, unfinishedCafe } from "./data";
+import {
+  approvals,
+  cafeChanges,
+  festivalChanges,
+  internal,
+  unfinishedCafe,
+} from "./data";
 import { states } from "./states";
 
 // Before connecting, since that already changes the tables. Everyone knows the passwords below.
@@ -131,6 +138,7 @@ const getIds = (collection: OrganisedCollection, slugs: string[] = []) =>
     return id;
   });
 
+const users: Record<string, number> = {};
 const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 for (const account of accounts) {
   const isAssistant = account.role === "assistant";
@@ -149,6 +157,7 @@ for (const account of accounts) {
       ...(isAssistant && { enableAPIKey: true, apiKey: ASSISTANT_KEY }),
     },
   });
+  users[account.id] = id;
   // Like inviteEndpoint does
   if (account.invited)
     await payload.db.updateOne({
@@ -159,6 +168,41 @@ for (const account of accounts) {
         resetPasswordToken: INVITATION_TOKEN,
         resetPasswordExpiration: nextWeek,
       },
+    });
+}
+
+/** The same as the buttons in the CMS do. */
+async function askApproval(
+  action: ApprovalAction,
+  account: string,
+  collection: OrganisedCollection,
+  slug: string,
+  data: Data = {},
+) {
+  const user = await payload.findByID({
+    collection: "users",
+    id: users[account],
+  });
+  await payload.update({
+    collection,
+    id: ids[collection][slug],
+    draft: true,
+    overrideAccess: true,
+    data: { ...data, _status: "draft" },
+    req: {
+      user: { ...user, collection: "users" },
+      query: { approval: action },
+    },
+  });
+}
+
+// Otherwise the emails about these are shown while filling the database
+payload.sendEmail = async () => {};
+for (const { account, collection, slug, data, message } of approvals) {
+  await askApproval("submit", account, collection, slug, data);
+  if (message)
+    await askApproval("send-back", "manager", collection, slug, {
+      approvalMessage: message,
     });
 }
 process.exit(0);
