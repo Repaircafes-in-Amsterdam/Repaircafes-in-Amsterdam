@@ -16,6 +16,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## Managing the Repair Cafés and festivals
+## Managing the Repair Cafés, festivals and pages
 
-When asked to look up or change the data of Repair Cafés or festivals, instead of code, follow `docs/cms-assistant.md`.
+When asked to look up or change the data of Repair Cafés or festivals, or the content of pages like `/about` and `/repaircafes`, instead of code, follow `docs/cms-assistant.md`.
