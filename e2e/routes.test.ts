@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { t } from "./i18n";
 import { cafes, festivals } from "./data";
+import { sampleDonationLinks } from "../cms/sample-data/donations";
 import { collectPageErrors } from "./helpers";
 
 const cafeSlug = cafes[0].slug;
@@ -56,6 +57,31 @@ for (const { locale, prefix } of locales) {
     });
   });
 }
+
+test("donation url forwards to the payment link for now", async ({
+  page,
+  request,
+}) => {
+  const [slug, link] = Object.entries(sampleDonationLinks)[0];
+  const response = await request.get(`/d/${slug}`, {
+    headers: { "Accept-Language": "nl" },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toBe(link);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+
+  await page.goto(`/cafe/${slug}`);
+  await expect(page.locator(`a[href="/d/${slug}"]`)).toBeVisible();
+});
+
+test("donation url without a payment link gives 404", async ({ page }) => {
+  for (const slug of [cafeSlug, "does-not-exist"]) {
+    expect(sampleDonationLinks).not.toHaveProperty(slug);
+    const response = await page.goto(`/d/${slug}`);
+    expect(response?.status()).toBe(404);
+  }
+});
 
 test("old cafe events url redirects", async ({ page }) => {
   await page.goto(`/cafe/${cafeSlug}/events`);

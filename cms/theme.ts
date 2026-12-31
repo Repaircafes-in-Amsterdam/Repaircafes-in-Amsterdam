@@ -21,6 +21,7 @@ export const theme = payloadTheme({
   nav: {
     icons: {
       cafes: "wrench",
+      donations: "hand-coins",
       festivals: "calendar-days",
       pages: "file-text",
       redirects: "signpost",

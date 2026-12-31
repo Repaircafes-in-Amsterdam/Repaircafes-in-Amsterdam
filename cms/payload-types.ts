@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     cafes: Cafe;
+    donations: Donation;
     festivals: Festival;
     pages: Page;
     redirects: Redirect;
@@ -87,6 +88,7 @@ export interface Config {
   };
   collectionsSelect: {
     cafes: CafesSelect<false> | CafesSelect<true>;
+    donations: DonationsSelect<false> | DonationsSelect<true>;
     festivals: FestivalsSelect<false> | FestivalsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -363,6 +365,23 @@ export interface Festival {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Where the permanent donation links of the Repair Cafés go.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "donations".
+ */
+export interface Donation {
+  id: number;
+  cafe: number | Cafe;
+  link?: string | null;
+  /**
+   * When unchecked, the donation link doesn't work. When checked, later changes of the organisers work immediately.
+   */
+  approved?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * A new page isn't added to the menu, but can be found through links and search engines.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -524,6 +543,10 @@ export interface PayloadLockedDocument {
         value: number | Cafe;
       } | null)
     | ({
+        relationTo: 'donations';
+        value: number | Donation;
+      } | null)
+    | ({
         relationTo: 'festivals';
         value: number | Festival;
       } | null)
@@ -656,6 +679,17 @@ export interface CafesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "donations_select".
+ */
+export interface DonationsSelect<T extends boolean = true> {
+  cafe?: T;
+  link?: T;
+  approved?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

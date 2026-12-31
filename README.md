@@ -114,6 +114,8 @@ Organisers only save drafts, what's on the website stays the same until a commun
 
 See `cms/hooks/approval.ts` for the steps, `cms/hooks/draftsOnly.ts` for what's refused and `cms/approvalEmails.ts` for the emails. They're in both Dutch and English, since the language someone chose in the admin is only in a cookie of their browser. On your own computer the emails are shown in the terminal. All messages and emails are written out in [Approval, step by step](docs/approval-scenario.md).
 
+Every Repair Café can have a permanent donation URL, like `/d/jeltje`, that forwards to its current payment link (see [#102](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/102)). Organisers fill in the payment link on the "Donaties" tab, and download a QR code there to print once. It's saved immediately and apart from the Repair Café, in the collection `donations`. A community manager approves the first link, later changes work immediately. The community managers and the other organisers get an email about those. See `cms/collections/Donations.ts` and `app/[locale]/d`.
+
 The role "Assistent" is for AI. It uses an API key, can only save drafts and doesn't see contact persons. See [An assistant for the CMS](docs/cms-assistant.md).
 
 Mistakes in Payload's own Dutch translations are corrected in `cms/translations.ts`.

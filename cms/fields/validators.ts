@@ -1,4 +1,5 @@
 import type { ArrayFieldValidation, TextFieldSingleValidation } from "payload";
+import { isDonationLink } from "../donationLink";
 import { getOrgSlug } from "../lookup/repairCafeOrg";
 import { RESERVED_SLUGS } from "../pagePaths";
 import {
@@ -136,6 +137,20 @@ export const orgPage: TextFieldSingleValidation = (
       i18n.language,
       "Vul de link naar een cafépagina in",
       "Enter the link to a café's page",
+    )
+  );
+};
+
+/** Where donations go. Any website, since every bank has its own. */
+export const paymentLink: TextFieldSingleValidation = (value, options) => {
+  const result = url(value, options);
+  if (result !== true || isEmpty(value)) return result;
+  return (
+    isDonationLink(formatLink(value)) ||
+    message(
+      options.req.i18n.language,
+      "Vul een betaallink in die met https:// begint, niet van deze website",
+      "Enter a payment link that starts with https://, not of this website",
     )
   );
 };

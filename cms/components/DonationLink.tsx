@@ -1,0 +1,302 @@
+"use client";
+
+import {
+  Button,
+  TextInput,
+  toast,
+  useAuth,
+  useConfig,
+  useDocumentInfo,
+  useTranslation,
+} from "@payloadcms/ui";
+import {
+  type ChangeEvent,
+  type KeyboardEvent,
+  useEffect,
+  useState,
+} from "react";
+import { isManager } from "../access";
+import { getDonationUrl } from "../donationLink";
+import type { Cafe, Donation, User } from "../payload-types";
+import { formatLink } from "../utils/formatInput";
+
+type Code = { svg: string; png: string };
+
+/** Only loaded for who can see a code. */
+async function createCode(url: string): Promise<Code> {
+  const { toDataURL, toString } = await import("qrcode");
+  const [svg, png] = await Promise.all([
+    toString(url, { type: "svg" }),
+    // Large enough to print
+    toDataURL(url, { width: 1200 }),
+  ]);
+  return { svg: `data:image/svg+xml,${encodeURIComponent(svg)}`, png };
+}
+
+/**
+ * The payment link of a Repair Café, with the permanent donation URL and QR code that go there. It's saved
+ * apart from the rest of the form, since it doesn't wait for approval every time. See
+ * cms/collections/Donations.ts.
+ */
+export default function DonationLink() {
+  const { config } = useConfig();
+  const { i18n } = useTranslation();
+  const { user } = useAuth<User>();
+  const { id } = useDocumentInfo();
+  const [donation, setDonation] = useState<Donation>();
+  const [link, setLink] = useState("");
+  // Only when it's on the website
+  const [slug, setSlug] = useState<string>();
+  const [code, setCode] = useState<Code>();
+  const [status, setStatus] = useState<"loading" | "failed" | "ready">(
+    "loading",
+  );
+  const [error, setError] = useState<string>();
+  const [isSaving, setIsSaving] = useState(false);
+  const { admin, api } = config.routes;
+  const { serverURL } = config;
+
+  const translate = (nl: string, en: string) =>
+    i18n.language === "nl" ? nl : en;
+
+  useEffect(() => {
+    if (!id) return;
+    const controller = new AbortController();
+    const get = async (path: string, params: Record<string, string>) => {
+      const response = await fetch(
+        `${serverURL}${api}/${path}?${new URLSearchParams({ depth: "0", ...params })}`,
+        { credentials: "include", signal: controller.signal },
+      );
+      if (!response.ok) throw new Error(`Status ${response.status}`);
+      return response.json();
+    };
+    const load = async () => {
+      const [donations, cafe]: [{ docs: Donation[] }, Cafe] = await Promise.all(
+        [
+          get("donations", { "where[cafe][equals]": String(id) }),
+          // Not the slug of the form: a new one in a draft doesn't work yet
+          get(`cafes/${id}`, {
+            draft: "false",
+            "select[slug]": "true",
+            "select[_status]": "true",
+          }),
+        ],
+      );
+      setDonation(donations.docs[0]);
+      setLink(donations.docs[0]?.link ?? "");
+      setSlug(cafe._status === "published" ? cafe.slug : undefined);
+      setStatus("ready");
+    };
+    load().catch(() => {
+      if (!controller.signal.aborted) setStatus("failed");
+    });
+    return () => controller.abort();
+  }, [api, id, serverURL]);
+
+  const url = slug && getDonationUrl(slug);
+  const isActive = !!donation?.approved && !!donation.link;
+
+  useEffect(() => {
+    if (!url || !isActive) return;
+    let isCurrent = true;
+    createCode(url)
+      .then((created) => {
+        if (isCurrent) setCode(created);
+      })
+      .catch(() => {
+        if (isCurrent) setStatus("failed");
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [isActive, url]);
+
+  const save = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
+    setError(undefined);
+    const failed = translate(
+      "Opslaan is niet gelukt. Probeer het later nog eens.",
+      "Saving didn't work. Try again later.",
+    );
+    try {
+      const response = await fetch(
+        `${serverURL}${api}/donations${donation ? `/${donation.id}` : ""}?depth=0`,
+        {
+          method: donation ? "PATCH" : "POST",
+          credentials: "include",
+          headers: {
+            "Accept-Language": i18n.language,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            link: formatLink(link),
+            ...(!donation && {
+              cafe: Number(id),
+              // They don't have to approve their own
+              ...(isManager(user) && { approved: true }),
+            }),
+          }),
+        },
+      );
+      const result: {
+        doc?: Donation;
+        errors?: {
+          message?: string;
+          data?: { errors?: { message?: string }[] };
+        }[];
+      } = await response.json();
+      if (!response.ok || !result.doc) {
+        const [first] = result.errors ?? [];
+        setError(first?.data?.errors?.[0]?.message ?? failed);
+        return;
+      }
+      setDonation(result.doc);
+      setLink(result.doc.link ?? "");
+      toast.success(translate("Betaallink opgeslagen", "Payment link saved"));
+    } catch {
+      setError(failed);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (!id)
+    return (
+      <p>
+        {translate(
+          "Sla het Repair Café eerst op, daarna kun je hier een betaallink toevoegen.",
+          "Save the Repair Café first, after that you can add a payment link here.",
+        )}
+      </p>
+    );
+  if (status === "loading")
+    return <p role="status">{translate("Laden…", "Loading…")}</p>;
+  if (status === "failed")
+    return (
+      <p role="alert" className="donation-link__error">
+        {translate(
+          "Laden lukt nu niet. Probeer het later nog eens.",
+          "Loading doesn't work right now. Try again later.",
+        )}
+      </p>
+    );
+
+  return (
+    <section className="donation-link">
+      <p>
+        {translate(
+          "Ontvang donaties met een vaste link en QR-code. Je print de QR-code één keer. Verandert je betaallink, bijvoorbeeld van Tikkie? Dan pas je alleen die hier aan.",
+          "Receive donations with a permanent link and QR code. You print the QR code once. Does your payment link change, for example of Tikkie? Then you only change that here.",
+        )}
+      </p>
+      <TextInput
+        path="donation-payment-link"
+        label={translate("Betaallink", "Payment link")}
+        placeholder="https://tikkie.me/pay/voorbeeld"
+        value={link}
+        description={translate(
+          "Laat leeg om geen donaties te ontvangen.",
+          "Leave empty to not receive donations.",
+        )}
+        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+          setLink(event.target.value)
+        }
+        onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+          if (event.key !== "Enter") return;
+          // Not the form of the Repair Café around it
+          event.preventDefault();
+          save();
+        }}
+      />
+      {error && (
+        <p role="alert" className="donation-link__error">
+          {error}
+        </p>
+      )}
+      <Button
+        margin={false}
+        size="medium"
+        disabled={isSaving || link.trim() === (donation?.link ?? "")}
+        onClick={save}
+      >
+        {translate("Betaallink opslaan", "Save payment link")}
+      </Button>
+      <p role="status">
+        {isActive
+          ? translate(
+              "Goedgekeurd. Wijzigingen werken meteen, de andere organisatoren en de communitymanagers krijgen er een e-mail over.",
+              "Approved. Changes work immediately, the other organisers and the community managers get an email about them.",
+            )
+          : donation?.link
+            ? translate(
+                "Wacht op goedkeuring door een communitymanager. Daarna staat hier de QR-code.",
+                "Waiting for approval by a community manager. After that the QR code is here.",
+              )
+            : donation?.approved
+              ? translate(
+                  "Donaties staan uit, de donatielink en de QR-code werken nu niet.",
+                  "Donations are off, the donation link and the QR code don't work now.",
+                )
+              : !isManager(user) &&
+                translate(
+                  "Een communitymanager keurt de eerste betaallink goed. Latere wijzigingen werken meteen.",
+                  "A community manager approves the first payment link. Later changes work immediately.",
+                )}
+      </p>
+      {donation?.link && !donation.approved && isManager(user) && (
+        <a href={`${serverURL}${admin}/collections/donations/${donation.id}`}>
+          {translate("Controleren en goedkeuren", "Check and approve")}
+        </a>
+      )}
+      {isActive && !url && (
+        <p>
+          {translate(
+            "De QR-code staat hier zodra het Repair Café op de website staat.",
+            "The QR code is here once the Repair Café is on the website.",
+          )}
+        </p>
+      )}
+      {isActive && url && (
+        <>
+          <h3>
+            {translate(
+              "Vaste donatielink en QR-code",
+              "Permanent donation link and QR code",
+            )}
+          </h3>
+          <a
+            className="donation-link__url"
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {url.replace("https://", "")}
+          </a>
+          {code && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}
+              <img
+                className="donation-link__code"
+                src={code.svg}
+                alt={translate(`QR-code van ${url}`, `QR code of ${url}`)}
+              />
+              <div className="donation-link__downloads">
+                {(["svg", "png"] as const).map((type) => (
+                  <a
+                    key={type}
+                    className="btn btn--style-secondary btn--size-medium btn--withoutPopup"
+                    href={code[type]}
+                    download={`qr-${slug}.${type}`}
+                  >
+                    {translate("Download", "Download")} {type.toUpperCase()}
+                  </a>
+                ))}
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

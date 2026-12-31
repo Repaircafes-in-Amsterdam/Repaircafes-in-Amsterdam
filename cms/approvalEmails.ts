@@ -67,7 +67,10 @@ const TEXTS = {
 };
 
 /** Only people who use their account, so not who's still invited. */
-async function findUsers(req: PayloadRequest, where: Where): Promise<User[]> {
+export async function findUsers(
+  req: PayloadRequest,
+  where: Where,
+): Promise<User[]> {
   const { docs } = await req.payload.find({
     collection: "users",
     depth: 0,
@@ -80,7 +83,7 @@ async function findUsers(req: PayloadRequest, where: Where): Promise<User[]> {
 }
 
 /** Everyone who can approve it: all community managers, or the admins when there are none. */
-async function findManagers(req: PayloadRequest): Promise<User[]> {
+export async function findManagers(req: PayloadRequest): Promise<User[]> {
   const managers = await findUsers(req, {
     role: { equals: "community-manager" },
   });

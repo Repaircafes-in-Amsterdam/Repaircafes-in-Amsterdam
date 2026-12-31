@@ -13,6 +13,7 @@ import { addPages } from "../import/addPages";
 import type { OrganisedCollection } from "../pagePaths";
 import type { Role } from "../roles";
 import { getSampleCafes } from "../sample-data/cafes";
+import { sampleDonationLinks } from "../sample-data/donations";
 import { getSampleFestivals } from "../sample-data/festivals";
 import { cafeChanges, festivalChanges, internal, unfinishedCafe } from "./data";
 import { states } from "./states";
@@ -112,6 +113,14 @@ for (const [index, festival] of getSampleFestivals("nl").entries())
     { description: festivalsInEnglish[index].description },
     festivalChanges[festival.slug],
   );
+
+for (const [slug, link] of Object.entries(sampleDonationLinks))
+  await payload.create({
+    collection: "donations",
+    overrideAccess: true,
+    // One of them is still waiting for approval
+    data: { cafe: ids.cafes[slug], link, approved: slug !== "de-tweede-kans" },
+  });
 
 await addPages(payload);
 

@@ -58,6 +58,10 @@
     "moreInfo": "More information",
     "contact": "Contact",
     "links": "Links",
+    "donate": {
+      "title": "Donate",
+      "link": "Donate to {name}"
+    },
     "social": "Social",
     "read-more-about-repair-cafes": "Read more about Repair Cafés",
     "jsonLd": {

@@ -69,6 +69,39 @@
     color: var(--theme-error-500);
   }
 
+  /* The payment link and QR code, see cms/components/DonationLink.tsx */
+  .donation-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--base) * 0.8);
+    max-width: 45rem;
+  }
+  .donation-link :is(h3, p) {
+    margin: 0;
+  }
+  .donation-link .field-type {
+    width: 100%;
+    margin: 0;
+  }
+  .donation-link__error {
+    color: var(--theme-error-500);
+  }
+  .donation-link__url {
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+  .donation-link__code {
+    width: 12rem;
+    max-width: 100%;
+    aspect-ratio: 1;
+  }
+  .donation-link__downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--base) * 0.4);
+  }
+
   /* What's waiting for approval, see cms/components/ApprovalNotice.tsx */
   .approval-notice {
     display: flex;

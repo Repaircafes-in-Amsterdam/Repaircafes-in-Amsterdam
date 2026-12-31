@@ -7,8 +7,10 @@ import BasePage from "@/app/components/BasePage";
 import DetailsSection from "@/app/components/DetailsSection";
 import OpeningTimes from "@/app/components/OpeningTimes";
 import { getCafe, getCafes } from "@/app/data/cafes";
+import { getPaymentLink } from "@/app/data/donations";
 import { getPreviewPath } from "@/app/data/preview";
 import { getMovedSlug } from "@/app/data/redirects";
+import { getDonationPath } from "@/cms/donationLink";
 import { getPagePath } from "@/cms/pagePaths";
 import type { Cafe } from "@/cms/payload-types";
 import { Event } from "@/app/types";
@@ -69,13 +71,25 @@ export default async function CafeServer(props: {
 
   return (
     <>
-      <CafeClient rc={rc} next={next} />
+      <CafeClient
+        rc={rc}
+        next={next}
+        canDonate={!!(await getPaymentLink(rc))}
+      />
       {(await getPreviewPath()) && <EnsurePreviewBar />}
     </>
   );
 }
 
-function CafeClient({ rc, next }: { rc: Cafe; next?: string }) {
+function CafeClient({
+  rc,
+  next,
+  canDonate,
+}: {
+  rc: Cafe;
+  next?: string;
+  canDonate: boolean;
+}) {
   const locale = useLocale();
   const t = useTranslations("cafe");
   const openingDaysT = useTranslations("openingDays");
@@ -141,6 +155,21 @@ function CafeClient({ rc, next }: { rc: Cafe; next?: string }) {
           links={{ facebook: rc.facebook, instagram: rc.instagram }}
           name={rc.name}
         />
+        {canDonate && (
+          <DetailsSection title={t("donate.title")}>
+            {/* Not a Link, that would already open the payment link to prefetch it */}
+            <a
+              href={getDonationPath(rc.slug)}
+              className="flex items-center gap-1"
+              rel="nofollow noreferrer"
+              target="_blank"
+              data-ph-capture-attribute-link-type="donate"
+            >
+              <ExternalLink className="shrink-0" aria-hidden />
+              {t("donate.link", { name: rc.name })}
+            </a>
+          </DetailsSection>
+        )}
         <Link
           href="/repaircafes"
           className="mt-2 flex items-center gap-1"
