@@ -13,9 +13,10 @@ type StatsChartsProps = {
     frequency: string;
     day: string;
     dayType: string;
-    officeHours: string;
+    outsideOfficeHours: string;
     district: string;
   };
+  outsideOfficeHoursNote: string;
 };
 
 function LoadingCard() {
@@ -47,7 +48,12 @@ function LoadingCards() {
   );
 }
 
-function BrowserStatsCharts({ stats, locale, titles }: StatsChartsProps) {
+function BrowserStatsCharts({
+  stats,
+  locale,
+  titles,
+  outsideOfficeHoursNote,
+}: StatsChartsProps) {
   use(browser("Recharts measures the size of its container."));
 
   return (
@@ -68,8 +74,9 @@ function BrowserStatsCharts({ stats, locale, titles }: StatsChartsProps) {
         locale={locale}
       />
       <PieChartCard
-        title={titles.officeHours}
-        buckets={stats.officeHoursBuckets}
+        title={titles.outsideOfficeHours}
+        buckets={stats.outsideOfficeHoursBuckets}
+        note={outsideOfficeHoursNote}
         locale={locale}
       />
       <DistrictChart

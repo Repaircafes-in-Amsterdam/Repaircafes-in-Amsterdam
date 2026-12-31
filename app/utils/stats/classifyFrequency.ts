@@ -1,6 +1,7 @@
 import { getOccurrenceDates } from "./getCafeOccurrences";
 
 export const FREQUENCY_BUCKET_IDS = [
+  "multiplePerWeek",
   "weekly",
   "biweekly",
   "monthly",
@@ -15,7 +16,7 @@ type FrequencyThreshold = {
 };
 
 const FREQUENCY_BUCKETS: FrequencyThreshold[] = [
-  { id: "other", maxGapDays: 6 },
+  { id: "multiplePerWeek", maxGapDays: 6 },
   { id: "weekly", maxGapDays: 10.5 },
   { id: "biweekly", maxGapDays: 20.5 },
   { id: "monthly", maxGapDays: 40 },

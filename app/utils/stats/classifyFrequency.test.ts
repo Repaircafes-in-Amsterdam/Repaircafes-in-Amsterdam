@@ -33,9 +33,9 @@ describe("classifyFrequency", () => {
     ).toBe("weekly");
   });
 
-  it("classifies multi-days weekly rules as other based on gap", () => {
+  it("classifies multi-days weekly rules as multiple per week based on gap", () => {
     expect(classifyRRuleFrequency(["FREQ=WEEKLY;BYDAY=TU,SA;INTERVAL=1"])).toBe(
-      "other",
+      "multiplePerWeek",
     );
   });
 
@@ -58,6 +58,6 @@ describe("classifyFrequency", () => {
         "FREQ=WEEKLY;BYDAY=TU;INTERVAL=1",
         "FREQ=WEEKLY;BYDAY=SA;INTERVAL=1",
       ]),
-    ).toBe("other");
+    ).toBe("multiplePerWeek");
   });
 });

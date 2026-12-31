@@ -2,16 +2,16 @@ import type { Cafe } from "@/cms/payload-types";
 import classifyDay, { type DayBucket } from "./classifyDay";
 import classifyDayType, { type DayTypeBucket } from "./classifyDayType";
 import { classifyFrequency, type FrequencyBucket } from "./classifyFrequency";
-import classifyOfficeHours, {
-  type OfficeHoursBucket,
-} from "./classifyOfficeHours";
+import classifyOutsideOfficeHours, {
+  type OutsideOfficeHoursBucket,
+} from "./classifyOutsideOfficeHours";
 import getCafeOccurrences from "./getCafeOccurrences";
 
 export type CafeStats = {
   frequency: FrequencyBucket;
   day: DayBucket;
   dayType: DayTypeBucket;
-  officeHours: OfficeHoursBucket;
+  outsideOfficeHours: OutsideOfficeHoursBucket;
   district: string;
 };
 
@@ -28,7 +28,7 @@ export default function getCafeStats(cafe: Cafe): CafeStats | null {
     frequency: classifyFrequency(dates),
     day: classifyDay(dates),
     dayType: classifyDayType(dates),
-    officeHours: classifyOfficeHours(occurrences),
+    outsideOfficeHours: classifyOutsideOfficeHours(occurrences),
     district: cafe.district,
   };
 }

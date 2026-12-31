@@ -4,7 +4,7 @@ import countBuckets, { countDynamicBuckets } from "./countBuckets";
 import { DAY_BUCKET_IDS } from "./classifyDay";
 import { DAY_TYPE_BUCKET_IDS } from "./classifyDayType";
 import { FREQUENCY_BUCKET_IDS } from "./classifyFrequency";
-import { OFFICE_HOURS_BUCKET_IDS } from "./classifyOfficeHours";
+import { OUTSIDE_OFFICE_HOURS_BUCKET_IDS } from "./classifyOutsideOfficeHours";
 import getCafeStats, { getCafesStats } from "./getCafeStats";
 
 describe("getCafeStats", () => {
@@ -83,10 +83,14 @@ describe("getCafeStats", () => {
     ]);
 
     expect(
-      countBuckets(stats, OFFICE_HOURS_BUCKET_IDS, (cafe) => cafe.officeHours),
+      countBuckets(
+        stats,
+        OUTSIDE_OFFICE_HOURS_BUCKET_IDS,
+        (cafe) => cafe.outsideOfficeHours,
+      ),
     ).toEqual([
-      { id: "yes", value: 1 },
-      { id: "no", value: 2 },
+      { id: "daytime", value: 1 },
+      { id: "weekendOrEvening", value: 2 },
       { id: "both", value: 1 },
     ]);
 
@@ -99,10 +103,11 @@ describe("getCafeStats", () => {
     expect(
       countBuckets(stats, FREQUENCY_BUCKET_IDS, (cafe) => cafe.frequency),
     ).toEqual([
+      { id: "multiplePerWeek", value: 1 },
       { id: "weekly", value: 3 },
       { id: "biweekly", value: 0 },
       { id: "monthly", value: 0 },
-      { id: "other", value: 1 },
+      { id: "other", value: 0 },
     ]);
   });
 

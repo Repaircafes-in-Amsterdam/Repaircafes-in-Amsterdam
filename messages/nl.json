@@ -140,20 +140,23 @@
     },
     "rcs": "Repair {numRepairCafes, plural, one {Café} other {Cafés}}",
     "period": "Tijdens de komende {periodMonths} {periodMonths, plural, one {maand} other {maanden}}",
-    "events": "Repair Café {numEvents, plural, one {evenement} other {evenementen}}",
-    "eventsPerMonth": "{numEventsPerMonth, plural, one {evenement} other {evenementen}} per maand",
-    "eventsPerDay": "{numEventsPerDay, plural, one {evenement} other {evenementen}} per dag",
-    "daysWithEvents": "{numDaysWithEvents, plural, one {dag} other {dagen}} met minstens één Repair Café",
-    "dailyCoverage": "van de dagen hebben minstens één Repair Café",
-    "frequencyTitle": "Frequenties",
+    "events": "Repair Café-{numEvents, plural, one {bijeenkomst} other {bijeenkomsten}}",
+    "eventsPerMonth": "{numEventsPerMonth, plural, one {bijeenkomst} other {bijeenkomsten}} per maand",
+    "eventsPerDay": "{numEventsPerDay, plural, one {bijeenkomst} other {bijeenkomsten}} per dag",
+    "dailyCoverage": "van de dagen is er minstens één Repair Café ({numDaysWithEvents, plural, one {# dag} other {# dagen}})",
+    "hours": "uur open, gemiddeld {average} uur per bijeenkomst",
+    "maxCafesPerDay": "{maxCafesPerDay, plural, one {Repair Café} other {Repair Cafés}} op de drukste dag",
+    "frequencyTitle": "Regelmaat",
     "dayTitle": "Dag",
-    "dayTypeTitle": "Dag type",
-    "officeHoursTitle": "Tijdens kantooruren",
+    "dayTypeTitle": "Werkdag of weekend",
+    "outsideOfficeHoursTitle": "Wanneer open",
+    "outsideOfficeHoursNote": "Avond: open tot 18:00 of later",
     "districtTitle": "Stadsdeel",
     "districtTooltip": "{value} in {district}",
     "frequencyBuckets": {
+      "multiplePerWeek": "Meerdere keren per week",
       "weekly": "Wekelijks",
-      "biweekly": "Tweewekelijks",
+      "biweekly": "Elke 2 weken",
       "monthly": "Maandelijks",
       "other": "Overig"
     },
@@ -172,9 +175,9 @@
       "weekend": "Weekend",
       "both": "Beide"
     },
-    "officeHoursBuckets": {
-      "yes": "Ja",
-      "no": "Nee",
+    "outsideOfficeHoursBuckets": {
+      "daytime": "Doordeweeks overdag",
+      "weekendOrEvening": "Weekend of avond",
       "both": "Beide"
     }
   },
