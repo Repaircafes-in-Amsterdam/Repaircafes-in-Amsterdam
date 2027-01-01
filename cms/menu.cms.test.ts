@@ -354,7 +354,7 @@ describe("access", () => {
       revert.handler(await createLocalReq({ user }, payload));
     for (const user of others) expect((await run(user)).status).toBe(403);
     expect((await run(as("admin"))).status).toBe(200);
-    expect((await find("nl")).links[0].text).toBe("Agenda");
-    expect((await find("en")).links[0].text).toBe("Agenda");
+    expect((await find("nl")).links).toEqual(links);
+    expect((await find("en")).links).toEqual(english);
   });
 });

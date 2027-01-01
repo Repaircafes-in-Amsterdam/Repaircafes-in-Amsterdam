@@ -25,10 +25,12 @@ export default function MenuLink({
       </a>
     );
   }
+  // The link can have a part after ? or #, the pathname never has
+  const isCurrent = pathname === href.split(/[?#]/)[0];
   return (
     <Link
       href={href}
-      aria-current={pathname === href ? "page" : undefined}
+      aria-current={isCurrent ? "page" : undefined}
       className={className}
     >
       {children}
