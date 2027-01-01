@@ -4,7 +4,7 @@ import path from "node:path";
 const PREFIX = "repaircafes_demo_";
 
 /** Every folder, so every worktree, has its own demo database. */
-export function getDatabaseName(folder) {
+export function getDatabaseName(folder, suffix = "") {
   const name = path
     .basename(folder)
     .toLowerCase()
@@ -12,7 +12,7 @@ export function getDatabaseName(folder) {
     .slice(0, 30);
   // Folders in different places can have the same name
   const hash = createHash("sha256").update(folder).digest("hex").slice(0, 6);
-  return `${PREFIX}${name}_${hash}`;
+  return `${PREFIX}${name}_${hash}${suffix}`;
 }
 
 export const isDemoDatabaseName = (name) =>

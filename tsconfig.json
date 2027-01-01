@@ -42,12 +42,15 @@
     ".next-lighthouse/types/**/*.ts",
     ".next-e2e/dev/types/**/*.ts",
     ".next-lighthouse/dev/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    ".next-screenshots/types/**/*.ts",
+    ".next-screenshots/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
     ".next-demo",
     ".next-e2e",
-    ".next-lighthouse"
+    ".next-lighthouse",
+    ".next-screenshots"
   ]
 }

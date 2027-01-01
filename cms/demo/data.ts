@@ -89,4 +89,12 @@ export const approvals: {
     slug: "buurthuis-de-schets",
     data: { email: "schets@example.org" },
   },
+  {
+    account: "feedback",
+    collection: "cafes",
+    slug: "buurtcentrum-voorbeeld",
+    data: { email: "buurtcentrum@example.org" },
+    message:
+      "Bedankt! Kun je bij 'Meer informatie' nog zetten of bezoekers zich moeten aanmelden?",
+  },
 ];

@@ -42,6 +42,13 @@ export const accounts = [
     cafes: ["buurthuis-de-schets"],
   },
   {
+    id: "feedback",
+    name: "Bo Bedenksel",
+    role: "organiser",
+    about: "only Buurtcentrum Voorbeeld, which was sent back with feedback",
+    cafes: ["buurtcentrum-voorbeeld"],
+  },
+  {
     id: "invited",
     name: "Nova Nieuw",
     role: "organiser",
