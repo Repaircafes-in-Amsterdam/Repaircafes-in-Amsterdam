@@ -40,6 +40,8 @@ export default buildConfig({
     meta: {
       titleSuffix: " - Repair Cafés in Amsterdam",
       icons: [{ rel: "icon", type: "image/svg+xml", url: "/icon.svg" }],
+      // Instead of app/manifest.ts, so adding the admin to a home screen opens the admin, not the website
+      manifest: "/admin/manifest.webmanifest",
     },
   },
   collections: [Cafes, Donations, Festivals, Pages, Redirects, Users].map(
