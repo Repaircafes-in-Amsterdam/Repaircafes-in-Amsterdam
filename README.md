@@ -34,6 +34,8 @@ This starts a database, fills it with made-up Repair Cafés and festivals and th
 | `organiser@example.test` | Organiser of four Repair Cafés and two festivals: published, draft and with unpublished changes         |
 | `fellow@example.test`    | Organiser, shares the Repair Café Bibliotheek Fictie with the one above                                 |
 | `other@example.test`     | Organiser of only Buurthuis De Schets                                                                   |
+| `feedback@example.test`  | Organiser of only Buurtcentrum Voorbeeld, which was sent back with feedback                             |
+| `new@example.test`       | Organiser who doesn't organise anything yet                                                             |
 | `invited@example.test`   | Invited as an organiser. Has no password yet, the terminal shows the link to choose one. It works once. |
 | `assistant@example.test` | [Assistant](docs/cms-assistant.md), only for the API, with the key `demo-assistant-key`                 |
 
@@ -58,6 +60,74 @@ npm run demo
 Remove it with `git worktree remove ../review-something`, the next `npm run demo` anywhere removes its database. They all share one database server, so `npm run db:stop` stops it for all of them.
 
 To change the example data see `cms/demo` and `scripts/demo/accounts.mjs`. The Repair Cafés and festivals themselves come from `cms/sample-data`.
+
+### Screenshots of the CMS
+
+Organisers keep their own Repair Cafés and festivals up to date. Their start page shows the status, the next opening and any feedback:
+
+![The start page of an organiser with several Repair Cafés and festivals](docs/cms-screenshots/03-dashboard.png)
+
+With a single Repair Café, that was sent back with feedback:
+
+![The start page of an organiser with one Repair Café and feedback from a community manager](docs/cms-screenshots/03-dashboard-commentaar.png)
+
+Community managers see what's waiting for approval, and which Repair Cafés and festivals don't have an organiser yet:
+
+![The start page of a community manager](docs/cms-screenshots/20-communitymanager-dashboard.png)
+
+<details>
+<summary>More screenshots, as an organiser</summary>
+
+#### Logging in
+
+![The login page](docs/cms-screenshots/02-inloggen.png)
+
+#### The start page of an organiser without any Repair Cafés or festivals
+
+![A welcome with buttons to add a Repair Café or festival](docs/cms-screenshots/03-dashboard-leeg.png)
+
+#### The menu
+
+![The menu, with the Repair Cafés and festivals](docs/cms-screenshots/03b-menu.png)
+
+#### The lists of Repair Cafés and festivals
+
+![The list of Repair Cafés](docs/cms-screenshots/04-repair-cafes-overzicht.png)
+
+![The list of festivals](docs/cms-screenshots/12-festivals-overzicht.png)
+
+#### Editing a Repair Café
+
+![The details of a Repair Café](docs/cms-screenshots/05-repair-cafe-gegevens.png)
+
+![Its location](docs/cms-screenshots/06-repair-cafe-locatie.png)
+
+![Its opening times](docs/cms-screenshots/07-repair-cafe-openingstijden.png)
+
+![Its opening times, with everything unfolded](docs/cms-screenshots/08-repair-cafe-openingstijden-open.png)
+
+#### Editing a festival
+
+![The form of a festival that waits for approval](docs/cms-screenshots/13-festival-bewerken.png)
+
+#### Account
+
+![The account of an organiser](docs/cms-screenshots/14-account.png)
+
+#### On a phone
+
+<img src="docs/cms-screenshots/15-mobiel-overzicht.png" alt="The list of Repair Cafés on a phone" width="300">
+<img src="docs/cms-screenshots/16-mobiel-repair-cafe.png" alt="Editing a Repair Café on a phone" width="300">
+
+</details>
+
+They're in `docs/cms-screenshots`, in Dutch and with the made-up data of the demo. After changing how the CMS looks, make them again (requires Docker, and once `npx playwright install chromium`):
+
+```bash
+npm run cms-screenshots
+```
+
+Add `-- --only dashboard` for only the ones with that in their name. It uses its own database and removes it afterwards, so your demo stays as it is. To add one, see `scripts/cms-screenshots.mjs`.
 
 ### CMS (optional)
 
@@ -237,6 +307,7 @@ The Repair Café data is also available as a read-only API, if you'd like to bui
 
 - `dev` Start in development mode.
 - `demo` Start in development mode with made-up data and accounts, see [Demo of the CMS](#demo-of-the-cms).
+- `cms-screenshots` Make the screenshots of the CMS for this README again, see [Screenshots of the CMS](#screenshots-of-the-cms).
 - `build` Build for production usage.
 - `build:analyze` Build for production usage and analyze the bundle.
 - `start` Start a Next.js production server, using build code.
