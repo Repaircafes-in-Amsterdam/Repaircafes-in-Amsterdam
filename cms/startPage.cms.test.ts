@@ -229,8 +229,8 @@ describe("what an organiser sees", () => {
     const coming = await createFestival("B coming", [FUTURE]);
     const sentBack = await createFestival("C over, sent back", [PAST]);
     await link({ festivals: [submitted, coming, sentBack] });
-    // Submitting needs a description in both languages
-    for (const id of [submitted, sentBack])
+    // Submitting and publishing need a description in both languages
+    for (const id of [submitted, coming, sentBack])
       for (const locale of ["nl", "en"] as const)
         await payload.update({
           collection: "festivals",
@@ -240,6 +240,13 @@ describe("what an organiser sees", () => {
           overrideAccess: true,
           data: { description: "Text", _status: "draft" },
         });
+    // Since drafts come before what's submitted anyway
+    await payload.update({
+      collection: "festivals",
+      id: coming,
+      overrideAccess: true,
+      data: { _status: "published" },
+    });
     const save = (id: number, user: User, approval: string, data = {}) =>
       payload.update({
         collection: "festivals",
