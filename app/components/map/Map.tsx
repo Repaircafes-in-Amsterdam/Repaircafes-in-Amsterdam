@@ -8,6 +8,7 @@ import {
   type StyleSpecification,
 } from "maplibre-gl";
 import { MapRC } from "../../types";
+import MapCredits from "./MapCredits";
 import MapMarker from "./MapMarker";
 import MapZoomControl from "./MapZoomControl";
 import classes from "../../utils/classes";
@@ -22,11 +23,14 @@ export default function Map({
   data,
   active,
   onSelect,
+  creditsContainer,
   className,
 }: {
   data: MapRC[];
   active?: string;
   onSelect?: (slug: string) => void;
+  /** The element to show the map credits in, outside the map itself. */
+  creditsContainer: HTMLElement | null;
   className?: string;
 }) {
   const bounds = data.reduce(
@@ -43,7 +47,8 @@ export default function Map({
   return (
     <div
       className={classes(
-        "attrib-link:text-blue! attrib:bg-white! relative flex h-full w-full flex-col",
+        // Isolated, so the z-indexes of markers and controls never place them above things outside the map.
+        "relative isolate flex h-full w-full flex-col",
         className,
       )}
     >
@@ -51,7 +56,8 @@ export default function Map({
         id="map-container"
         initialViewState={{ bounds, fitBoundsOptions: { padding: 40 } }}
         mapStyle={bakedMapStyle}
-        attributionControl={{ compact: false }}
+        // Shown by MapCredits instead
+        attributionControl={false}
         dragRotate={false}
         touchPitch={false}
         pitchWithRotate={false}
@@ -80,6 +86,7 @@ export default function Map({
           />
         ))}
         <MapZoomControl />
+        {creditsContainer && <MapCredits container={creditsContainer} />}
       </MapLibreMap>
     </div>
   );
