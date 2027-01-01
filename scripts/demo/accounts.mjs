@@ -21,7 +21,11 @@ export const accounts = [
       "atelier-de-proef",
       "het-nieuwe-idee",
     ],
-    festivals: ["leer-repareren", "reparatiemarkt-diemen"],
+    festivals: [
+      "leer-repareren",
+      "reparatiemarkt-diemen",
+      "buurtfeest-met-bakfietsen",
+    ],
   },
   {
     id: "fellow",
@@ -44,6 +48,12 @@ export const accounts = [
     about: "invited, still has to choose a password",
     cafes: ["de-draad"],
     invited: true,
+  },
+  {
+    id: "new",
+    name: "Noor Begin",
+    role: "organiser",
+    about: "doesn't organise anything yet",
   },
   {
     id: "assistant",

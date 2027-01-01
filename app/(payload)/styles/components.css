@@ -140,26 +140,6 @@
     display: none;
   }
 
-  /* The overview on the start page, see cms/components/WithoutOrganiser.tsx */
-  .without-organiser :is(h2, p) {
-    margin: 0 0 calc(var(--base) * 0.4);
-  }
-  .without-organiser h2 {
-    font-size: 1.25rem;
-  }
-  .without-organiser summary {
-    padding-block: calc(var(--base) * 0.3);
-    cursor: pointer;
-  }
-  .without-organiser ul {
-    margin: 0 0 var(--base);
-    padding-inline-start: var(--base);
-    columns: 16rem;
-  }
-  .without-organiser li {
-    padding-block: 4px;
-  }
-
   /* payload-theme already makes the statuses "active" and "expired" green and red */
   .table td .selected--invited {
     --pt-tone-bg: color-mix(in srgb, var(--pt-info) 12%, transparent);

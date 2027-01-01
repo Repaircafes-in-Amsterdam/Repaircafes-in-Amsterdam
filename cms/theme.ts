@@ -1,3 +1,4 @@
+import type { Plugin } from "payload";
 import { payloadTheme } from "payload-theme";
 import { colors } from "../colors.mjs";
 
@@ -14,9 +15,6 @@ export const theme = payloadTheme({
   logoHeight: 40,
   // Everyone sees the look configured here
   customizer: false,
-  dashboard: {
-    widgets: [{ component: "/cms/components/WithoutOrganiser", width: "full" }],
-  },
   // By collection slug, from lucide.dev. Add one when adding a collection.
   nav: {
     icons: {
@@ -35,6 +33,21 @@ export const theme = payloadTheme({
       video: "square-play",
       faq: "circle-question-mark",
       contact: "mail",
+    },
+  },
+});
+
+/** Goes after the theme, which always sets its own start page. */
+export const startPage: Plugin = (config) => ({
+  ...config,
+  admin: {
+    ...config.admin,
+    components: {
+      ...config.admin?.components,
+      views: {
+        ...config.admin?.components?.views,
+        dashboard: { Component: "/cms/components/StartPage" },
+      },
     },
   },
 });

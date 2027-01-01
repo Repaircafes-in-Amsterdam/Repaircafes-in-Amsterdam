@@ -19,7 +19,7 @@ import {
   isLocalDatabase,
 } from "./cms/environment";
 import { passwordTexts } from "./cms/password";
-import { theme } from "./cms/theme";
+import { startPage, theme } from "./cms/theme";
 import { dutchCorrections, englishCorrections } from "./cms/translations";
 
 // Not import.meta.dirname, Turbopack leaves that undefined
@@ -89,7 +89,7 @@ export default buildConfig({
   // Vercel pauses servers that have nothing to do, which also pauses the timer that closes unused
   // connections. This waits for that timer first. It does nothing outside Vercel.
   onInit: ({ db }) => attachDatabasePool(db.pool),
-  plugins: [theme],
+  plugins: [theme, startPage],
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
     outputFile: path.resolve(dirname, "cms/payload-types.ts"),

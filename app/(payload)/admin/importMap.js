@@ -52,9 +52,8 @@ import { AvatarProvider as AvatarProvider_37fe5310e1c82b2fade6b239ca4c79e5 } fro
 import { ThemeStyles as ThemeStyles_37fe5310e1c82b2fade6b239ca4c79e5 } from 'payload-theme/rsc'
 import { ThemeProvider as ThemeProvider_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
 import { ListQuickActions as ListQuickActions_f436cf2a4719114d9e44505773a04007 } from 'payload-theme/client'
-import { Dashboard as Dashboard_37fe5310e1c82b2fade6b239ca4c79e5 } from 'payload-theme/rsc'
+import { default as default_7c911a620077dfba295e2b0b5b9d6b66 } from '../../../cms/components/StartPage'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
-import { default as default_89a0bd1308c4d27c2e4643c39c594cfc } from '../../../cms/components/WithoutOrganiser'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -112,7 +111,6 @@ export const importMap = {
   "payload-theme/rsc#ThemeStyles": ThemeStyles_37fe5310e1c82b2fade6b239ca4c79e5,
   "payload-theme/client#ThemeProvider": ThemeProvider_f436cf2a4719114d9e44505773a04007,
   "payload-theme/client#ListQuickActions": ListQuickActions_f436cf2a4719114d9e44505773a04007,
-  "payload-theme/rsc#Dashboard": Dashboard_37fe5310e1c82b2fade6b239ca4c79e5,
-  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
-  "/cms/components/WithoutOrganiser#default": default_89a0bd1308c4d27c2e4643c39c594cfc
+  "/cms/components/StartPage#default": default_7c911a620077dfba295e2b0b5b9d6b66,
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

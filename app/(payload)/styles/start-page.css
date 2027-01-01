@@ -1,0 +1,197 @@
+/* The start page of the admin, see cms/components/StartPage.tsx. The cards (.pt-dash__card), the table
+ * and the colors are those of payload-theme. */
+@layer payload {
+  .start-page {
+    display: grid;
+    /* The theme makes it as high as the window */
+    align-content: start;
+    gap: calc(var(--base) * 1.8);
+    padding-block: calc(var(--base) * 1.2) calc(var(--base) * 3);
+  }
+  .start-page :is(h1, h2, h3, p, ul) {
+    margin: 0;
+  }
+  .start-page h2 {
+    font-size: 18px;
+  }
+  .start-page h3 {
+    font-size: var(--pt-text-lg);
+    overflow-wrap: anywhere;
+  }
+  .start-page :is(h2, h3) small {
+    color: var(--theme-elevation-500);
+    font-size: inherit;
+    font-weight: 400;
+  }
+  .start-page ul {
+    padding: 0;
+    list-style: none;
+  }
+  .start-page section {
+    display: grid;
+    gap: calc(var(--base) * 0.6);
+    min-width: 0;
+  }
+
+  /* The theme lifts a card when you point at it, so all of it should work as its button */
+  .start-page li.pt-dash__card .btn {
+    position: static;
+    /* The theme moves a pressed button, which would keep the click inside it */
+    transform: none;
+  }
+  .start-page li.pt-dash__card .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .start-page section.pt-dash__card,
+  .start-page p.pt-dash__card {
+    transform: none;
+    border-color: var(--theme-border-color);
+    box-shadow: var(--pt-shadow-xs);
+  }
+
+  .start-page__pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--theme-elevation-100);
+    color: var(--theme-elevation-600);
+    font-size: var(--pt-text-2xs);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .start-page__pill[data-tone="ok"] {
+    background: color-mix(in srgb, var(--pt-ok) 12%, transparent);
+    color: var(--pt-ok-text);
+  }
+  .start-page__pill[data-tone="info"] {
+    background: color-mix(in srgb, var(--pt-info) 12%, transparent);
+    color: var(--pt-info-text);
+  }
+  .start-page__pill[data-tone="warn"] {
+    background: color-mix(in srgb, var(--pt-warn) 13%, transparent);
+    color: var(--pt-warn-text);
+  }
+
+  /* Organisers */
+  .start-page .start-page__own {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .start-page__own > .btn {
+    grid-area: 1 / 2;
+  }
+  .start-page__cards {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 16px;
+  }
+  .start-page__cards--wide {
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  }
+  .start-page__cards .btn {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+  .start-page__card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .start-page__cards small {
+    display: block;
+    color: var(--theme-elevation-500);
+    font-size: var(--pt-text-xs);
+  }
+  .start-page__statuses,
+  .start-page__add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .start-page .approval-notice {
+    margin: 0;
+    gap: 4px;
+  }
+  @media (max-width: 768px) {
+    .start-page__own > .btn {
+      grid-area: auto / 1 / auto / -1;
+      justify-self: start;
+    }
+  }
+
+  /* Managers */
+  .start-page .start-page__waiting {
+    margin: 0;
+    padding: 0;
+  }
+  .start-page__waiting table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .start-page__waiting td:last-child {
+    text-align: end;
+  }
+  .start-page__waiting strong {
+    font-weight: 500;
+  }
+  .start-page :is(.start-page__waiting, .start-page__without) a {
+    text-decoration: underline;
+  }
+  .start-page .start-page__done {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .start-page__done svg {
+    width: 20px;
+    color: var(--pt-ok-text);
+  }
+  .start-page__without {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+    gap: 16px;
+  }
+  .start-page__without ul {
+    columns: 11rem;
+  }
+  .start-page__without li {
+    padding-block: 4px;
+    break-inside: avoid;
+  }
+  @media (max-width: 768px) {
+    .start-page__without {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* Every row becomes a name with the details below it, and the link next to them */
+    .start-page__waiting thead {
+      display: none;
+    }
+    .start-page__waiting tr {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+      padding: 12px 80px 12px 18px;
+      border-bottom: 1px solid var(--theme-elevation-100);
+    }
+    .start-page__waiting tr:last-child {
+      border-bottom: 0;
+    }
+    .start-page__waiting tbody td {
+      min-width: 0;
+      padding: 0;
+      border: 0;
+    }
+    .start-page__waiting tbody td:first-child {
+      flex-basis: 100%;
+    }
+    .start-page__waiting tbody td:last-child {
+      position: absolute;
+      inset-inline-end: 18px;
+    }
+  }
+}
