@@ -224,6 +224,41 @@ describe("what an organiser sees", () => {
     ]);
   });
 
+  it("has festivals that are over last, unless they were sent back", async () => {
+    const submitted = await createFestival("A over, submitted", [PAST]);
+    const coming = await createFestival("B coming", [FUTURE]);
+    const sentBack = await createFestival("C over, sent back", [PAST]);
+    await link({ festivals: [submitted, coming, sentBack] });
+    // Submitting needs a description in both languages
+    for (const id of [submitted, sentBack])
+      for (const locale of ["nl", "en"] as const)
+        await payload.update({
+          collection: "festivals",
+          id,
+          locale,
+          draft: true,
+          overrideAccess: true,
+          data: { description: "Text", _status: "draft" },
+        });
+    const save = (id: number, user: User, approval: string, data = {}) =>
+      payload.update({
+        collection: "festivals",
+        id,
+        draft: true,
+        overrideAccess: true,
+        data: { ...data, _status: "draft" },
+        req: { user, query: { approval } } as never,
+      });
+    await save(submitted, organiser, "submit");
+    await save(sentBack, organiser, "submit");
+    await save(sentBack, manager, "send-back", { approvalMessage: "When?" });
+    expect((await getOwn("festivals")).map(({ name }) => name)).toEqual([
+      "C over, sent back",
+      "B coming",
+      "A over, submitted",
+    ]);
+  });
+
   it("shows the new dates of a festival that was over", async () => {
     const id = await createFestival("Again", [PAST]);
     await payload.db.updateOne({

@@ -140,11 +140,14 @@ function describeDraft(
   return { label: label[language], tone: "neutral" };
 }
 
-/** What someone still has to do comes first, and festivals that are over last. */
+/**
+ * What someone still has to do comes first, and festivals that are over last. Except when those were
+ * sent back, since there's still feedback to read.
+ */
 function getOrder(draft: Approvable, isOver: boolean): number {
   if (draft.approval === "sent-back") return 0;
-  if (draft.approval === "submitted") return 2;
   if (isOver) return 4;
+  if (draft.approval === "submitted") return 2;
   return isPublished(draft) ? 3 : 1;
 }
 
