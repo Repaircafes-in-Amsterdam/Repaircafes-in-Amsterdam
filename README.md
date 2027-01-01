@@ -106,6 +106,8 @@ Community managers see what's waiting for approval, and which Repair Cafés and 
 
 ![Its opening times, with everything unfolded](docs/cms-screenshots/08-repair-cafe-openingstijden-open.png)
 
+![Its donations, with a payment link and the permanent donation link and QR code](docs/cms-screenshots/09-repair-cafe-donaties.png)
+
 #### Editing a festival
 
 ![The form of a festival that waits for approval](docs/cms-screenshots/13-festival-bewerken.png)

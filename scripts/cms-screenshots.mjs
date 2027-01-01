@@ -77,6 +77,16 @@ const screenshots = [
     },
   },
   {
+    file: "09-repair-cafe-donaties",
+    account: "organiser",
+    // Has an approved payment link, see cms/sample-data/donations.ts
+    document: cafe,
+    async prepare(page) {
+      await openTab("Donaties")(page);
+      await page.getByRole("img", { name: /^QR-code van / }).waitFor();
+    },
+  },
+  {
     file: "12-festivals-overzicht",
     account: "organiser",
     path: "/collections/festivals",
