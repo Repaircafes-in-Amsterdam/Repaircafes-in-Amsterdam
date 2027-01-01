@@ -15,10 +15,11 @@ export default function ClientPage({ data }: { data: MapRC[] }) {
   return (
     <div className="relative flex h-full w-full flex-col">
       <h1 className="sr-only">{t("title")}</h1>
-      <Map data={data} active={value} onSelect={setValue} />
-      {activeData && (
-        <MapPanel active={activeData} onClose={() => setValue("")} />
-      )}
+      <Map data={data} active={value} onSelect={setValue}>
+        {activeData && (
+          <MapPanel active={activeData} onClose={() => setValue("")} />
+        )}
+      </Map>
     </div>
   );
 }

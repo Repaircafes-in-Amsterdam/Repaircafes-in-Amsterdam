@@ -154,6 +154,30 @@ test.describe("map page", () => {
     await expect.poll(() => markerColor(marker(page, slug))).toBe(BLUE);
   });
 
+  test("the panel doesn't overlap the map credits", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    const credits = page.locator(".maplibregl-ctrl-attrib");
+    await expect(credits).toContainText("OpenStreetMap");
+    const bottomOf = async (locator: typeof credits) => {
+      const { y, height } = (await locator.boundingBox())!;
+      return y + height;
+    };
+    const closedBottom = await bottomOf(credits);
+
+    const slug = await findClickableMarker(page);
+    await marker(page, slug).click();
+    const panel = page.getByTestId("map-panel");
+    await expect(panel).toBeVisible();
+    await expect
+      .poll(async () =>
+        Math.abs((await bottomOf(credits)) - (await panel.boundingBox())!.y),
+      )
+      .toBeLessThan(1);
+
+    await page.getByRole("button", { name: t("map.close") }).click();
+    await expect.poll(() => bottomOf(credits)).toBe(closedBottom);
+  });
+
   test("the panel links to the cafe page", async ({ page }) => {
     const slug = await findClickableMarker(page);
     await marker(page, slug).click();
