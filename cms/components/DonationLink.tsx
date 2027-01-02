@@ -2,6 +2,7 @@
 
 import {
   Button,
+  FieldLabel,
   TextInput,
   toast,
   useAuth,
@@ -9,6 +10,7 @@ import {
   useDocumentInfo,
   useTranslation,
 } from "@payloadcms/ui";
+import { Copy, Download } from "lucide-react";
 import {
   type ChangeEvent,
   type KeyboardEvent,
@@ -19,6 +21,8 @@ import { isManager } from "../access";
 import { getDonationUrl } from "../donationLink";
 import type { Cafe, Donation, User } from "../payload-types";
 import { formatLink } from "../utils/formatInput";
+
+const PATH = "donation-payment-link";
 
 type Code = { url: string; svg: string; png: string };
 
@@ -184,6 +188,23 @@ export default function DonationLink() {
     }
   };
 
+  const copyUrl = async () => {
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(
+        translate("Donatielink gekopieerd", "Donation link copied"),
+      );
+    } catch {
+      toast.error(
+        translate(
+          "Kopiëren is niet gelukt. Selecteer de link en kopieer die zelf.",
+          "Copying didn't work. Select the link and copy it yourself.",
+        ),
+      );
+    }
+  };
+
   if (!id)
     return (
       <p>
@@ -205,23 +226,79 @@ export default function DonationLink() {
       </p>
     );
 
+  const approval = isActive
+    ? { tone: "ok", label: translate("Goedgekeurd", "Approved") }
+    : donation?.link
+      ? {
+          tone: "info",
+          label: translate("Wacht op goedkeuring", "Waiting for approval"),
+        }
+      : donation?.approved
+        ? { label: translate("Donaties staan uit", "Donations are off") }
+        : undefined;
+  const explanation = isActive
+    ? translate(
+        "Wijzigingen werken meteen. De andere organisatoren en de communitymanagers krijgen er een e-mail over.",
+        "Changes work immediately. The other organisers and the community managers get an email about them.",
+      )
+    : donation?.link
+      ? translate(
+          "Een communitymanager controleert de betaallink. Daarna staat hier de QR-code.",
+          "A community manager checks the payment link. After that the QR code is here.",
+        )
+      : donation?.approved
+        ? translate(
+            "De donatielink en de QR-code werken nu niet. Vul een betaallink in om weer donaties te ontvangen.",
+            "The donation link and the QR code don't work now. Enter a payment link to receive donations again.",
+          )
+        : !isManager(user) &&
+          translate(
+            "Een communitymanager keurt de eerste betaallink goed. Latere wijzigingen werken meteen.",
+            "A community manager approves the first payment link. Later changes work immediately.",
+          );
+
   return (
     <section className="donation-link">
-      <p>
+      <p className="field-description">
         {translate(
           "Ontvang donaties met een vaste link en QR-code. Je print de QR-code één keer. Verandert je betaallink, bijvoorbeeld van Tikkie? Dan pas je alleen die hier aan.",
           "Receive donations with a permanent link and QR code. You print the QR code once. Does your payment link change, like a new Tikkie? Then you only have to update it here.",
         )}
       </p>
       <TextInput
-        path="donation-payment-link"
-        label={translate("Betaallink", "Payment link")}
+        path={PATH}
+        Label={
+          <div className="donation-link__label">
+            <FieldLabel
+              label={translate("Betaallink", "Payment link")}
+              path={PATH}
+            />
+            <span role="status">
+              {approval && (
+                <span className="status-pill" data-tone={approval.tone}>
+                  {approval.label}
+                </span>
+              )}
+            </span>
+          </div>
+        }
         placeholder="https://tikkie.me/pay/voorbeeld"
         value={link}
-        description={translate(
-          "Laat leeg om geen donaties te ontvangen.",
-          "Leave empty to not receive donations.",
-        )}
+        Description={
+          <div className="field-description">
+            {explanation && <>{explanation} </>}
+            {donation?.link
+              ? translate(
+                  "Maak leeg om geen donaties meer te ontvangen.",
+                  "Clear it to stop receiving donations.",
+                )
+              : !donation?.approved &&
+                translate(
+                  "Laat leeg om geen donaties te ontvangen.",
+                  "Leave empty to not receive donations.",
+                )}
+          </div>
+        }
         onChange={(event: ChangeEvent<HTMLInputElement>) =>
           setLink(event.target.value)
         }
@@ -240,28 +317,6 @@ export default function DonationLink() {
       <Button margin={false} size="medium" disabled={!canSave} onClick={save}>
         {translate("Betaallink opslaan", "Save payment link")}
       </Button>
-      <p role="status">
-        {isActive
-          ? translate(
-              "Goedgekeurd. Wijzigingen werken meteen, de andere organisatoren en de communitymanagers krijgen er een e-mail over.",
-              "Approved. Changes work immediately, the other organisers and the community managers get an email about them.",
-            )
-          : donation?.link
-            ? translate(
-                "Wacht op goedkeuring door een communitymanager. Daarna staat hier de QR-code.",
-                "Waiting for approval by a community manager. After that the QR code is here.",
-              )
-            : donation?.approved
-              ? translate(
-                  "Donaties staan uit, de donatielink en de QR-code werken nu niet.",
-                  "Donations are off, the donation link and the QR code don't work now.",
-                )
-              : !isManager(user) &&
-                translate(
-                  "Een communitymanager keurt de eerste betaallink goed. Latere wijzigingen werken meteen.",
-                  "A community manager approves the first payment link. Later changes work immediately.",
-                )}
-      </p>
       {donation?.link && !donation.approved && isManager(user) && (
         <a href={`${serverURL}${admin}/collections/donations/${donation.id}`}>
           {translate("Controleren en goedkeuren", "Check and approve")}
@@ -286,14 +341,26 @@ export default function DonationLink() {
               )}
             </span>
           </h3>
-          <a
-            className="donation-link__url"
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {url.replace("https://", "")}
-          </a>
+          <div className="donation-link__copy">
+            <a
+              className="donation-link__url"
+              href={url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {url.replace("https://", "")}
+            </a>
+            <Button
+              buttonStyle="secondary"
+              icon={<Copy aria-hidden />}
+              iconPosition="left"
+              margin={false}
+              size="medium"
+              onClick={copyUrl}
+            >
+              {translate("Kopieer link", "Copy link")}
+            </Button>
+          </div>
           {code?.url === url && (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element -- made in the browser */}
@@ -306,11 +373,19 @@ export default function DonationLink() {
                 {(["svg", "png"] as const).map((type) => (
                   <a
                     key={type}
-                    className="btn btn--style-secondary btn--size-medium btn--withoutPopup"
+                    className="btn btn--icon btn--icon-style-without-border btn--icon-position-left btn--style-secondary btn--size-medium btn--withoutPopup"
                     href={code[type]}
                     download={`qr-${slug}.${type}`}
                   >
-                    {translate("Download", "Download")} {type.toUpperCase()}
+                    {/* Like the buttons of Payload, that can't download */}
+                    <span className="btn__content">
+                      <span className="btn__label">
+                        {`Download ${type.toUpperCase()}`}
+                      </span>
+                      <span className="btn__icon">
+                        <Download aria-hidden />
+                      </span>
+                    </span>
                   </a>
                 ))}
               </div>

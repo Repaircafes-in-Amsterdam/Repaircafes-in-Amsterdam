@@ -126,7 +126,7 @@ function Card({
       <CardHead collection={collection} title={title} />
       <div className="start-page__statuses">
         {statuses.map(({ label, tone }) => (
-          <span key={label} className="start-page__pill" data-tone={tone}>
+          <span key={label} className="status-pill" data-tone={tone}>
             {label}
           </span>
         ))}

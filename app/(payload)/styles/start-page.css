@@ -51,28 +51,6 @@
     box-shadow: var(--pt-shadow-xs);
   }
 
-  .start-page__pill {
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: var(--theme-elevation-100);
-    color: var(--theme-elevation-600);
-    font-size: var(--pt-text-2xs);
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .start-page__pill[data-tone="ok"] {
-    background: color-mix(in srgb, var(--pt-ok) 12%, transparent);
-    color: var(--pt-ok-text);
-  }
-  .start-page__pill[data-tone="info"] {
-    background: color-mix(in srgb, var(--pt-info) 12%, transparent);
-    color: var(--pt-info-text);
-  }
-  .start-page__pill[data-tone="warn"] {
-    background: color-mix(in srgb, var(--pt-warn) 13%, transparent);
-    color: var(--pt-warn-text);
-  }
-
   /* Organisers */
   .start-page .start-page__own {
     grid-template-columns: 1fr auto;

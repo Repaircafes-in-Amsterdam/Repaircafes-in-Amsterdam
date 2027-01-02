@@ -80,9 +80,7 @@ function WaitingTable({
                   <strong>{name || t.unnamed}</strong>
                 </td>
                 <td>
-                  <span className="start-page__pill">
-                    {t.types[collection]}
-                  </span>
+                  <span className="status-pill">{t.types[collection]}</span>
                 </td>
                 <td>{isNew ? t.new : t.changes}</td>
                 <td>{organisers.join(", ")}</td>
