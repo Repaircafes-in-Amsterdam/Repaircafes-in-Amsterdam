@@ -17,10 +17,10 @@ export function findWeekdays(text) {
   );
 }
 
-// The days of repeat rules, like ["MO", "FR"].
-export function getRuleDays(rrules) {
-  const days = rrules.flatMap(
-    (rrule) => rrule.match(/BYDAY=([^;]+)/)?.[1].match(/[A-Z]{2}/g) ?? [],
+// The days of opening times, like ["MO", "FR"].
+export function getRuleDays(openingTimes) {
+  const days = openingTimes.flatMap(
+    ({ rrule }) => rrule.match(/BYDAY=([^;]+)/)?.[1].match(/[A-Z]{2}/g) ?? [],
   );
   return [...new Set(days)];
 }
@@ -47,11 +47,12 @@ export function findTimeRanges(text) {
   return [...new Set(ranges)];
 }
 
-export function getTimeRanges({ startTime, endTime }) {
-  return startTime.map(
-    (start, i) =>
-      `${start.padStart(5, "0")}-${(endTime[i] ?? endTime[0]).padStart(5, "0")}`,
+// The time ranges of opening times, written like those of findTimeRanges.
+export function getTimeRanges(openingTimes) {
+  const ranges = openingTimes.map(
+    ({ startTime, endTime }) => `${startTime}-${endTime}`,
   );
+  return [...new Set(ranges)];
 }
 
 // "www.dock.nl" and "dock.nl" are the same site, "dock.nl" and "casino.com" aren't.
@@ -150,24 +151,22 @@ export function getYearsInactive(text) {
   return years > 20 ? undefined : years + months / 12;
 }
 
-// The first and last day of a closed range with a year, undefined for ranges that return every year.
-export function getYearRange(range) {
-  const [first, last = first] = range.split(":");
-  if (!/^\d{4}/.test(first) || !/^\d{4}/.test(last)) return undefined;
-  const from = Temporal.PlainDate.from(
-    first.length === 4
-      ? `${first}-01-01`
-      : first.length === 7
-        ? `${first}-01`
-        : first,
+// The CMS stores days as noon UTC. Days like "2027-01-05" can be compared as text.
+export const toDay = (value) => value.slice(0, 10);
+
+// The first and last day of a closed period, undefined for periods that return every year.
+export function getPeriodDays({ from, until, yearly }) {
+  if (yearly) return undefined;
+  return { from: toDay(from), to: toDay(until || from) };
+}
+
+// The links of a Repair Café that are filled in, like { orgPage, website }.
+export function getLinks({ orgPage, website, instagram, facebook }) {
+  return Object.fromEntries(
+    Object.entries({ orgPage, website, instagram, facebook }).filter(
+      ([, url]) => url,
+    ),
   );
-  if (last.length === 4)
-    return { from, to: Temporal.PlainDate.from(`${last}-12-31`) };
-  if (last.length === 7) {
-    const month = Temporal.PlainYearMonth.from(last);
-    return { from, to: month.toPlainDate({ day: month.daysInMonth }) };
-  }
-  return { from, to: Temporal.PlainDate.from(last) };
 }
 
 // The school holidays a "closed" text refers to, also when written loosely like "met kerst".

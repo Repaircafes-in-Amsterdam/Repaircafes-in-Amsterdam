@@ -251,7 +251,7 @@ The description of the days, like "Elke 1e en 3e dinsdag van de maand", is gener
 
 ### Health check
 
-Every month we check whether the data still matches the websites of the Repair Cafés and repaircafe.org. See [scripts/health-check](scripts/health-check/README.md). It doesn't use the CMS yet, but `data/data/cafes.json` from [the old spreadsheet](#the-old-spreadsheet), so it misses later changes.
+Every month we check whether the data still matches the websites of the Repair Cafés and repaircafe.org. See [scripts/health-check](scripts/health-check/README.md). It uses what's published on the live website, so it doesn't need a key or database.
 
 ```bash
 npm run health-check

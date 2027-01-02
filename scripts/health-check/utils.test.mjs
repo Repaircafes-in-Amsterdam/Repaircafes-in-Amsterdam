@@ -7,13 +7,15 @@ import {
   findSpamSigns,
   findTimeRanges,
   findWeekdays,
+  getLinks,
+  getPeriodDays,
   getRuleDays,
   getSite,
   getTimeRanges,
-  getYearRange,
   getYearsInactive,
   isSameAddress,
   normalizeLink,
+  toDay,
 } from "./utils.mjs";
 
 describe("findTimeRanges", () => {
@@ -33,15 +35,16 @@ describe("findTimeRanges", () => {
 
 it("reads our own times and days", () => {
   expect(
-    getTimeRanges({
-      startTime: ["9:30", "14:00"],
-      endTime: ["12:00", "16:00"],
-    }),
+    getTimeRanges([
+      { startTime: "09:30", endTime: "12:00" },
+      { startTime: "14:00", endTime: "16:00" },
+      { startTime: "09:30", endTime: "12:00" },
+    ]),
   ).toEqual(["09:30-12:00", "14:00-16:00"]);
   expect(
     getRuleDays([
-      "FREQ=MONTHLY;BYDAY=1WE,-1SA",
-      "FREQ=WEEKLY;BYDAY=SA;INTERVAL=1",
+      { rrule: "FREQ=MONTHLY;BYDAY=1WE,-1SA" },
+      { rrule: "FREQ=WEEKLY;BYDAY=SA;INTERVAL=1" },
     ]),
   ).toEqual(["WE", "SA"]);
   expect(findWeekdays("Elke 1e woensdag en laatste zaterdag")).toEqual([
@@ -106,15 +109,34 @@ it("reads the last activity on repaircafe.org", () => {
   expect(getYearsInactive("")).toBeUndefined();
 });
 
-it("reads closed ranges with a year", () => {
-  const read = (range) => {
-    const { from, to } = getYearRange(range);
-    return `${from} ${to}`;
-  };
-  expect(read("2026")).toBe("2026-01-01 2026-12-31");
-  expect(read("2026-02:2026-03")).toBe("2026-02-01 2026-03-31");
-  expect(read("2026-12-24")).toBe("2026-12-24 2026-12-24");
-  expect(getYearRange("12-24:12-31")).toBeUndefined();
+it("reads the days of the CMS", () => {
+  const from = "2026-12-24T12:00:00.000Z";
+  const until = "2026-12-31T12:00:00.000Z";
+  expect(toDay(from)).toBe("2026-12-24");
+  expect(getPeriodDays({ from, until, yearly: false })).toEqual({
+    from: "2026-12-24",
+    to: "2026-12-31",
+  });
+  expect(getPeriodDays({ from, until: null })).toEqual({
+    from: "2026-12-24",
+    to: "2026-12-24",
+  });
+  expect(getPeriodDays({ from, until, yearly: true })).toBeUndefined();
+});
+
+it("only lists the links that are filled in", () => {
+  expect(
+    getLinks({
+      name: "Test",
+      orgPage: "https://www.repaircafe.org/cafe/test/",
+      website: "",
+      instagram: null,
+      facebook: "https://www.facebook.com/test",
+    }),
+  ).toEqual({
+    orgPage: "https://www.repaircafe.org/cafe/test/",
+    facebook: "https://www.facebook.com/test",
+  });
 });
 
 it("recognizes loosely written holidays", () => {

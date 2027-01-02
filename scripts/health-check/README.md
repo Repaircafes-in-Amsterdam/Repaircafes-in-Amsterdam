@@ -2,7 +2,7 @@
 
 A monthly check whether the Repair Cafés on [repaircafe.amsterdam](https://repaircafe.amsterdam) are still right: do the links work, do the dates and times match other sources, and are the Repair Cafés still active? The script does what can be automated, the rest is reading and judging, by a person or an AI agent.
 
-**A finding is a question, not a correction.** Websites and repaircafe.org are often out of date too. Don't change the spreadsheet or the website because of a finding, ask the Repair Café first.
+**A finding is a question, not a correction.** Websites and repaircafe.org are often out of date too. Don't change our data because of a finding, ask the Repair Café first.
 
 ## 1. Run the script
 
@@ -10,7 +10,7 @@ A monthly check whether the Repair Cafés on [repaircafe.amsterdam](https://repa
 npm run health-check
 ```
 
-It only reads, takes less than a minute, and writes `health-check/report.md` (gitignored). `health-check/findings.json` remembers when something was first found, so the report can mark what's new. Remove that file to start over.
+It gets the published Repair Cafés and festivals from the public API of the website, so it doesn't need a key or database. It only reads, takes less than a minute, and writes `health-check/report.md` (gitignored). `health-check/findings.json` remembers when something was first found, so the report can mark what's new. Remove that file to start over. When our own data can't be read it stops with an error, and keeps the last report.
 
 | Automated | |
 | --- | --- |
@@ -18,7 +18,7 @@ It only reads, takes less than a minute, and writes `health-check/report.md` (gi
 | repaircafe.org | Other times, days, address or email. Pages that disappeared or moved. Repair Cafés that only they list. Pages nobody touched for years |
 | Websites | Times near a mention of repairing, and lines about closures to read |
 | Our agenda | Shown as open while the closed text mentions a holiday, no upcoming dates, a long closure that's about to end, dates in an upcoming school holiday |
-| Our data | Rules we can't describe yet, missing fields, passed dates and holiday data that runs out |
+| Our data | No email address, not verified, passed dates and holiday data that runs out. The CMS itself already refuses things like an end time before the start time |
 
 Check a single link with `npm run health-check -- --link <url>`.
 
@@ -52,9 +52,9 @@ When a Repair Café has to clear something up, prepare an email for a person to 
 
 **Before writing**
 
-- Check in the mailbox that they didn't already answer, and what was asked before. Use the address they last replied from, or `email` in `data/data/cafes.json`.
+- Check in the mailbox that they didn't already answer, and what was asked before. Use the address they last replied from, or the public email address in the CMS.
 - One email per contact, also when that person runs several Repair Cafés. Combine all questions.
-- Use a name only when it's known to be the current contact, the notes in the spreadsheet can say so. Otherwise start with "Hallo,".
+- Use a name only when it's known to be the current contact, "Contactpersonen" in the CMS can say so. An AI assistant can't see that field. Otherwise start with "Hallo,".
 - Check each claim against the source again right before writing.
 
 **The text**, in Dutch, friendly and short:
@@ -107,6 +107,11 @@ The email comes from info@repaircafe.amsterdam and is never sent by the script. 
 
 ## 5. Process the answers
 
-Change the `Data` tab of the spreadsheet (not `Website export`, and no cells with a formula). Did a repaircafe.org link change? Then first run `npm run update-map-data`, because the coordinates are looked up by that link. Then run `npm run update-cafes`, check that it's missing no coordinates, check the diff of `data/data/cafes.json`, and publish it. The website only changes after that.
+Change it in the CMS, in one of two ways:
 
-Closed texts like "Kerst" don't close anything by themselves. The agenda recognizes "schoolvakanties", the full name of a holiday like "kerstvakantie", and "ramadan". Official holidays and 31 December are always closed. Other closures need a date in the closed ranges (`2026-12-24:2026-12-31`).
+- A person changes it in [the admin](https://repaircafe.amsterdam/admin) and publishes it.
+- An AI assistant saves it as a draft, see [docs/cms-assistant.md](../../docs/cms-assistant.md). It shows the old and new values first. A person checks the draft and publishes it.
+
+The website shows it after publishing. Run the health check again to see whether the finding is gone.
+
+The closed text, like "Kerst", is only for visitors and doesn't close anything by itself. The agenda uses the holidays that are selected under "Gesloten tijdens", and the dates under "Andere gesloten periodes". Official holidays and 31 December are always closed. For a day that it's open anyway, add it to "Extra data".

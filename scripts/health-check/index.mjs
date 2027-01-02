@@ -3,9 +3,10 @@
 // Or check a single link, like one from another source:
 //   npm run health-check -- --link https://example.org
 //
-// It only reads. The report goes to health-check/report.md (gitignored), grouped by Repair Café and
-// with all links, so everything can be checked by hand. health-check/findings.json remembers when
-// something was first found, so a later run can tell what's new.
+// It only reads. Our own data is what's published on the website, from its public API. The report goes
+// to health-check/report.md (gitignored), grouped by Repair Café and with all links, so everything
+// can be checked by hand. health-check/findings.json remembers when something was first found, so a
+// later run can tell what's new.
 //
 // A finding means "have a look" or "ask the Repair Café", not "our data is wrong": websites are
 // often out of date as well. README.md in this folder describes the complete monthly check.
@@ -15,6 +16,7 @@ import { parseArgs } from "util";
 import { convert } from "html-to-text";
 import { createTranslator } from "next-intl";
 import { runnerImport } from "vite";
+import fetchPublished from "./fetchPublished.mjs";
 import * as u from "./utils.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
@@ -56,14 +58,9 @@ const importFromSite = async (file) =>
       logLevel: "error",
     })
   ).module;
-const cafes = readData("cafes");
 const { default: getOpeningTimes } = await importFromSite(
   "app/utils/getOpeningTimes.ts",
 );
-const { default: convertSchedule } = await importFromSite(
-  "cms/import/convertSchedule.ts",
-);
-const { default: parseRRule } = await importFromSite("app/utils/parseRRule.ts");
 const t = createTranslator({
   locale: "nl",
   messages: JSON.parse(
@@ -74,6 +71,9 @@ const t = createTranslator({
 const schoolHolidays = readData("school-holidays-data");
 const today = Temporal.Now.plainDateISO("Europe/Amsterdam");
 const inDays = (days) => today.add({ days }).toString();
+
+// What's published in the CMS, see the end of this file
+let cafes, festivals;
 
 const findings = []; // { cafe (slug or ""), level, id, text }
 const evidence = []; // { cafe, url, title, lines }
@@ -222,7 +222,7 @@ async function checkLink(url, users) {
 
 function compareTimes(cafe, url, found, description) {
   const missing = u
-    .getTimeRanges(cafe)
+    .getTimeRanges(cafe.openingTimes)
     .filter((range) => !found.includes(range));
   if (!found.length || !missing.length) return;
   add(
@@ -252,14 +252,14 @@ function checkOrgPage(cafe, url, { text, html }, shared) {
 
   const days = u.findWeekdays(opening);
   const missingDays = u
-    .getRuleDays(cafe.rrule)
+    .getRuleDays(cafe.openingTimes)
     .filter((day) => !days.includes(day));
   if (days.length && missingDays.length)
     add(
       cafe,
       "different",
       `days|${url}|${days}`,
-      `Days: we have ${u.getRuleDays(cafe.rrule)}, ${name} has ${days}: ${url}`,
+      `Days: we have ${u.getRuleDays(cafe.openingTimes)}, ${name} has ${days}: ${url}`,
     );
 
   const address = section("Adres|Address").split("\n")[0];
@@ -275,15 +275,7 @@ function checkOrgPage(cafe, url, { text, html }, shared) {
   const emails = [...html.matchAll(/email-protection#([0-9a-f]{6,})/g)].map(
     (match) => u.decodeCloudflareEmail(match[1]),
   );
-  const ours = cafe.email
-    .toLowerCase()
-    .split(/[,;\s]+/)
-    .filter(Boolean);
-  if (
-    emails.length &&
-    ours.length &&
-    !emails.some((email) => ours.includes(email))
-  )
+  if (emails.length && cafe.email && !emails.includes(cafe.email.toLowerCase()))
     add(
       cafe,
       "different",
@@ -293,7 +285,7 @@ function checkOrgPage(cafe, url, { text, html }, shared) {
 
   // Their page can still link to a website that we removed, for example because it was hijacked
   const website = section("Website").split("\n")[0];
-  const known = [SITE, ...Object.values(cafe.links ?? {})].map(u.getSite);
+  const known = [SITE, url, cafe.website].filter(Boolean).map(u.getSite);
   if (URL.canParse(website) && !known.includes(u.getSite(website)))
     add(
       cafe,
@@ -339,18 +331,14 @@ async function checkLinks() {
   const addUser = (url, cafe) =>
     links.set(url, [...(links.get(url) ?? []), cafe]);
   for (const cafe of cafes) {
-    const inText = cafe.moreInfo.nl.match(/https?:\/\/[^\s)\]]+/g) ?? [];
-    for (const url of new Set([
-      ...Object.values(cafe.links ?? {}),
-      ...Object.values(cafe.socials ?? {}),
-      ...inText,
-    ]))
+    const inText = cafe.moreInfo?.nl?.match(/https?:\/\/[^\s)\]]+/g) ?? [];
+    for (const url of new Set([...Object.values(u.getLinks(cafe)), ...inText]))
       addUser(url, cafe);
   }
-  for (const festival of readData("festivals")) {
+  for (const festival of festivals) {
     if (
       festival.link &&
-      festival.dates.some((date) => date >= today.toString())
+      festival.dates.some(({ date }) => u.toDay(date) >= today.toString())
     )
       addUser(festival.link, null);
   }
@@ -359,8 +347,7 @@ async function checkLinks() {
     const page = await checkLink(url, users);
     if (!page) return;
     for (const cafe of users.filter(Boolean)) {
-      if (url === cafe.links?.orgPage)
-        checkOrgPage(cafe, url, page, users.length > 1);
+      if (url === cafe.orgPage) checkOrgPage(cafe, url, page, users.length > 1);
       else checkWebsite(cafe, url, page);
     }
   });
@@ -383,9 +370,7 @@ async function checkOrgList() {
   }
   const listed = new Set(list.map(({ link }) => u.normalizeLink(link)));
   const ours = new Set(
-    cafes.flatMap(({ links }) =>
-      links?.orgPage ? [u.normalizeLink(links.orgPage)] : [],
-    ),
+    cafes.flatMap(({ orgPage }) => (orgPage ? [u.normalizeLink(orgPage)] : [])),
   );
   const elsewhere = [];
   for (const { link, name, address } of list) {
@@ -422,7 +407,7 @@ async function checkOrgList() {
       `Nearby on repaircafe.org, but outside Amsterdam: ${elsewhere.join("; ")}`,
     );
   for (const cafe of cafes) {
-    const page = cafe.links?.orgPage;
+    const page = cafe.orgPage;
     if (page && !listed.has(u.normalizeLink(page)))
       add(
         cafe,
@@ -435,15 +420,18 @@ async function checkOrgList() {
 
 async function checkAgenda() {
   const { getOpenings } = await importFromSite("cms/utils/openingDays.ts");
-  const day = ({ date }) => date.toString();
+  const openDays = new Map(); // slug → days like 2027-01-05
 
   for (const cafe of cafes) {
-    const all = getOpenings(
-      convertSchedule(cafe),
-      today,
-      today.add({ months: MONTHS_AHEAD }),
-    ).sort((a, b) => Temporal.PlainDate.compare(a.date, b.date));
-    const open = all.filter((event) => !event.closedCause);
+    const all = getOpenings(cafe, today, today.add({ months: MONTHS_AHEAD }));
+    const open = [
+      ...new Set(
+        all
+          .filter(({ closedCause }) => !closedCause)
+          .map(({ date }) => date.toString()),
+      ),
+    ].sort();
+    openDays.set(cafe.slug, open);
     if (!open.length) {
       const causes = [...new Set(all.map((event) => event.closedCause))].join(
         ", ",
@@ -457,32 +445,30 @@ async function checkAgenda() {
     }
 
     // Their text says closed, but the agenda shows them as open
-    const mentioned = u.findMentionedHolidays(cafe.closed.nl);
+    const closedText = cafe.closedText?.nl ?? "";
+    const mentioned = u.findMentionedHolidays(closedText);
     for (const holiday of schoolHolidays.filter(({ name }) =>
       mentioned.includes(name),
     )) {
-      const dates = open
-        .map(day)
-        .filter((date) => date >= holiday.startDate && date <= holiday.endDate);
+      const dates = open.filter(
+        (date) => date >= holiday.startDate && date <= holiday.endDate,
+      );
       if (dates.length)
         add(
           cafe,
           "data",
           `closed-text|${holiday.name}|${holiday.startDate}`,
-          `Closed text says "${cafe.closed.nl.replace(/\s+/g, " ")}", but we show it as open during the ${holiday.name} on ${dates.join(", ")}`,
+          `Closed text says "${closedText.replace(/\s+/g, " ")}", but we show it as open during the ${holiday.name} on ${dates.join(", ")}`,
         );
     }
 
     // A long closure that's about to end: do they really start again?
-    for (const range of cafe.closedRanges.map(u.getYearRange)) {
-      if (
-        !range ||
-        range.to.toString() < today.toString() ||
-        range.to.toString() > inDays(45)
-      )
+    for (const range of (cafe.closedPeriods ?? []).map(u.getPeriodDays)) {
+      if (!range || range.to < today.toString() || range.to > inDays(45))
         continue;
-      const next = open.map(day).find((date) => date > range.to.toString());
-      if (next && range.from.until(range.to).days >= 7)
+      const next = open.find((date) => date > range.to);
+      const { days } = Temporal.PlainDate.from(range.from).until(range.to);
+      if (next && days >= 7)
         add(
           cafe,
           "data",
@@ -497,9 +483,8 @@ async function checkAgenda() {
     if (holiday.endDate < today.toString() || holiday.startDate > inDays(45))
       continue;
     for (const cafe of cafes) {
-      const dates = (bySlug.get(cafe.slug) ?? [])
-        .filter((event) => !event.closedCause)
-        .map(day)
+      const dates = openDays
+        .get(cafe.slug)
         .filter((date) => date >= holiday.startDate && date <= holiday.endDate);
       if (dates.length)
         add(
@@ -515,36 +500,17 @@ async function checkAgenda() {
 function checkData() {
   const old = [];
   for (const cafe of cafes) {
-    const { rrule, startTime, endTime } = cafe;
-    if (
-      new Set([rrule, startTime, endTime].map((list) => list.length)).size > 1
-    )
-      add(cafe, "data", "lengths", "The number of rules and times differ");
-    rrule
-      .filter((rule) => !parseRRule(rule))
-      .forEach((rule) =>
-        add(
-          cafe,
-          "data",
-          `rrule|${rule}`,
-          `We can't describe this rule yet, so visitors only see the times: ${rule}`,
-        ),
-      );
-    u.getTimeRanges(cafe)
-      .filter((range) => range.slice(0, 5) >= range.slice(6))
-      .forEach((range) =>
-        add(cafe, "data", `time|${range}`, `Ends before it starts: ${range}`),
-      );
     if (!cafe.email) add(cafe, "data", "email", "No email address");
     if (!cafe.verified) add(cafe, "data", "verified", "Not verified");
-    if (!cafe.coordinate?.length)
-      add(cafe, "data", "coordinate", "No coordinates, so not on the map");
 
     const passed = [
-      ...cafe.closedRanges.filter(
-        (range) => u.getYearRange(range)?.to.toString() < today.toString(),
-      ),
-      ...cafe.exceptions.filter((date) => date < today.toString()),
+      ...(cafe.closedPeriods ?? [])
+        .map(u.getPeriodDays)
+        .filter((range) => range && range.to < today.toString())
+        .map(({ from, to }) => (from === to ? from : `${from} to ${to}`)),
+      ...(cafe.extraDates ?? [])
+        .map(({ date }) => u.toDay(date))
+        .filter((date) => date < today.toString()),
     ];
     if (passed.length) old.push(`${cafe.name} (${passed.join(", ")})`);
   }
@@ -553,7 +519,7 @@ function checkData() {
       null,
       "info",
       "old-dates",
-      `Passed dates that can be removed from the spreadsheet: ${old.join("; ")}`,
+      `Passed dates that can be removed in the CMS: ${old.join("; ")}`,
     );
 
   for (const [name, command] of [
@@ -625,14 +591,13 @@ function writeReport() {
   for (const { cafe, list } of groups) {
     const links = {
       "our page": `${SITE}/cafe/${cafe.slug}`,
-      ...cafe.links,
-      ...cafe.socials,
+      ...u.getLinks(cafe),
     };
     lines.push(
       "",
       `## ${cafe.name}`,
       "",
-      `${cafe.address} · ${getOpeningTimes(convertSchedule(cafe), t, "nl")
+      `${cafe.address}, ${cafe.city} · ${getOpeningTimes(cafe, t, "nl")
         .map(({ days, time }) => `${days} ${time}`)
         .join(" · ")}`,
       "",
@@ -677,6 +642,15 @@ if (args.link) {
   process.exit(0);
 }
 
+try {
+  [cafes, festivals] = await Promise.all([
+    fetchPublished("cafes"),
+    fetchPublished("festivals"),
+  ]);
+} catch (error) {
+  console.error(`${error.message}\nNo report was written.`);
+  process.exit(1);
+}
 checkData();
 await Promise.all([checkAgenda(), checkLinks(), checkOrgList()]);
 writeReport();
