@@ -245,7 +245,11 @@ describe("the texts in all languages", () => {
     const { translations } = await find(id, as("community-manager"));
     expect(
       translations?.[`content.${faq.id}.items.${faq.items[1].id}.question`],
-    ).toEqual({ nl: "Two nl?", en: "Two en?" });
+    ).toEqual({
+      nl: "Two nl?",
+      en: "Two en?",
+      published: { nl: "Two nl?", en: "Two en?" },
+    });
     expect(await find(id)).not.toHaveProperty("translations");
   });
 });

@@ -30,7 +30,13 @@ type Texts = Record<string, unknown> | undefined;
  * The saved texts in all languages, by the path of their field. For a text within a list or block that's the
  * one with ids, since its position in the form can be another one than what's saved.
  */
-export type TextsByLocale = Record<string, Record<string, unknown>>;
+export type TextsByLocale = Record<
+  string,
+  Record<string, unknown> & {
+    /** What's on the website, if it's there. To see which translations are outdated. */
+    published?: Record<string, unknown>;
+  }
+>;
 
 const MISSING: Record<string, { nl: string; en: string }> = {
   nl: {
@@ -143,17 +149,35 @@ const findTexts: FieldHook = async ({
   if (!(await canRead({ id: data.id, req }))) return;
 
   const saved = await findWithLocales(collection, data.id, req);
+  // What's not in the versions is what's on the website
+  const current = await req.payload.db.findOne<{
+    id: number;
+    _status?: string;
+  }>({
+    collection: collection.slug,
+    locale: "all",
+    req,
+    where: { id: { equals: data.id } },
+  });
+  const website = current?._status === "published" ? current : undefined;
+
   return Object.fromEntries(
-    findLocalizedFields(collection.fields, saved).map(({ path, idPath }) => [
-      idPath,
-      (getByPath(saved, path) ?? {}) as TextsByLocale[string],
-    ]),
+    findLocalizedFields(collection.fields, saved).map(({ path, idPath }) => {
+      const published = getByIdPath(website, idPath) as Texts;
+      return [
+        idPath,
+        {
+          ...(getByPath(saved, path) as Texts),
+          ...(published && { published }),
+        },
+      ];
+    }),
   );
 };
 
 /**
- * Requires translations when publishing or submitting, and has the texts in all languages for the notices of
- * localizedTextarea and the like. Not stored. The form shows a link to the other language instead.
+ * Requires translations when publishing or submitting, and has the texts in all languages, also the ones on
+ * the website, for the notices of localizedTextarea and the like. Not stored. The form shows a link to the other language instead.
  */
 export const translations = (collection: CollectionWithPages): JSONField => ({
   name: "translations",
