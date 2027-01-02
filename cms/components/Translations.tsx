@@ -31,6 +31,7 @@ import {
   type LocalizedField,
   toIdPath,
 } from "../utils/localizedFields";
+import { getOutdatedLocale } from "../utils/outdatedTranslation";
 import { isRichText } from "../utils/richText";
 import { useSaveDraft } from "./useSaveDraft";
 
@@ -40,6 +41,10 @@ const TEXTS = {
     missing: {
       nl: "De Nederlandse vertaling ontbreekt.",
       en: "De Engelse vertaling ontbreekt.",
+    },
+    outdated: {
+      nl: "Het Engels is aangepast. Klopt het Nederlands nog?",
+      en: "Het Nederlands is aangepast. Klopt het Engels nog?",
     },
     add: { nl: "Nederlands invullen", en: "Engels invullen" },
     change: { nl: "Nederlands aanpassen", en: "Engels aanpassen" },
@@ -55,6 +60,10 @@ const TEXTS = {
     missing: {
       nl: "The Dutch translation is missing.",
       en: "The English translation is missing.",
+    },
+    outdated: {
+      nl: "The English text was changed. Is the Dutch still right?",
+      en: "The Dutch text was changed. Is the English still right?",
     },
     add: { nl: "Add Dutch", en: "Add English" },
     change: { nl: "Change Dutch", en: "Change English" },
@@ -96,7 +105,10 @@ function getMissing(
   return isHere === isThere ? undefined : isHere ? other : locale;
 }
 
-/** Compares what's filled in now, also when it isn't saved yet, with the saved text in the other language. */
+/**
+ * Compares what's filled in now, also when it isn't saved yet, with the saved text in the other language, and
+ * both with what's on the website.
+ */
 function useTranslations(path: string) {
   const locales = useLocales();
   const { locale, other } = locales;
@@ -107,15 +119,24 @@ function useTranslations(path: string) {
         toIdPath(path, (rowPath) => fields[`${rowPath}.id`]?.value)
       ],
   );
+  const isTranslated = isFilledIn(value) && isFilledIn(saved?.[locale]);
+  const getOutdated = (text: unknown) =>
+    getOutdatedLocale(
+      [locale, other],
+      { ...saved, [locale]: text },
+      saved?.published,
+    );
+  const outdated = getOutdated(value);
   return {
     locale,
     other,
     showError,
+    outdated,
     missing: getMissing(value, saved, locales),
     // Stays while translating, until that's saved
     source:
       isFilledIn(saved?.[other]) &&
-      !(isFilledIn(value) && isFilledIn(saved?.[locale]))
+      (!isTranslated || outdated || getOutdated(saved?.[locale]) === locale)
         ? saved?.[other]
         : undefined,
   } as const;
@@ -147,9 +168,9 @@ function useOpenOther(path?: string) {
   };
 }
 
-/** Below a text: whether its translation is missing, and the text to translate. */
+/** Below a text: whether its translation is missing or probably outdated, and the text in the other language. */
 export function TranslationNotice({ path }: { path: string }) {
-  const { missing, other, showError, source } = useTranslations(path);
+  const { missing, other, outdated, showError, source } = useTranslations(path);
   const openOther = useOpenOther(path);
   const texts = useTexts();
 
@@ -164,6 +185,9 @@ export function TranslationNotice({ path }: { path: string }) {
             </button>
           )}
         </p>
+      )}
+      {outdated && (
+        <p className="translation-notice">{texts.outdated[outdated]}</p>
       )}
       {source && (
         <div className="translation-source">

@@ -230,6 +230,31 @@ describe("the texts in all languages", () => {
     expect(translations?.moreInfo.en ?? null).toBeNull();
   });
 
+  it("include what's on the website, until it's taken off", async () => {
+    const admin = { id: 1, role: "admin" } as const;
+    const { id } = await createDraft({ moreInfo: "Tekst" });
+    const getTexts = async () => (await find(id, admin)).translations?.moreInfo;
+    expect(await getTexts()).not.toHaveProperty("published");
+
+    await publish(id, "en", { moreInfo: "Text" });
+    await saveDraft(id, "nl", { moreInfo: "Nieuw" });
+    expect(await getTexts()).toEqual({
+      nl: "Nieuw",
+      en: "Text",
+      published: { nl: "Tekst", en: "Text" },
+    });
+    await publish(id, "nl");
+    expect(await getTexts()).toMatchObject({ published: { nl: "Nieuw" } });
+
+    await payload.update({
+      collection: "cafes",
+      id,
+      overrideAccess: true,
+      data: { _status: "draft" },
+    });
+    expect(await getTexts()).not.toHaveProperty("published");
+  });
+
   it("aren't there for visitors", async () => {
     const { id } = await createDraft();
     await publish(id, "nl");
