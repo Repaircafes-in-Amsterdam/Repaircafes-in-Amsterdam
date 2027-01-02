@@ -34,16 +34,19 @@ export const getRichTextWords = (value: RichTextValue): string =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** Where the links in it go to, in order. */
-export const getRichTextLinks = (value: RichTextValue): string[] => {
-  const getLinks = ({ children = [], fields, type }: AnyNode): string[] => {
-    const inside = children.flatMap(getLinks);
-    if (type !== "link") return inside;
+type Link = { words: string; target: string };
+
+/** The links in it, in order: which words have one, and where it goes to. */
+export const getRichTextLinks = (value: RichTextValue): Link[] => {
+  const getLinks = (node: AnyNode): Link[] => {
+    const { children = [], fields, type } = node;
+    if (type !== "link") return children.flatMap(getLinks);
     const doc = fields?.doc;
     // Payload sometimes replaces the id by the whole document
-    const target = doc?.value as { id?: unknown } | number | string | undefined;
-    const id = typeof target === "object" ? target?.id : target;
-    return [doc ? `${doc.relationTo}/${id}` : (fields?.url ?? ""), ...inside];
+    const linked = doc?.value as { id?: unknown } | number | string | undefined;
+    const id = typeof linked === "object" ? linked?.id : linked;
+    const target = doc ? `${doc.relationTo}/${id}` : (fields?.url ?? "");
+    return [{ words: getNodeText(node), target }];
   };
   return getLinks(value.root as AnyNode);
 };

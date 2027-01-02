@@ -43,5 +43,10 @@ describe("getOutdatedLocale", () => {
     ).toBeUndefined();
     expect(getOutdatedText(text("Kijk ", link("hier", "/map")))).toBe("en");
     expect(getOutdatedText(text("Zie ", link("hier", "/about")))).toBe("en");
+    // Capitals matter in an address, but not in its words
+    expect(getOutdatedText(text("Zie ", link("hier", "/Map")))).toBe("en");
+    expect(getOutdatedText(text("Zie ", link("Hier", "/map")))).toBeUndefined();
+    // On other words
+    expect(getOutdatedText(text(link("Zie", "/map"), " hier"))).toBe("en");
   });
 });
