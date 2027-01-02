@@ -217,6 +217,14 @@ export interface Cafe {
       }[]
     | null;
   /**
+   * Until this day the Repair Café isn't on the website.
+   */
+  startDate?: string | null;
+  /**
+   * After this day the Repair Café is no longer on the website.
+   */
+  endDate?: string | null;
+  /**
    * Not visible to visitors of the website.
    */
   internal?: {
@@ -253,14 +261,6 @@ export interface Cafe {
    * When unchecked, the website says the information isn't confirmed yet.
    */
   verified?: boolean | null;
-  /**
-   * Only for a planned start. Until then the Repair Café isn't on the website.
-   */
-  startDate?: string | null;
-  /**
-   * Only when the Repair Café stops. After that the Repair Café is no longer on the website.
-   */
-  endDate?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -661,6 +661,8 @@ export interface CafesSelect<T extends boolean = true> {
         endTime?: T;
         id?: T;
       };
+  startDate?: T;
+  endDate?: T;
   internal?:
     | T
     | {
@@ -674,8 +676,6 @@ export interface CafesSelect<T extends boolean = true> {
   generateSlug?: T;
   slug?: T;
   verified?: T;
-  startDate?: T;
-  endDate?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

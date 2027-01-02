@@ -13,6 +13,7 @@ import type { FaqBlock, Page } from "../payload-types";
 import type { ClosedDuring } from "../utils/openingDays";
 import {
   CLOSED_DURING_LABELS,
+  describeActivePeriod,
   describeBlock,
   describeClosed,
   describeDate,
@@ -73,6 +74,25 @@ export function ClosedLabel() {
   return (
     <span>
       {i18n.language === "nl" ? "Gesloten" : "Closed"}: {summary}
+    </span>
+  );
+}
+
+/** What's planned, like "Start en stop: start op 1 maart 2027" */
+export function ActivePeriodLabel() {
+  const { i18n } = useTranslation();
+  const summary = useFormFields(([fields]) =>
+    describeActivePeriod(
+      {
+        startDate: fields.startDate?.value as string | null | undefined,
+        endDate: fields.endDate?.value as string | null | undefined,
+      },
+      i18n.language,
+    ),
+  );
+  return (
+    <span>
+      {i18n.language === "nl" ? "Start en stop" : "Start and stop"}: {summary}
     </span>
   );
 }

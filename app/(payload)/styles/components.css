@@ -31,6 +31,10 @@
     gap: calc(var(--base) * 0.6);
     margin-bottom: var(--base);
   }
+  /* Payload removes the space below the last div, but this section comes after it */
+  .render-fields > .field-type:has(+ .organisers) {
+    margin-bottom: var(--spacing-field);
+  }
   /* Without the gap around it */
   .organisers [role="status"]:empty {
     margin-bottom: calc(var(--base) * -0.6);

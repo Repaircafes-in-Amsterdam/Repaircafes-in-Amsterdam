@@ -74,6 +74,7 @@ const screenshots = [
       await page.getByText(/^Gesloten: /).click({ force: true });
       await page.getByRole("button", { name: "Voeg Periode toe" }).click();
       await page.getByRole("button", { name: "Voeg Extra datum toe" }).click();
+      await page.getByText(/^Start en stop: /).click({ force: true });
     },
   },
   {

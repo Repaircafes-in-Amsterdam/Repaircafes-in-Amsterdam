@@ -27,6 +27,18 @@
     color: var(--theme-error-500);
   }
 
+  /* Above the first and last day, see cms/components/ActivePeriodIntro.tsx */
+  .active-period-intro {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  /* Below 1025px there's no gap between the fields */
+  @media (max-width: 1024px) {
+    .active-period-intro {
+      margin-bottom: var(--base);
+    }
+  }
+
   /* On which days it's open, see cms/components/RRuleInput.tsx */
   .rrule-input {
     display: grid;
