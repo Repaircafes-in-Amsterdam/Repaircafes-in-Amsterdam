@@ -1,4 +1,5 @@
 import { createTranslator } from "next-intl";
+import { TIME_ZONE } from "@/app/constants";
 import describeRRules, {
   type OpeningDaysTranslator,
 } from "@/app/utils/describeRRules";
@@ -132,6 +133,53 @@ export const CLOSED_DURING_LABELS: Record<
   summerHolidays: { nl: "Zomervakantie", en: "Summer holidays" },
   ramadan: { nl: "Ramadan", en: "Ramadan" },
 };
+
+/** Like 2027-01-05, in Amsterdam */
+const getTodayString = (): string =>
+  new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: TIME_ZONE,
+  }).format(new Date());
+
+/** Like "gestart op 1 maart 2027, stopt na 30 juni 2027" */
+export function describeActivePeriod(
+  { startDate, endDate }: { startDate?: Value; endDate?: Value },
+  language: string,
+  today = getTodayString(),
+): string {
+  const isDutch = language === "nl";
+  const format = (day: string) =>
+    formatDate(day, language, { year: "numeric" });
+
+  const parts: string[] = [];
+  if (startDate) {
+    const hasStarted = startDate.slice(0, 10) <= today;
+    const verb = isDutch
+      ? hasStarted
+        ? "gestart op"
+        : "start op"
+      : hasStarted
+        ? "started on"
+        : "starts on";
+    parts.push(`${verb} ${format(startDate)}`);
+  }
+  if (endDate) {
+    // It's still open on the last day itself
+    const hasStopped = endDate.slice(0, 10) < today;
+    const verb = isDutch
+      ? hasStopped
+        ? "gestopt na"
+        : "stopt na"
+      : hasStopped
+        ? "stopped after"
+        : "stops after";
+    parts.push(`${verb} ${format(endDate)}`);
+  }
+  if (!parts.length) return isDutch ? "niets gepland" : "nothing planned";
+  return parts.join(", ");
+}
 
 /**
  * The text for visitors, like "Juli en augustus". Without that what the calendar uses, like

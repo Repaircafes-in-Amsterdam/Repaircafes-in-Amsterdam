@@ -17,6 +17,8 @@ import { PeriodLabel as PeriodLabel_57387859062ec255e6e97149380ddb35 } from '../
 import { ClosedLabel as ClosedLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { default as default_437a70067ad8839c7d748f2863d46fed } from '../../../cms/components/ExtraDateTimes'
 import { DateLabel as DateLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
+import { default as default_28f2c1167bfefafbcf459aee0b2256bf } from '../../../cms/components/ActivePeriodIntro'
+import { ActivePeriodLabel as ActivePeriodLabel_57387859062ec255e6e97149380ddb35 } from '../../../cms/components/RowLabels'
 import { default as default_e9288aa6faf104f3f98d7b7026e47fab } from '../../../cms/components/OpeningsPreview'
 import { default as default_001cc83c0dd160812ea86dff40658fce } from '../../../cms/components/DonationLink'
 import { TranslationLink as TranslationLink_1ad1a05798dad658e66b881fe1a0cb3a } from '../../../cms/components/Translations'
@@ -76,6 +78,8 @@ export const importMap = {
   "/cms/components/RowLabels#ClosedLabel": ClosedLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/ExtraDateTimes#default": default_437a70067ad8839c7d748f2863d46fed,
   "/cms/components/RowLabels#DateLabel": DateLabel_57387859062ec255e6e97149380ddb35,
+  "/cms/components/ActivePeriodIntro#default": default_28f2c1167bfefafbcf459aee0b2256bf,
+  "/cms/components/RowLabels#ActivePeriodLabel": ActivePeriodLabel_57387859062ec255e6e97149380ddb35,
   "/cms/components/OpeningsPreview#default": default_e9288aa6faf104f3f98d7b7026e47fab,
   "/cms/components/DonationLink#default": default_001cc83c0dd160812ea86dff40658fce,
   "/cms/components/Translations#TranslationLink": TranslationLink_1ad1a05798dad658e66b881fe1a0cb3a,
