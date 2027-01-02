@@ -1,6 +1,7 @@
-// Send the same email, as separate individual messages, to every café in
-// data/data/cafes.json. Every recipient gets their own message (own To, own
-// Message-ID), so replies arrive as separate threads.
+// Send the same email, as separate individual messages, to the public email
+// address of every published Repair Café on the live website. Every recipient
+// gets their own message (own To, own Message-ID), so replies arrive as
+// separate threads.
 //
 // The mail file starts with front matter holding the subject:
 //   ---
@@ -25,9 +26,11 @@ import { parseArgs } from "util";
 import nodemailer from "nodemailer";
 import { marked } from "marked";
 import { convert } from "html-to-text";
-import loadJSON from "../data/loadJSON.mjs";
 
 const ENV_FILE = ".env.local";
+// Public, so without a login it only returns the published Repair Cafés.
+// limit=0 returns all of them instead of pages of 10.
+const CAFES_URL = "https://repaircafe.amsterdam/api/cafes?limit=0&depth=0";
 
 const { values: args } = parseArgs({
   options: {
@@ -52,12 +55,29 @@ const SENT_LOG = path.join(
 
 if (fs.existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
 
+async function fetchCafes() {
+  const response = await fetch(CAFES_URL, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`status ${response.status}`);
+  const { docs, totalDocs } = await response.json();
+  if (!docs?.length) throw new Error("no Repair Cafés returned");
+  if (docs.length !== totalDocs) throw new Error(`only ${docs.length} of ${totalDocs} returned`);
+  return docs;
+}
+
 async function getRecipients() {
+  let cafes;
+  try {
+    cafes = await fetchCafes();
+  } catch (error) {
+    // Never continue with a part of the recipients.
+    console.error(`Couldn't get the Repair Cafés from ${CAFES_URL}: ${error.message}`);
+    process.exit(1);
+  }
   const seen = new Map();
   // Our own copy, sent first, so we can always look up what was sent when.
   const archive = process.env.MAIL_ARCHIVE;
   if (archive) seen.set(archive.toLowerCase(), { name: "(archive copy)", address: archive });
-  for (const cafe of await loadJSON("cafes.json")) {
+  for (const cafe of cafes) {
     // An email field may hold several addresses.
     for (const address of (cafe.email || "").split(/[,;\s]+/)) {
       if (address.includes("@") && !seen.has(address.toLowerCase())) {
