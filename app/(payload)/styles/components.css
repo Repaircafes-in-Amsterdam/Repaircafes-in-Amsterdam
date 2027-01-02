@@ -69,6 +69,29 @@
     color: var(--theme-error-500);
   }
 
+  /* On the start page and the donations of a Repair Café */
+  .status-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--theme-elevation-100);
+    color: var(--theme-elevation-600);
+    font-size: var(--pt-text-2xs);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .status-pill[data-tone="ok"] {
+    background: color-mix(in srgb, var(--pt-ok) 12%, transparent);
+    color: var(--pt-ok-text);
+  }
+  .status-pill[data-tone="info"] {
+    background: color-mix(in srgb, var(--pt-info) 12%, transparent);
+    color: var(--pt-info-text);
+  }
+  .status-pill[data-tone="warn"] {
+    background: color-mix(in srgb, var(--pt-warn) 13%, transparent);
+    color: var(--pt-warn-text);
+  }
+
   /* The payment link and QR code, see cms/components/DonationLink.tsx */
   .donation-link {
     display: flex;
@@ -86,6 +109,24 @@
   }
   .donation-link__error {
     color: var(--theme-error-500);
+  }
+  .donation-link__label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-bottom: 5px;
+  }
+  .donation-link__label .field-label {
+    flex: none;
+    margin: 0;
+    padding-bottom: 0;
+  }
+  .donation-link__copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--base) * 0.4) calc(var(--base) * 0.8);
   }
   .donation-link__url {
     overflow-wrap: anywhere;
