@@ -68,13 +68,27 @@ if (!local) {
     .replace(/^-|-$/g, "");
 }
 
-// The local build has the made-up cafés of cms/sample-data
-const cafe = local
-  ? "bibliotheek-fictie"
-  : JSON.parse(fs.readFileSync("data/data/cafes.json", "utf8"))[0].slug;
+async function getCafe() {
+  // The local build has the made-up Repair Cafés of cms/sample-data
+  if (local) return "bibliotheek-fictie";
+  // The oldest one, so it's the same page every time
+  const url = `${baseURL}/api/cafes?limit=1&depth=0&sort=id`;
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const { docs } = await response.json();
+    if (!docs?.length) throw new Error("it returned nothing");
+    return docs[0].slug;
+  } catch (error) {
+    fail(
+      `Couldn't get a Repair Café from ${url}: ${error.message}. Choose the pages yourself with --pages.`,
+    );
+  }
+}
+
 const pages = args.pages
   ? args.pages.split(",")
-  : ["/", "/map", "/events", "/repaircafes", `/cafe/${cafe}`];
+  : ["/", "/map", "/events", "/repaircafes", `/cafe/${await getCafe()}`];
 
 // The numbers PageSpeed Insights shows at the top, lower is better except for the score.
 const METRICS = [

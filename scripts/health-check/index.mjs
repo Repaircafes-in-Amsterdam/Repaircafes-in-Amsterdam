@@ -16,7 +16,7 @@ import { parseArgs } from "util";
 import { convert } from "html-to-text";
 import { createTranslator } from "next-intl";
 import { runnerImport } from "vite";
-import fetchPublished from "./fetchPublished.mjs";
+import fetchPublished from "../fetchPublished.mjs";
 import * as u from "./utils.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import cafes from "@/data/data/cafes.json";
+import { currentRules } from "../fields/currentRules.fixture";
 import { findRRuleProblem } from "../fields/rrule";
 import { formatSimpleRule, parseSimpleRule } from "./simpleRule";
 
@@ -37,10 +37,9 @@ describe("parseSimpleRule", () => {
     expect(parseSimpleRule(rrule)).toBeUndefined();
   });
 
-  it("supports the rules of most Repair Cafés", () => {
-    const rules = cafes.flatMap(({ rrule }) => rrule);
-    const simple = rules.filter((rrule) => parseSimpleRule(rrule));
-    expect(simple.length / rules.length).toBeGreaterThan(0.9);
+  it("supports most of the current rules", () => {
+    const simple = currentRules.filter((rrule) => parseSimpleRule(rrule));
+    expect(simple.length / currentRules.length).toBeGreaterThan(0.9);
   });
 });
 

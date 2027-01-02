@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import cafes from "@/data/data/cafes.json";
+import { currentRules } from "./currentRules.fixture";
 import { findRRuleProblem } from "./rrule";
 
 describe("findRRuleProblem", () => {
   it("accepts all current rules", () => {
-    for (const rule of cafes.flatMap(({ rrule }) => rrule))
+    for (const rule of currentRules)
       expect(findRRuleProblem(rule), rule).toBeUndefined();
   });
 
