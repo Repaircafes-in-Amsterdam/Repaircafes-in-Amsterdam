@@ -26,11 +26,9 @@ import { parseArgs } from "util";
 import nodemailer from "nodemailer";
 import { marked } from "marked";
 import { convert } from "html-to-text";
+import fetchPublished from "./fetchPublished.mjs";
 
 const ENV_FILE = ".env.local";
-// Public, so without a login it only returns the published Repair Cafés.
-// limit=0 returns all of them instead of pages of 10.
-const CAFES_URL = "https://repaircafe.amsterdam/api/cafes?limit=0&depth=0";
 
 const { values: args } = parseArgs({
   options: {
@@ -55,22 +53,13 @@ const SENT_LOG = path.join(
 
 if (fs.existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
 
-async function fetchCafes() {
-  const response = await fetch(CAFES_URL, { signal: AbortSignal.timeout(30_000) });
-  if (!response.ok) throw new Error(`status ${response.status}`);
-  const { docs, totalDocs } = await response.json();
-  if (!docs?.length) throw new Error("no Repair Cafés returned");
-  if (docs.length !== totalDocs) throw new Error(`only ${docs.length} of ${totalDocs} returned`);
-  return docs;
-}
-
 async function getRecipients() {
   let cafes;
   try {
-    cafes = await fetchCafes();
+    cafes = await fetchPublished("cafes");
   } catch (error) {
     // Never continue with a part of the recipients.
-    console.error(`Couldn't get the Repair Cafés from ${CAFES_URL}: ${error.message}`);
+    console.error(error.message);
     process.exit(1);
   }
   const seen = new Map();

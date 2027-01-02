@@ -273,15 +273,6 @@ We use api.aladhan.com to retrieve Ramadan dates. We download it to a json to pr
 npm run update-ramadan-data
 ```
 
-### The old spreadsheet
-
-Before the CMS, the data was in a Google Spreadsheet. These scripts are left from that time, and changing what they read or write doesn't change the website:
-
-- `npm run update-cafes` and `npm run update-festivals` export the spreadsheet to `data/data/cafes.json` and `data/data/festivals.json`. `npm run update-map-data` gets the coordinates of [repaircafe.org](https://www.repaircafe.org/api/) for it, and `data/data/manual-map-data.json` has the ones that were looked up by hand.
-- They were put in the CMS once. To fill a local database, use `npm run import-live`, which doesn't need the spreadsheet. See [With a database and the CMS](#with-a-database-and-the-cms-optional).
-
-The scripts that read the spreadsheet need a [service account](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) with access to it. Fill in its `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY` in `.env.local`.
-
 ## Cheatsheet
 
 The `/cheatsheet` page offers a PDF per language (`public/cheatsheet/*.pdf`) with preview images of both pages. When a PDF changes, regenerate its previews (requires `pdftoppm` from poppler-utils):

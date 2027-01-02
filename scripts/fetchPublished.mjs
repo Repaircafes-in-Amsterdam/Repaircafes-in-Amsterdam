@@ -3,7 +3,8 @@ const SITE = "https://repaircafe.amsterdam";
 /**
  * Everything of a collection ("cafes" or "festivals") that's on the website, from the public API. See
  * cms/payload-types.ts for the fields, texts are per language, like { nl, en }.
- * Throws when something is off, since a report about missing data would mark every finding as solved.
+ * Throws when something is off, so the health check never marks findings as solved and the mailing never
+ * skips recipients because of missing data.
  */
 export default async function fetchPublished(collection) {
   const url = `${SITE}/api/${collection}?limit=0&depth=0&locale=all`;
