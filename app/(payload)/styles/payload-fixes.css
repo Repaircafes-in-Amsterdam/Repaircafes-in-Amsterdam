@@ -251,3 +251,11 @@
     display: none;
   }
 }
+
+/* The buttons to clear and open a select fell below the chosen options once those didn't fit on one line.
+ * payload-theme only keeps them on the right in the form of a document on wide screens. Not in the layer,
+ * since the styles react-select adds itself aren't either and would win. Can go once payload-theme does
+ * this everywhere. */
+.react-select .rs__control {
+  flex-wrap: nowrap;
+}
