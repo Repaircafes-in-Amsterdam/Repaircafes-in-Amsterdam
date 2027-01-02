@@ -23,7 +23,6 @@ const TEXTS = {
     types: { cafes: "Repair Café", festivals: "Festival" },
     new: "Nieuw",
     changes: "Wijzigingen",
-    view: "Bekijk",
     unnamed: "Zonder naam",
     without: "Nog zonder organisator",
     invite: "Open er een om de organisator uit te nodigen.",
@@ -43,7 +42,6 @@ const TEXTS = {
     types: { cafes: "Repair Café", festivals: "Festival" },
     new: "New",
     changes: "Changes",
-    view: "View",
     unnamed: "Without a name",
     without: "Without an organiser",
     invite: "Open one to invite its organiser.",
@@ -69,7 +67,6 @@ function WaitingTable({
             {Object.values(t.columns).map((label) => (
               <th key={label}>{label}</th>
             ))}
-            <th />
           </tr>
         </thead>
         <tbody>
@@ -77,7 +74,12 @@ function WaitingTable({
             ({ collection, id, isNew, name, organisers, updatedAt }) => (
               <tr key={`${collection}-${id}`}>
                 <td>
-                  <strong>{name || t.unnamed}</strong>
+                  <Link
+                    href={`${adminRoute}/collections/${collection}/${id}`}
+                    prefetch={false}
+                  >
+                    <strong>{name || t.unnamed}</strong>
+                  </Link>
                 </td>
                 <td>
                   <span className="status-pill">{t.types[collection]}</span>
@@ -85,15 +87,6 @@ function WaitingTable({
                 <td>{isNew ? t.new : t.changes}</td>
                 <td>{organisers.join(", ")}</td>
                 <td>{formatRecent(updatedAt, language, today)}</td>
-                <td>
-                  <Link
-                    aria-label={`${t.view}: ${name || t.unnamed}`}
-                    href={`${adminRoute}/collections/${collection}/${id}`}
-                    prefetch={false}
-                  >
-                    {t.view}
-                  </Link>
-                </td>
               </tr>
             ),
           )}

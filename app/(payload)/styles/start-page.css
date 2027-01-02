@@ -108,9 +108,6 @@
     width: 100%;
     border-collapse: collapse;
   }
-  .start-page__waiting td:last-child {
-    text-align: end;
-  }
   .start-page__waiting strong {
     font-weight: 500;
   }
@@ -143,17 +140,16 @@
     .start-page__without {
       grid-template-columns: minmax(0, 1fr);
     }
-    /* Every row becomes a name with the details below it, and the link next to them */
+    /* Every row becomes a name with the details below it */
     .start-page__waiting thead {
       display: none;
     }
     .start-page__waiting tr {
-      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 4px 12px;
-      padding: 12px 80px 12px 18px;
+      padding: 12px 18px;
       border-bottom: 1px solid var(--theme-elevation-100);
     }
     .start-page__waiting tr:last-child {
@@ -166,10 +162,6 @@
     }
     .start-page__waiting tbody td:first-child {
       flex-basis: 100%;
-    }
-    .start-page__waiting tbody td:last-child {
-      position: absolute;
-      inset-inline-end: 18px;
     }
   }
 }
