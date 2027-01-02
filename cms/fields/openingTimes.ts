@@ -234,6 +234,50 @@ export const openingTimesFields: Field[] = [
     ],
   },
   {
+    // Hardly ever needed, so the label says what's in it
+    type: "collapsible",
+    label: { nl: "Start en stop", en: "Start and stop" },
+    admin: {
+      initCollapsed: true,
+      components: { Label: "/cms/components/RowLabels#ActivePeriodLabel" },
+    },
+    fields: [
+      button("ActivePeriodIntro"),
+      {
+        type: "row",
+        fields: [
+          {
+            name: "startDate",
+            type: "date",
+            label: { nl: "Eerste dag", en: "First day" },
+            admin: {
+              ...dayOnly,
+              width: "50%",
+              description: {
+                nl: "Tot deze dag staat het Repair Café niet op de website.",
+                en: "Until this day the Repair Café isn't on the website.",
+              },
+            },
+          },
+          {
+            name: "endDate",
+            type: "date",
+            label: { nl: "Laatste dag", en: "Last day" },
+            validate: notBefore("startDate"),
+            admin: {
+              ...dayOnly,
+              width: "50%",
+              description: {
+                nl: "Na deze dag staat het Repair Café niet meer op de website.",
+                en: "After this day the Repair Café is no longer on the website.",
+              },
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
     // Last, since it shows the result of all fields above
     name: "OpeningsPreview",
     type: "ui",
@@ -241,36 +285,6 @@ export const openingTimesFields: Field[] = [
       components: { Field: "/cms/components/OpeningsPreview" },
       disableBulkEdit: true,
       disableListColumn: true,
-    },
-  },
-];
-
-export const activePeriodFields: Field[] = [
-  {
-    name: "startDate",
-    type: "date",
-    label: { nl: "Start op", en: "Starts on" },
-    admin: {
-      ...dayOnly,
-      position: "sidebar",
-      description: {
-        nl: "Alleen voor een geplande start. Tot dan staat het Repair Café niet op de website.",
-        en: "Only for a planned start. Until then the Repair Café isn't on the website.",
-      },
-    },
-  },
-  {
-    name: "endDate",
-    type: "date",
-    label: { nl: "Laatste dag", en: "Last day" },
-    validate: notBefore("startDate"),
-    admin: {
-      ...dayOnly,
-      position: "sidebar",
-      description: {
-        nl: "Alleen als het Repair Café stopt. Daarna staat het Repair Café niet meer op de website.",
-        en: "Only when the Repair Café stops. After that the Repair Café is no longer on the website.",
-      },
     },
   },
 ];

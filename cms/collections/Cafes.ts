@@ -15,7 +15,7 @@ import { addressFields } from "../fields/address";
 import { button } from "../fields/button";
 import { coordinateFields } from "../fields/coordinates";
 import { localizedTextarea } from "../fields/localizedTextarea";
-import { activePeriodFields, openingTimesFields } from "../fields/openingTimes";
+import { openingTimesFields } from "../fields/openingTimes";
 import { organisers } from "../fields/organisers";
 import { slug } from "../fields/slug";
 import { facebook, instagram, orgPage, url } from "../fields/validators";
@@ -296,6 +296,5 @@ export const Cafes: CollectionConfig = {
         },
       },
     },
-    ...activePeriodFields,
   ],
 };

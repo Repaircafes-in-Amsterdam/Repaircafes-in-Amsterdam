@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { cafeCount, paragraph, richText } from "../pageContents/richText";
 import {
+  describeActivePeriod,
   describeBlock,
   describeClosed,
   describeDate,
@@ -99,4 +100,34 @@ it.each([
   ],
 ])("describes the block %j", (block, expected) => {
   expect(describeBlock(block, "nl")).toBe(expected);
+});
+
+it.each([
+  ["2027-06-30", "start op 1 juli 2027", "stopt na 31 augustus 2027"],
+  ["2027-07-01", "gestart op 1 juli 2027", "stopt na 31 augustus 2027"],
+  ["2027-08-31", "gestart op 1 juli 2027", "stopt na 31 augustus 2027"],
+  ["2027-09-01", "gestart op 1 juli 2027", "gestopt na 31 augustus 2027"],
+])("describes on %s when it starts and stops", (today, start, stop) => {
+  const describe = (period: { startDate?: string; endDate?: string }) =>
+    describeActivePeriod(period, "nl", today);
+  expect(describe({ startDate: from })).toBe(start);
+  expect(describe({ endDate: until })).toBe(stop);
+  expect(describe({ startDate: from, endDate: until })).toBe(
+    `${start}, ${stop}`,
+  );
+});
+
+it("describes starting and stopping in English", () => {
+  expect(
+    describeActivePeriod(
+      { startDate: from, endDate: until },
+      "en",
+      "2027-07-15",
+    ),
+  ).toBe("started on 1 July 2027, stops after 31 August 2027");
+});
+
+it("describes that no start or stop is planned", () => {
+  expect(describeActivePeriod({ startDate: null }, "nl")).toBe("niets gepland");
+  expect(describeActivePeriod({}, "en")).toBe("nothing planned");
 });
