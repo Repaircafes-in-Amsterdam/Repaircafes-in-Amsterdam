@@ -31,7 +31,7 @@ To use a database of your own, that starts empty:
 1. In `.env.local`, remove the `#` before `DATABASE_URL` and `PAYLOAD_SECRET`, and fill in the secret with the result of `openssl rand -hex 32`.
 2. Start the database with Docker Compose: `npm run db:start`. Stop it with `npm run db:stop`, that keeps the data.
 3. Run `npm run dev`, open [http://localhost:3000/admin](http://localhost:3000/admin) and create the first user, who becomes an admin.
-4. Optionally add the pages of `cms/pageContents` with `npm run import-pages`, and the old festivals of `data/data/festivals.json` with `npm run import-festivals`. They skip what already exists. Without the pages, `/about` for example gives a 404. Until you add Repair Cafés in the admin, the website doesn't show any.
+4. Optionally run `npm run import-live`, to add the Repair Cafés, festivals and pages that are on [the live website](https://repaircafe.amsterdam) now. It uses the public [API](#api), so you don't need a key and it doesn't get private details or drafts. It skips what already exists, so it never overwrites your changes, and only works for a database on your own computer. Without this the website doesn't show any Repair Cafés until you add them in the admin, and `/about` for example gives a 404.
 
 ## CMS
 
@@ -185,7 +185,7 @@ Before building, Vercel runs the migrations in `cms/migrations` when there's a d
 To run something on the live database from your own computer, set `LIVE_DATABASE_URL` in `.env.local` to Neon's connection string with "Connection pooling" off:
 
 - `npm run db:backup-live` downloads a backup to `backups/`. The local database has to be running, and `npm run db:restore -- backups/<file> --database repaircafes_live` checks it by restoring it there. It has private details, so keep it safe.
-- `npm run live -- <command>` runs the migrations or an import, or creates an admin. See `scripts/live.mjs`.
+- `npm run live -- <command>` runs the migrations or creates an admin. See `scripts/live.mjs`.
 
 ### Changing the CMS
 
@@ -278,7 +278,7 @@ npm run update-ramadan-data
 Before the CMS, the data was in a Google Spreadsheet. These scripts are left from that time, and changing what they read or write doesn't change the website:
 
 - `npm run update-cafes` and `npm run update-festivals` export the spreadsheet to `data/data/cafes.json` and `data/data/festivals.json`. `npm run update-map-data` gets the coordinates of [repaircafe.org](https://www.repaircafe.org/api/) for it, and `data/data/manual-map-data.json` has the ones that were looked up by hand.
-- `npm run import-cafes` and `npm run import-festivals` put them in the CMS, and skip what already exists. `import-cafes` reads the spreadsheet itself, including private contact details. So only use it for the real database or on your own computer, and never share that database.
+- They were put in the CMS once. To fill a local database, use `npm run import-live`, which doesn't need the spreadsheet. See [With a database and the CMS](#with-a-database-and-the-cms-optional).
 
 The scripts that read the spreadsheet need a [service account](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) with access to it. Fill in its `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY` in `.env.local`.
 

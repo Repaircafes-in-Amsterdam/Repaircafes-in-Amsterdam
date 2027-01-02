@@ -1,5 +1,5 @@
-// The pages as they were before they moved to the CMS. Imported with `npm run import-pages`, and shown when
-// there's no database. Changing a page on the website is done in the CMS, not here.
+// The pages as they were before they moved to the CMS. Used by the demo and the tests, and shown when there's
+// no database. Changing a page on the website is done in the CMS, not here.
 import type { TextBlock } from "../payload-types";
 import {
   bold,
