@@ -4,62 +4,38 @@ A volunteer-run initiative by and for Repair Cafés in Amsterdam. Our goal is to
 
 Want to add a Repair Café or report incorrect/incomplete info? Please get in touch. For adding new cafés we prefer this questionnaire (Dutch): https://forms.gle/AQJHMQ7xQsFJ77b47.
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+The website is built with [Next.js](https://nextjs.org/) and runs on the CMS [Payload](https://payloadcms.com/), with a PostgreSQL database. Organisers can keep their own Repair Cafés and festivals up to date in the CMS, and community managers approve the changes. See [CMS](#cms) for screenshots and a demo.
 
 ## Getting Started
 
-First, run the development server:
+You need [Node.js](https://nodejs.org/) 26. Install the dependencies, copy the example settings and start the development server:
 
 ```bash
+npm install
+cp .env.local.example .env.local
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-### Demo of the CMS
+You don't need a database to work on the front-end: without `DATABASE_URL` in `.env.local` the website shows the made-up Repair Cafés and festivals of `cms/sample-data` and the pages of `cms/pageContents`. The browser tests and preview deployments do the same. Only the CMS itself, at `/admin`, doesn't exist then.
 
-To try or work on the CMS, without any settings or real data (requires [Docker](https://docs.docker.com/get-started/get-docker/)):
+### With a database and the CMS (optional)
 
-```bash
-npm install
-npm run demo
-```
+For the CMS to work you need a PostgreSQL database. To easily set this up locally we use [Docker](https://docs.docker.com/get-started/get-docker/).
 
-This starts a database, fills it with made-up Repair Cafés and festivals and the pages of `cms/pageContents`, and starts the website like `npm run dev` does. It shows the addresses when it's ready. The first one is [http://localhost:3200](http://localhost:3200), or the next free port. Everyone has the password `demodemo`:
+The quickest is `npm run demo`. It sets up a database with made-up data and accounts for every role, and doesn't need `.env.local`. See [Demo of the CMS](#demo-of-the-cms).
 
-| Account                  | Role                                                                                                    |
-| ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `admin@example.test`     | Admin                                                                                                   |
-| `manager@example.test`   | Community manager                                                                                       |
-| `organiser@example.test` | Organiser of four Repair Cafés and two festivals: published, draft and with unpublished changes         |
-| `fellow@example.test`    | Organiser, shares the Repair Café Bibliotheek Fictie with the one above                                 |
-| `other@example.test`     | Organiser of only Buurthuis De Schets                                                                   |
-| `feedback@example.test`  | Organiser of only Buurtcentrum Voorbeeld, which was sent back with feedback                             |
-| `new@example.test`       | Organiser who doesn't organise anything yet                                                             |
-| `invited@example.test`   | Invited as an organiser. Has no password yet, the terminal shows the link to choose one. It works once. |
-| `assistant@example.test` | [Assistant](docs/cms-assistant.md), only for the API, with the key `demo-assistant-key`                 |
+To use a database of your own, that starts empty:
 
-Logins on `localhost` are shared between all ports, so a new login replaces the previous one. That's why the terminal shows a separate address for every account, like `http://admin-3200.localhost:3200/admin`. If your browser doesn't open those, use a private window per account.
+1. In `.env.local`, remove the `#` before `DATABASE_URL` and `PAYLOAD_SECRET`, and fill in the secret with the result of `openssl rand -hex 32`.
+2. Start the database with Docker Compose: `npm run db:start`. Stop it with `npm run db:stop`, that keeps the data.
+3. Run `npm run dev`, open [http://localhost:3000/admin](http://localhost:3000/admin) and create the first user, who becomes an admin.
+4. Optionally add the pages of `cms/pageContents` with `npm run import-pages`, and the old festivals of `data/data/festivals.json` with `npm run import-festivals`. They skip what already exists. Without the pages, `/about` for example gives a 404. Until you add Repair Cafés in the admin, the website doesn't show any.
 
-- Your changes are kept. `npm run demo -- --reset` starts over with new data. Do that too after switching to a branch with other fields, or when the festivals are in the past.
-- Emails are never sent, they're shown in the terminal.
-- `.env.local` isn't needed. The demo doesn't use its database, email or analytics settings, so it can't touch real data.
-- Only your own computer can open it. To try it on your phone, use `npm run demo -- --host`: the terminal then also shows an address for others on the same network. If it doesn't load, a firewall may be blocking it.
-- If it stops with "Too many open files" on Linux, other programs use up the file watchers. Raise the limit with `sudo sysctl fs.inotify.max_user_instances=1024`.
+## CMS
 
-To review a branch without disturbing your own work, use a [worktree](https://git-scm.com/docs/git-worktree). Each one has its own demo database and port, so several can run at the same time:
-
-```bash
-git fetch
-git worktree add ../review-something origin/some-branch
-cd ../review-something
-npm install
-npm run demo
-```
-
-Remove it with `git worktree remove ../review-something`, the next `npm run demo` anywhere removes its database. They all share one database server, so `npm run db:stop` stops it for all of them.
-
-To change the example data see `cms/demo` and `scripts/demo/accounts.mjs`. The Repair Cafés and festivals themselves come from `cms/sample-data`.
+The Repair Cafés, festivals, donation links and pages with only content (like [/about](https://repaircafe.amsterdam/about)) are in [Payload](https://payloadcms.com/), which is part of this project: the admin is at `/admin` of the website itself.
 
 ### Screenshots of the CMS
 
@@ -131,20 +107,59 @@ npm run cms-screenshots
 
 Add `-- --only dashboard` for only the ones with that in their name. It uses its own database and removes it afterwards, so your demo stays as it is. To add one, see `scripts/cms-screenshots.mjs`.
 
-### CMS (optional)
+### Demo of the CMS
 
-We're moving the data from the spreadsheet to a CMS, [Payload](https://payloadcms.com/), step by step (see [#96](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/96)). The website gets its Repair Cafés, festivals and pages with only content (like [/about](https://repaircafe.amsterdam/about)) from it. Without a database the website works too, with the made-up Repair Cafés and festivals of `cms/sample-data` and the pages of `cms/pageContents`. That's also what the browser tests and preview deployments use, so you only need this to work on the CMS itself. It requires [Docker](https://docs.docker.com/get-started/get-docker/) for the database.
+To try or work on the CMS, without any settings or real data (requires [Docker](https://docs.docker.com/get-started/get-docker/)):
 
-1. Copy `DATABASE_URL` and `PAYLOAD_SECRET` from `.env.local.example` to `.env.local` and fill in the secret.
-2. Start the database with `npm run db:start` (and stop it with `npm run db:stop`, that keeps the data).
-3. Run `npm run dev`, open [http://localhost:3000/admin](http://localhost:3000/admin) and create the first user, who becomes an admin.
-4. Optionally fill it with the festivals of `data/data/festivals.json`, with `npm run import-festivals`, and with the pages of `cms/pageContents`, with `npm run import-pages`. They skip what already exists.
+```bash
+npm install
+npm run demo
+```
 
-For moving to the CMS there's also `npm run import-cafes`, which imports the Repair Cafés from the spreadsheet. That includes private contact details, so only use it for the real database or on your own computer, and never share that database.
+This starts a database, fills it with made-up Repair Cafés and festivals and the pages of `cms/pageContents`, and starts the website like `npm run dev` does. It shows the addresses when it's ready. The first one is [http://localhost:3200](http://localhost:3200), or the next free port. Everyone has the password `demodemo`:
+
+| Account                  | Role                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `admin@example.test`     | Admin                                                                                                   |
+| `manager@example.test`   | Community manager                                                                                       |
+| `organiser@example.test` | Organiser of four Repair Cafés and two festivals: published, draft and with unpublished changes         |
+| `fellow@example.test`    | Organiser, shares the Repair Café Bibliotheek Fictie with the one above                                 |
+| `other@example.test`     | Organiser of only Buurthuis De Schets                                                                   |
+| `feedback@example.test`  | Organiser of only Buurtcentrum Voorbeeld, which was sent back with feedback                             |
+| `new@example.test`       | Organiser who doesn't organise anything yet                                                             |
+| `invited@example.test`   | Invited as an organiser. Has no password yet, the terminal shows the link to choose one. It works once. |
+| `assistant@example.test` | [Assistant](docs/cms-assistant.md), only for the API, with the key `demo-assistant-key`                 |
+
+Logins on `localhost` are shared between all ports, so a new login replaces the previous one. That's why the terminal shows a separate address for every account, like `http://admin-3200.localhost:3200/admin`. If your browser doesn't open those, use a private window per account.
+
+- Your changes are kept. `npm run demo -- --reset` starts over with new data. Do that too after switching to a branch with other fields, or when the festivals are in the past.
+- Emails are never sent, they're shown in the terminal.
+- `.env.local` isn't needed. The demo doesn't use its database, email or analytics settings, so it can't touch real data.
+- Only your own computer can open it. To try it on your phone, use `npm run demo -- --host`: the terminal then also shows an address for others on the same network. If it doesn't load, a firewall may be blocking it.
+
+To review a branch without disturbing your own work, use a [worktree](https://git-scm.com/docs/git-worktree). Each one has its own demo database and port, so several can run at the same time:
+
+```bash
+git fetch
+git worktree add ../review-something origin/some-branch
+cd ../review-something
+npm install
+npm run demo
+```
+
+Remove it with `git worktree remove ../review-something`, the next `npm run demo` anywhere removes its database. They all share one database server, so `npm run db:stop` stops it for all of them.
+
+To change the example data see `cms/demo` and `scripts/demo/accounts.mjs`. The Repair Cafés and festivals themselves come from `cms/sample-data`.
+
+### Backups of the local database
 
 To back up the local database run `npm run db:backup`, which saves it in `backups/`. `npm run db:restore` lists the backups, and `npm run db:restore -- backups/<file>` puts one back, after backing up the current data. Add `--database repaircafes_old` to restore it next to the current data instead. Backups include private details, so don't share them.
 
+### How the website uses it
+
 The website remembers what it gets from the database, and forgets it when something is published, unpublished or deleted in the admin. So visitors don't have to wait for the database, which goes to sleep at Neon when it isn't used. That also counts for what visitors get from the API. Changes from outside the website, like an import while it's running, only show up after publishing something or a new deployment. `npm run dev` always shows the current data.
+
+### Editing
 
 When editing a Repair Café, a button looks up the postcode, district and coordinates of its address with [PDOK](https://www.pdok.nl/), the address service of the Dutch government. Another one fills in the empty fields with what [repaircafe.org](https://www.repaircafe.org/) knows. Festivals have the first button too, for the postcode and district. Everything can be corrected by hand. See `cms/lookup`.
 
@@ -153,6 +168,8 @@ Drafts of Repair Cafés, festivals and pages can be previewed on the website: ne
 Texts that differ per language can only be published or submitted for approval in both languages, or empty in both. Below a text without a translation there's a link to the same field in the other language, which saves a draft first. The sidebar has a link to the whole document in the other language. See `cms/fields/translations.ts`.
 
 The pages under "Pagina's" are made of blocks: texts, videos, frequently asked questions and contact details. Both languages have the same blocks, only the texts in them are translated, so moving a block moves it in both. A link in a text to something on our own website is best chosen from the list, then it follows the language of the visitor and a new slug. A new page doesn't get into the menu by itself, that's still in the code. Organisers can't edit pages, and only admins can delete a page or change its slug, and a page can't get a slug the website already uses (see `RESERVED_SLUGS` in `cms/pagePaths.ts`, which a test compares with the folders in `app/[locale]`). To add a kind of block: define it in `cms/blocks`, give it an icon in `cms/theme.ts`, show it in `app/components/PageContent.tsx` and add a migration. The pages in `cms/pageContents` are how they were when they moved to the CMS, changing those doesn't change the website.
+
+### The live website
 
 The live website runs on Vercel, with a database at [Neon](https://neon.com/) (free plan, Frankfurt). Set these environment variables in Vercel, for Production only:
 
@@ -170,11 +187,23 @@ To run something on the live database from your own computer, set `LIVE_DATABASE
 - `npm run db:backup-live` downloads a backup to `backups/`. The local database has to be running, and `npm run db:restore -- backups/<file> --database repaircafes_live` checks it by restoring it there. It has private details, so keep it safe.
 - `npm run live -- <command>` runs the migrations or an import, or creates an admin. See `scripts/live.mjs`.
 
+### Changing the CMS
+
 The configuration is in `payload.config.ts` and `cms/`. While developing, the tables of your local database follow it automatically. After changing collections or fields run `npm run generate:types`, and after adding components to the admin `npm run generate:importmap`.
+
+Mistakes in Payload's own Dutch translations are corrected in `cms/translations.ts`.
+
+The admin has the look of the website thanks to [payload-theme](https://github.com/liderbektas/payload-theme), see `cms/theme.ts`. That's also where a new collection gets its icon.
+
+### Users and roles
 
 Admins and community managers add other users with "Uitnodigen" above the list of users, community managers only organisers. They get an email with a link to choose a password, which is valid for 7 days. The list shows who hasn't done that yet. See `cms/invite.ts`. On your own computer the email, with the link, is shown in the terminal.
 
 The role "Organisator" is for the organisers of Repair Cafés and festivals (see [#97](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/97)). What they organise is stored on their account. They see and edit their own Repair Cafés and festivals, and can add new ones, which links them to it. They never see the internal fields. The page of a Repair Café or festival shows who organises it, with a button to invite someone, which organisers can use too. Inviting an organiser who already has an account adds it to that account. The start page shows organisers their own Repair Cafés and festivals, and community managers what's waiting for approval and what doesn't have an organiser yet, see `cms/startPage.ts`. Visitors and the public API never get the organisers. See `cms/access.ts` and `cms/fields/organisers.ts`.
+
+The role "Assistent" is for AI. It uses an API key, can only save drafts and doesn't see contact persons. See [An assistant for the CMS](docs/cms-assistant.md).
+
+### Approval
 
 Organisers only save drafts, what's on the website stays the same until a community manager or admin approves it:
 
@@ -186,13 +215,9 @@ Organisers only save drafts, what's on the website stays the same until a commun
 
 See `cms/hooks/approval.ts` for the steps, `cms/hooks/draftsOnly.ts` for what's refused and `cms/approvalEmails.ts` for the emails. They're in both Dutch and English, since the language someone chose in the admin is only in a cookie of their browser. On your own computer the emails are shown in the terminal. All messages and emails are written out in [Approval, step by step](docs/approval-scenario.md).
 
+### Donation links
+
 Every Repair Café can have a permanent donation URL, like `/d/jeltje`, that forwards to its current payment link (see [#102](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/issues/102)). Organisers fill in the payment link on the "Donaties" tab, and download a QR code there to print once. It's saved immediately and apart from the Repair Café, in the collection `donations`. A community manager approves the first link, later changes work immediately. The community managers and the other organisers get an email about those. See `cms/collections/Donations.ts` and `app/[locale]/d`.
-
-The role "Assistent" is for AI. It uses an API key, can only save drafts and doesn't see contact persons. See [An assistant for the CMS](docs/cms-assistant.md).
-
-Mistakes in Payload's own Dutch translations are corrected in `cms/translations.ts`.
-
-The admin has the look of the website thanks to [payload-theme](https://github.com/liderbektas/payload-theme), see `cms/theme.ts`. That's also where a new collection gets its icon.
 
 ## Contributing
 
@@ -218,39 +243,18 @@ Suggested workflow:
 
 ## Data
 
-### Repair Café data
+### Repair Cafés and festivals
 
-We have a Google Spreadsheet that stores the Repair Cafés data. In the future we hope to move this into a database and make it editable by the Repair Café organizers using their own logins.
-[Example spreadsheet](https://docs.google.com/spreadsheets/d/1Jm1jFasNHkmciVD3OYLXgb0SqZuI_2GF7tIlcbyOQKw/edit?gid=0#gid=0).
-It contains the columns mentioned in the `SheetCafe` type (see [the import](cms/import/types.ts)) + the ones that are put nested under links see LINK_COLUMNS in [update-data](https://github.com/Repaircafes-in-Amsterdam/Repaircafes-in-Amsterdam/blob/main/data/update-data.mjs). The `slug` is automatically generated. The `MultilingualData` columns are prefixed by locales like `en:` and `nl:`.
-A Repair Café with multiple opening times has one line per opening time in `rrule`, `startTime` and `endTime`, in the same order.
-The description of the days, like "Elke 1e en 3e dinsdag van de maand", is generated from the `rrule` in every language (see [describeRRules](app/utils/describeRRules.ts)). Rules with the same time are combined. `update-cafes` warns about rules we can't describe yet: the website only shows the times for those, until [parseRRule](app/utils/parseRRule.ts) supports them.
-We export it's data, combine it with the sources below and save it into a json file by running:
+These are in the database of the [CMS](#cms) and are changed in its admin. The fields are defined in `cms/collections` and `cms/fields`. To use the data elsewhere, see the [API](#api).
 
-```bash
-npm run update-data
-```
-
-For this to work you'll need to create a service account, duplicate `.env.local.example` to `.env.local` fill in `GOOGLE_PRIVATE_KEY` `GOOGLE_PRIVATE_KEY` and give the the service account access to your spreadsheet.  
-More info: https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication
+The description of the days, like "Elke 1e en 3e dinsdag van de maand", is generated from the opening times in every language, see [describeRRules](app/utils/describeRRules.ts).
 
 ### Health check
 
-Every month we check whether the data still matches the websites of the Repair Cafés and repaircafe.org. See [scripts/health-check](scripts/health-check/README.md).
+Every month we check whether the data still matches the websites of the Repair Cafés and repaircafe.org. See [scripts/health-check](scripts/health-check/README.md). It doesn't use the CMS yet, but `data/data/cafes.json` from [the old spreadsheet](#the-old-spreadsheet), so it misses later changes.
 
 ```bash
 npm run health-check
-```
-
-### Festivals data
-
-Similar to Repair Cafés data we have a sheet in our Google Spreadsheet with Festivals data. These are events that happen only once.
-[Example spreadsheet](https://docs.google.com/spreadsheets/d/1Jm1jFasNHkmciVD3OYLXgb0SqZuI_2GF7tIlcbyOQKw/edit?gid=22042023#gid=22042023).
-It contains the columns mentioned in the `SheetFestival` type (see [the import](cms/import/types.ts)).
-We export its data and save it into a json file, which `npm run import-festivals` puts in the CMS, by running:
-
-```bash
-npm run update-festivals
 ```
 
 ### Holidays data
@@ -269,18 +273,14 @@ We use api.aladhan.com to retrieve Ramadan dates. We download it to a json to pr
 npm run update-ramadan-data
 ```
 
-### Repaircafe.org map data
+### The old spreadsheet
 
-We use the [repair.org API](https://www.repaircafe.org/api/) to pull in the coordinates they know. We download it to a json to prevent being directly dependant on it for the function of the website. To update that data run:
+Before the CMS, the data was in a Google Spreadsheet. These scripts are left from that time, and changing what they read or write doesn't change the website:
 
-```bash
-npm run update-map-data
-```
+- `npm run update-cafes` and `npm run update-festivals` export the spreadsheet to `data/data/cafes.json` and `data/data/festivals.json`. `npm run update-map-data` gets the coordinates of [repaircafe.org](https://www.repaircafe.org/api/) for it, and `data/data/manual-map-data.json` has the ones that were looked up by hand.
+- `npm run import-cafes` and `npm run import-festivals` put them in the CMS, and skip what already exists. `import-cafes` reads the spreadsheet itself, including private contact details. So only use it for the real database or on your own computer, and never share that database.
 
-### Manual map data
-
-For the Repair Cafés that are not on [repair.org](https://www.repaircafe.org/) or for when we want to override their coordinates we can store the coordinates in `manual-map-data.json`. When the `update-data` is run it first checks `manual-map-data.json`, if none are found it checks the Repair Cafés map data and when it still can't find coordinates it will add an entry to `manual-map-data.json` so it can be filed in.  
-A site like https://www.latlong.net/ can be used to find coordinates.
+The scripts that read the spreadsheet need a [service account](https://theoephraim.github.io/node-google-spreadsheet/#/guides/authentication) with access to it. Fill in its `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY` in `.env.local`.
 
 ## Cheatsheet
 
